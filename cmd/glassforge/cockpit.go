@@ -59,8 +59,14 @@ func (s *server) apiCockpit(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		learned := map[string]bool{}
+		lb := map[string][]int{}
+		lr := map[string][]bool{}
 		for _, l := range s.prof.Get().Learned {
 			learned[l.Family] = true
+			for _, b := range l.Bindings {
+				lb[l.Family+"|"+b.Callback] = append(lb[l.Family+"|"+b.Callback], b.BMS)
+				lr[l.Family+"|"+b.Callback] = append(lr[l.Family+"|"+b.Callback], b.Release)
+			}
 		}
 		for _, f := range res.Catalog.Families {
 			st := switchState{Family: f.Name, Learned: learned[f.Name], Finding: finding[f.Name]}
@@ -71,6 +77,11 @@ func (s *server) apiCockpit(w http.ResponseWriter, r *http.Request) {
 			}
 			for _, p := range pos {
 				ps := positionState{Label: p.Label, Callback: p.Callback}
+				if learned[f.Name] { // what Glass Forge.key holds
+					ps.Buttons, ps.Release = lb[f.Name+"|"+p.Callback], lr[f.Name+"|"+p.Callback]
+					st.Positions = append(st.Positions, ps)
+					continue
+				}
 				for _, l := range byCB[p.Callback] {
 					ps.Lines = append(ps.Lines, l.No)
 					ps.Buttons = append(ps.Buttons, l.Button)

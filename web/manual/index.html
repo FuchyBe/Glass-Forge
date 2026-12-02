@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-<title>Glass Forge 0.1.0-alpha.3 - User manual</title>
+<title>Glass Forge 0.1.0-alpha.4 - User manual</title>
 <style>
 :root{--navy:#12202e;--ink:#1d2730;--dim:#5b6770;--line:#d5dce2;--soft:#f3f6f8;--blue:#2e7dd1;--amber:#c97f0a;--red:#cc3b3b;--green:#1c8a58}
 @page{size:A4;margin:16mm 15mm 18mm}
@@ -80,8 +80,8 @@ table.tests td:last-child{width:60px}
 
 <div class="cover">
   <h1 style="display:flex;align-items:center;gap:14px"><img src="img/icon.svg" alt="" width="54" height="54" style="border-radius:12px">GLASS FORGE</h1>
-  <p>User manual - version 0.1.0-alpha.3</p>
-  <p>Troubleshoot your Falcon BMS key file, find the mistakes before they cost you a flight.</p>
+  <p>User manual - version 0.1.0-alpha.4</p>
+  <p>See your F-16 cockpit, learn your switches on the real boards, troubleshoot your Falcon BMS key file.</p>
   <span class="tag">BMS Glass family - Fuchs-Be - free, Windows</span>
 </div>
 
@@ -92,6 +92,7 @@ table.tests td:last-child{width:60px}
     <li><a href="#how">How Glass Forge works</a></li>
     <li><a href="#page">The Troubleshoot page</a></li>
     <li><a href="#findings">Findings and how to fix them</a></li>
+    <li><a href="#cockpit">The Cockpit page and learning a switch</a></li>
     <li><a href="#inputs">The Inputs page</a></li>
     <li><a href="#numbering">DX button numbering</a></li>
     <li><a href="#switches">Switches and the 0x42 release</a></li>
@@ -100,7 +101,7 @@ table.tests td:last-child{width:60px}
     <li><a href="#updates">Updates</a></li>
     <li><a href="#debug">Debug and bug reports</a></li>
     <li><a href="#limits">Your setup stays safe, limits and credits</a></li>
-    <li><a href="#tests">Test checklist (alpha.3)</a></li>
+    <li><a href="#tests">Test checklist (alpha.4)</a></li>
   </ol>
 </nav>
 
@@ -120,7 +121,7 @@ table.tests td:last-child{width:60px}
 <div class="note"><b>Help.</b> The <span class="btn">Help</span> button opens this manual in a new tab (<code>/manual/</code> on the same address). It works offline.</div>
 
 <h2 id="how"><span class="n">2</span>How Glass Forge works</h2>
-<p>Glass Forge reads files from your BMS installation, compares them, and shows a report. It does not change anything in BMS. You make the fixes yourself in BMS, then click <span class="btn p">Run checks again</span>.</p>
+<p>Glass Forge reads files from your BMS installation, compares them, and shows a report. It does not change your key file or any BMS setting. You make the fixes yourself in BMS, then click <span class="btn p">Run checks again</span>. Or you <b>learn</b> the switch on your cockpit (section 5): the only file Glass Forge then writes is its own <code>Glass Forge.key</code>, and only when you click <b>Apply</b>.</p>
 
 <figure>
 <svg viewBox="0 0 740 250" role="img" aria-label="Flow: BMS install files, Glass Forge, report, you fix in BMS">
@@ -169,12 +170,12 @@ table.tests td:last-child{width:60px}
     <text x="662" y="112">Fix the .cfg values</text>
     <text x="662" y="130">Plug in the device</text>
   </g>
-  <text x="662" y="170" text-anchor="middle" font-size="9.5" fill="#2e7dd1">Glass Forge writes nothing</text>
+  <text x="662" y="170" text-anchor="middle" font-size="9.5" fill="#2e7dd1">Your key file is never edited</text>
   <!-- loop -->
   <path d="M662 192 V228 H289 V192" fill="none" stroke="#2e7dd1" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a1)"/>
   <text x="476" y="222" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7dd1">Run checks again</text>
 </svg>
-<figcaption><b>Figure 1.</b> The whole loop. In alpha.3 Glass Forge only reads from your BMS folder.</figcaption>
+<figcaption><b>Figure 1.</b> The whole loop. Glass Forge reads your BMS folder; the only thing it can write there is its own <code>Glass Forge.key</code>, after you click Apply (section 5).</figcaption>
 </figure>
 
 <h2 id="page"><span class="n">3</span>The Troubleshoot page</h2>
@@ -184,9 +185,10 @@ table.tests td:last-child{width:60px}
 </figure>
 <h3>Top bar</h3>
 <ul>
+  <li><b>Tabs</b> - <b>Cockpit</b> (section 5), <b>Troubleshoot</b> (this page) and <b>Inputs</b> (section 6). The app opens on Troubleshoot.</li>
   <li><b>Key file</b> - a list of every <code>.key</code> file found in your BMS <code>User\Config</code> folder. Glass Forge remembers your choice.</li>
   <li><span class="btn p">Run checks again</span> - reads the files again and rebuilds the report. Use it after every change you make in BMS.</li>
-  <li>The version number, then <span class="btn">Help</span> (this manual), <span class="btn">Settings</span> (the drawer, see section 8) and <span class="btn">Quit</span>.</li>
+  <li>The version number, then <span class="btn">Help</span> (this manual), <span class="btn">Settings</span> (the drawer, see section 9) and <span class="btn">Quit</span>.</li>
 </ul>
 <h3>BMS folder</h3>
 <p>The field under the top bar shows the folder in use. Change it and click <span class="btn">Use this folder</span> to point Glass Forge at another BMS install. The key file choice is reset to the default one.</p>
@@ -211,7 +213,7 @@ table.tests td:last-child{width:60px}
 <h3>Right-hand panel</h3>
 <ul>
   <li><b>DirectX devices (DeviceSorting.txt)</b> - your devices in the order BMS numbers them. For each device you see its position, its name, its BMS button range (for example <code>128-255</code>) and the number of DX lines <b>mapped</b> to it, plus <b>shifted</b> lines on the shift layer when there are some.</li>
-  <li><b>Settings read from BMS</b> - the two values the numbering depends on: <code>g_nButtonsPerDevice</code> and <code>g_nHotasPinkyShiftMagnitude</code>. See section 6.</li>
+  <li><b>Settings read from BMS</b> - the two values the numbering depends on: <code>g_nButtonsPerDevice</code> and <code>g_nHotasPinkyShiftMagnitude</code>. See section 7.</li>
 </ul>
 <p>At the bottom of the page a grey line shows how many BMS commands are known, how many cockpits were read, and the BMS folder.</p>
 
@@ -223,22 +225,175 @@ table.tests td:last-child{width:60px}
 
 <table>
   <tr><th style="width:24%">Finding (code)</th><th style="width:9%">Level</th><th>What it means and what to do</th></tr>
-  <tr><td><b>Shift layer overlaps device buttons</b><br><code>shift-overlap</code></td><td><span class="sev e">Error</span></td><td>The shift offset is smaller than devices x buttons per device. A shifted button of one device gets the number of an unshifted button of another. Raise <code>g_nHotasPinkyShiftMagnitude</code> in <code>Falcon BMS User.cfg</code> to at least the value the card shows. See section 6.</td></tr>
+  <tr><td><b>Shift layer overlaps device buttons</b><br><code>shift-overlap</code></td><td><span class="sev e">Error</span></td><td>The shift offset is smaller than devices x buttons per device. A shifted button of one device gets the number of an unshifted button of another. Raise <code>g_nHotasPinkyShiftMagnitude</code> in <code>Falcon BMS User.cfg</code> to at least the value the card shows. See section 7.</td></tr>
   <tr><td><b>DX lines point to a device that does not exist</b><br><code>dx-no-device</code></td><td><span class="sev e">Error</span></td><td>A button number in the key file is higher than the last device. Causes: a device is unplugged, the device order in <code>DeviceSorting.txt</code> changed, or <code>g_nButtonsPerDevice</code> changed after the key file was made. Plug the device back in, or re-map those lines. The card lists the line numbers.</td></tr>
   <tr><td><b>Unknown command(s)</b><br><code>unknown-callback</code></td><td><span class="sev e">Error</span></td><td>The command name is in no BMS list, no key file and no cockpit file. Usually a typo, or a command removed by a BMS update. Correct the name or remove the line.</td></tr>
   <tr><td><b>DX n (press/release) runs N commands at once</b><br><code>dx-duplicate</code></td><td><span class="sev r">Review</span></td><td>One button and one event (press or release) is bound to different commands. That is right for a macro. Otherwise one line is a leftover: delete it.</td></tr>
-  <tr><td><b>Switch - a position has no command</b><br><code>switch-incomplete</code></td><td><span class="sev r">Review</span></td><td>Some positions of a physical switch are mapped, others are not. If the missing position has no button of its own, map it to the <b>release</b> (<code>0x42</code>) of a neighbouring button. See section 7.</td></tr>
+  <tr><td><b>Switch - a position has no command</b><br><code>switch-incomplete</code></td><td><span class="sev r">Review</span></td><td>Some positions of a physical switch are mapped, others are not. If the missing position has no button of its own, map it to the <b>release</b> (<code>0x42</code>) of a neighbouring button. See section 8.</td></tr>
   <tr><td><b>Switch - toggle command on a button</b><br><code>switch-toggle</code></td><td><span class="sev r">Review</span></td><td>A command that flips a switch is mapped to a button. With a latching switch, the cockpit and BMS can drift apart. Use the explicit positions that the card lists (for example PRI / SEC) instead.</td></tr>
   <tr><td><b>DeviceSorting.txt not found</b><br><code>no-devicesorting</code></td><td><span class="sev r">Review</span></td><td>Without it, device names and ranges cannot be checked. Start BMS once with every device plugged in: BMS creates the file.</td></tr>
-  <tr><td><b>N devices share the GUID ...</b><br><code>same-guid</code></td><td><span class="sev r">Review</span></td><td>Two devices of the same model look identical to BMS, so their order may swap between sessions. Give each board its own USB id (Glass Forge cannot do this in alpha.3).</td></tr>
+  <tr><td><b>N devices share the GUID ...</b><br><code>same-guid</code></td><td><span class="sev r">Review</span></td><td>Two devices of the same model look identical to BMS, so their order may swap between sessions. Give each board its own USB id (Glass Forge cannot do this in alpha.4).</td></tr>
 </table>
 <div class="note"><b>Good to know.</b> Switch checks look at the unshifted layer only. A shifted button is a second function, not the switch itself. Findings about switches are checked against the BMS cockpit files, so they only appear for physical switches, knobs, levers and selectors that BMS describes.</div>
 
-<h2 id="inputs" class="pb"><span class="n">5</span>The Inputs page</h2>
+<h2 id="cockpit" class="pb"><span class="n">5</span>The Cockpit page and learning a switch</h2>
+<p><b>Cockpit</b> is the first tab. It shows the F-16 cockpit as BMS draws it, cut into panels, and tells you for every switch whether your key file already has it. From there you can <b>learn</b> a switch: you move it on your real cockpit and Glass Forge finds the buttons by itself.</p>
+<div class="note"><b>The pictures come from your BMS install.</b> Glass Forge reads the layout image in <code>Docs\02 Aircraft Manuals &amp; Checklists\01 F-16\F-16 Cockpit Layouts</code> (artwork by Martin "Pegasus" Schmitt, xflight.de) and never copies it. If the folder is missing, the page says so and nothing else is lost. <b>The screenshots in this manual show a neutral schematic drawing instead of that artwork</b>: on your PC you see the real layout.</div>
+
+<figure>
+<img src="img/cockpit-full.png" alt="The Cockpit tab, Full view">
+<figcaption><b>Figure 4.</b> The Cockpit tab, Full view. Left: layout picker, the three views and the panel list. Centre: the cockpit. Right: the selected panel or switch, and Glass Forge.key.</figcaption>
+</figure>
+
+<h3>Layout and views</h3>
+<ul>
+  <li><b>Cockpit layout</b> - the BMS layout images found in your install: eight variants (F-16A MLU, F-16A MLU (Belgium), F-16C Block 30, 30 (Greece), 40, 40 (OCU), 50, 50 (OCU)). Pick the one that matches your pit. Glass Forge remembers the choice. The panels and switches follow the variant.</li>
+  <li><span class="btn">Full</span> - the whole cockpit, every panel outlined. A label appears when you point at a panel.</li>
+  <li><span class="btn">Panel</span> - one panel, enlarged, with each of its switches outlined.</li>
+  <li><span class="btn">Mine</span> - only the panels that have at least one mapped or learned switch.</li>
+  <li><b>Panels list</b> - one line per panel with <b>mapped / total</b>, for example <code>4/10</code>: how many of its switches are mapped in the checked key file or learned. The count is amber when a switch of the panel needs a look.</li>
+</ul>
+<h3>Colours</h3>
+<table>
+  <tr><th style="width:26%">Colour</th><th>Meaning</th></tr>
+  <tr><td><b style="color:#1c8a58">Green</b> - learned</td><td>You learned this switch on your cockpit and saved it (see below).</td></tr>
+  <tr><td><b style="color:#2e7dd1">Blue</b> - mapped</td><td>Every position of the switch has a command in the checked key file.</td></tr>
+  <tr><td><b style="color:#c97f0a">Amber</b> - a position has no command</td><td>Some positions are mapped, others are not (the <code>switch-incomplete</code> finding).</td></tr>
+  <tr><td><b style="color:#c97f0a">Amber</b> - toggle command</td><td>The switch is mapped to a command that flips it (the <code>switch-toggle</code> finding).</td></tr>
+  <tr><td><b style="color:#5b6770">Grey</b> - not mapped</td><td>No position of the switch has a command yet.</td></tr>
+</table>
+<p>A panel takes the colour of its switches: green when all are done, amber when one needs a look, blue when some are mapped, grey otherwise. The colours come from the key file chosen in the <b>Key file</b> list, as the Troubleshoot page does.</p>
+
+<h3>Click a panel, click a switch</h3>
+<p>Click a panel (on the picture or in the list) to open the <b>Panel</b> view. Click a switch to see, on the right, its name, its state and <b>each position</b> with the BMS button number and the <b>key file line</b> that runs it, for example <code>BMS 584 line 1569</code>, with <code>released</code> added when the line is on the release (<code>0x42</code>). A position with no line shows <b>no command</b> in amber.</p>
+<figure>
+<img src="img/cockpit-panel.png" alt="Panel view with a selected switch">
+<figcaption><b>Figure 5.</b> Panel view of the landing gear panel. The selected switch (white frame) is the LG Handle: UP is BMS 584 on line 1569, DN is BMS 585 on line 1570.</figcaption>
+</figure>
+
+<h3>Learn this switch</h3>
+<p>You can learn a switch from the Cockpit tab (select it, click <span class="btn p">Learn this switch</span>) or from a Troubleshoot card (<span class="btn">Learn this switch</span> next to <span class="btn">Mark as intended</span>): the page then jumps to that switch in the Cockpit tab. Your boards must be plugged in.</p>
+<ol class="steps">
+  <li><b>Click Learn this switch.</b> The right-hand panel lists the positions of the switch and says <b>Move the switch to &lt;POSITION&gt;</b>.</li>
+  <li><b>Move the real switch.</b> Glass Forge takes the button it sees from your boards and shows it for that position: the board name and the button number. It then asks for the next position.</li>
+  <li><b>A position that presses no button.</b> The centre of a 3-position switch, or the OFF side of a 2-position switch, often presses nothing: the button is simply released. Glass Forge says so and asks you to check that the switch is in that position, then click <span class="btn p">Next</span>. That position becomes the <b>release</b> of the others. A 2-position switch then uses one button (ON on the press, OFF on the release); the centre of a 3-position switch uses two buttons (centre on the release of either).</li>
+  <li><b>Fix a mistake.</b> <span class="btn">Back</span> goes one position back, <span class="btn">Restart</span> starts over, <span class="btn">Cancel</span> leaves without changing anything.</li>
+  <li><b>Read the warnings.</b> If a button you pressed is already used by another command in your key file, Glass Forge warns you with the command and the line number: both commands would fire. Pick another button, or remove that line.</li>
+  <li><b>Click Save</b> when all positions are found. The result is kept in your profile <b>with the board and the button</b>, so it survives a restart, an update and a move of the profile to another PC. The switch turns green. <b>forget</b> in the Glass Forge.key box removes a learned switch.</li>
+</ol>
+<figure>
+<img src="img/cockpit-learning.png" alt="Learning the EPU switch in progress">
+<figcaption><b>Figure 6.</b> Learning a 3-position switch. The ON position is done; the centre (NORM) presses no button, so Glass Forge asks you to click <b>Next</b>. Back, Restart and Cancel stay on screen.</figcaption>
+</figure>
+
+<figure>
+<svg viewBox="0 0 740 360" role="img" aria-label="Learning a 3-position switch on two buttons: UP presses A, CENTRE releases A and B, DOWN presses B, and the four key file lines that result">
+  <defs>
+    <marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#12202e"/></marker>
+  </defs>
+  <g font-size="10.5" text-anchor="middle">
+    <!-- UP -->
+    <rect x="4" y="4" width="232" height="168" rx="9" fill="#f8fafb" stroke="#d5dce2"/>
+    <text x="120" y="26" font-size="12.5" font-weight="700" fill="#12202e">1. Move to UP</text>
+    <rect x="30" y="38" width="80" height="26" rx="5" fill="#2e7dd1"/><text x="70" y="55" fill="#fff" font-weight="700">A pressed</text>
+    <rect x="130" y="38" width="80" height="26" rx="5" fill="#e4e9ed"/><text x="170" y="55" fill="#5b6770">B free</text>
+    <line x1="70" y1="68" x2="70" y2="96" stroke="#12202e" stroke-width="1.5" marker-end="url(#a6)"/>
+    <text x="120" y="116" fill="#1d2730">Glass Forge sees</text>
+    <text x="120" y="132" font-weight="700" fill="#14704a">press of A</text>
+    <text x="120" y="156" fill="#5b6770" font-size="10">UP = press A</text>
+    <!-- CENTRE -->
+    <rect x="254" y="4" width="232" height="168" rx="9" fill="#f8fafb" stroke="#d5dce2"/>
+    <text x="370" y="26" font-size="12.5" font-weight="700" fill="#12202e">2. Move to CENTRE</text>
+    <rect x="280" y="38" width="80" height="26" rx="5" fill="#e4e9ed"/><text x="320" y="55" fill="#5b6770">A free</text>
+    <rect x="380" y="38" width="80" height="26" rx="5" fill="#e4e9ed"/><text x="420" y="55" fill="#5b6770">B free</text>
+    <line x1="370" y1="68" x2="370" y2="86" stroke="#12202e" stroke-width="1.5" marker-end="url(#a6)"/>
+    <text x="370" y="102" fill="#1d2730">No button is pressed:</text>
+    <text x="370" y="117" fill="#1d2730">you confirm the position</text>
+    <rect x="330" y="124" width="80" height="22" rx="11" fill="#2e7dd1"/><text x="370" y="139" fill="#fff" font-weight="700">Next</text>
+    <text x="370" y="162" fill="#5b6770" font-size="10">CENTRE = release A, release B</text>
+    <!-- DOWN -->
+    <rect x="504" y="4" width="232" height="168" rx="9" fill="#f8fafb" stroke="#d5dce2"/>
+    <text x="620" y="26" font-size="12.5" font-weight="700" fill="#12202e">3. Move to DOWN</text>
+    <rect x="530" y="38" width="80" height="26" rx="5" fill="#e4e9ed"/><text x="570" y="55" fill="#5b6770">A free</text>
+    <rect x="630" y="38" width="80" height="26" rx="5" fill="#2e7dd1"/><text x="670" y="55" fill="#fff" font-weight="700">B pressed</text>
+    <line x1="670" y1="68" x2="670" y2="96" stroke="#12202e" stroke-width="1.5" marker-end="url(#a6)"/>
+    <text x="620" y="116" fill="#1d2730">Glass Forge sees</text>
+    <text x="620" y="132" font-weight="700" fill="#14704a">press of B</text>
+    <text x="620" y="156" fill="#5b6770" font-size="10">DOWN = press B</text>
+  </g>
+  <line x1="370" y1="176" x2="370" y2="198" stroke="#12202e" stroke-width="2" marker-end="url(#a6)"/>
+  <text x="384" y="192" font-size="10.5" font-weight="700" fill="#12202e">Save</text>
+  <!-- key lines -->
+  <rect x="4" y="204" width="732" height="150" rx="9" fill="#12202e"/>
+  <text x="18" y="226" font-size="12" font-weight="700" fill="#fff">Lines written to Glass Forge.key (example: EPU switch, buttons A = BMS 532, B = BMS 533)</text>
+  <g font-size="11" font-family="Consolas,'DejaVu Sans Mono',monospace" fill="#dfe8ef">
+    <text x="18" y="256">SimEpuOn&#160;&#160;&#160;532 -1 -2 0&#160;&#160;&#160;&#160;0x0 316</text>
+    <text x="18" y="278">SimEpuAuto 532 -1 -2 0x42 0x0 317</text>
+    <text x="18" y="300">SimEpuAuto 533 -1 -2 0x42 0x0 317</text>
+    <text x="18" y="322">SimEpuOff&#160;&#160;533 -1 -2 0&#160;&#160;&#160;&#160;0x0 316</text>
+  </g>
+  <g font-size="11" fill="#9fd0ff">
+    <text x="330" y="256">UP = press of A (event 0)</text>
+    <text x="330" y="278">CENTRE = release of A (event 0x42)</text>
+    <text x="330" y="300">CENTRE = release of B (event 0x42)</text>
+    <text x="330" y="322">DOWN = press of B (event 0)</text>
+  </g>
+  <text x="18" y="344" font-size="10" fill="#9fb3c4">The last number is the cockpit sound, copied from the key file line of the same command.</text>
+</svg>
+<figcaption><b>Figure 7.</b> What learning a 3-position switch on two buttons produces. A 2-position switch is the same with one button: ON is the press, OFF is the release. Compare with Figure 11 in section 8.</figcaption>
+</figure>
+
+<h3>Glass Forge.key</h3>
+<p>Learned switches go into <b>Glass Forge.key</b>, never into your own key file. Glass Forge builds it from your key file (the one named in the box, for example <code>BMS - Auto.key</code>): every line of yours is kept, the old lines of the learned switches are replaced by the new ones. The right-hand box lists the learned switches.</p>
+<ol class="steps">
+  <li><b>Preview.</b> Click <span class="btn">Preview Glass Forge.key</span>. The box shows the <b>changes against your own key file</b>: lines added in green (<code>+</code>) and lines removed in red (<code>-</code>). Nothing is written yet.</li>
+  <li><b>Apply.</b> Click <span class="btn p">Apply: write ...\User\Config\Glass Forge.key</span>. This is the only file Glass Forge writes in your BMS folder. If a Glass Forge.key already exists, it is <b>copied first</b>. Your own key file is not touched.</li>
+  <li><b>Pick it in BMS.</b> Start BMS, open <b>Setup &rsaquo; Controllers</b> and pick <b>Glass Forge</b> in the key file list. BMS uses it from then on.</li>
+  <li><b>Go back.</b> To return to your old setup, pick your own key file again in the same list. Nothing else changes.</li>
+</ol>
+<p>The new lines keep the <b>cockpit sounds</b> of your key file: a learned switch clicks in the cockpit as the others do.</p>
+<figure>
+<img src="img/cockpit-preview.png" alt="Preview of Glass Forge.key with the changes">
+<figcaption><b>Figure 8.</b> The preview after learning two switches. Only lines of the learned switches differ from your key file. The Apply button names the file it will write.</figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 740 210" role="img" aria-label="Flow: your key file, Glass Forge.key, BMS Setup Controllers">
+  <defs>
+    <marker id="a7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#12202e"/></marker>
+  </defs>
+  <rect x="4" y="14" width="200" height="130" rx="10" fill="#f3f6f8" stroke="#12202e" stroke-width="1.5"/>
+  <text x="104" y="38" text-anchor="middle" font-size="12.5" font-weight="700" fill="#12202e">1. Your key file</text>
+  <text x="104" y="56" text-anchor="middle" font-size="10" fill="#5b6770">BMS - Auto.key, ...</text>
+  <text x="104" y="86" text-anchor="middle" font-size="10.5" fill="#1d2730">Read only.</text>
+  <text x="104" y="102" text-anchor="middle" font-size="10.5" fill="#1d2730">Never changed.</text>
+  <rect x="44" y="114" width="120" height="20" rx="10" fill="#d9f0e5"/><text x="104" y="128" text-anchor="middle" font-size="10" font-weight="700" fill="#14704a">stays as it is</text>
+  <line x1="206" y1="79" x2="258" y2="79" stroke="#12202e" stroke-width="2" marker-end="url(#a7)"/>
+  <text x="232" y="70" text-anchor="middle" font-size="9.5" fill="#5b6770">+ learned</text>
+  <rect x="260" y="14" width="220" height="130" rx="10" fill="#12202e"/>
+  <text x="370" y="38" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">2. Glass Forge.key</text>
+  <text x="370" y="56" text-anchor="middle" font-size="10" fill="#9fb3c4">User\Config</text>
+  <text x="370" y="84" text-anchor="middle" font-size="10.5" fill="#dfe8ef">Your lines + learned switches</text>
+  <text x="370" y="102" text-anchor="middle" font-size="10.5" fill="#dfe8ef">Preview, then Apply</text>
+  <text x="370" y="124" text-anchor="middle" font-size="10" fill="#9fd0ff">previous copy kept</text>
+  <line x1="482" y1="79" x2="534" y2="79" stroke="#12202e" stroke-width="2" marker-end="url(#a7)"/>
+  <rect x="536" y="14" width="200" height="130" rx="10" fill="#eef5fc" stroke="#2e7dd1" stroke-width="1.5"/>
+  <text x="636" y="38" text-anchor="middle" font-size="12.5" font-weight="700" fill="#12202e">3. BMS Setup</text>
+  <text x="636" y="56" text-anchor="middle" font-size="10" fill="#5b6770">Controllers</text>
+  <text x="636" y="86" text-anchor="middle" font-size="10.5" fill="#1d2730">Pick "Glass Forge"</text>
+  <text x="636" y="102" text-anchor="middle" font-size="10.5" fill="#1d2730">in the key file list</text>
+  <text x="636" y="124" text-anchor="middle" font-size="10" fill="#2e7dd1">you choose, BMS does not</text>
+  <path d="M636 146 V190 H104 V146" fill="none" stroke="#2e7dd1" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a7)"/>
+  <text x="370" y="184" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7dd1">Back to your old setup: pick your own key file again</text>
+</svg>
+<figcaption><b>Figure 9.</b> From your key file to BMS. Glass Forge.key is a copy with your learned switches; BMS uses it only when you pick it.</figcaption>
+</figure>
+<div class="tip"><b>Undo.</b> <b>Settings &rsaquo; Files changed by Glass Forge</b> lists every file Glass Forge wrote, with <b>Restore</b> (or <b>Remove</b> when the file did not exist before) and <b>Undo everything Glass Forge did</b>. See section 9.</div>
+
+<h2 id="inputs" class="pb"><span class="n">6</span>The Inputs page</h2>
 <p>Click <b>Inputs</b> in the top bar. Flip a switch or press a button on your cockpit: Glass Forge shows at once what BMS will see. Your boards keep working in BMS and Helios at the same time; Glass Forge only listens.</p>
 <figure><img src="img/inputs.png" alt="The Inputs page"><figcaption><b>Figure.</b> The Inputs page: hardware problems at the top, the live list below, your boards on the right.</figcaption></figure>
 <h3>Live list</h3>
-<p>One line per press and release: the board, the button number (as Windows counts it, from 1), the <b>BMS number</b> (device rank in <code>DeviceSorting.txt</code> &times; <code>g_nButtonsPerDevice</code> + button) and every key file command it fires, with its line number. A press with no command is shown in amber. A release with no command is normal for a push button, but a latching switch needs one (section 7).</p>
+<p>One line per press and release: the board, the button number (as Windows counts it, from 1), the <b>BMS number</b> (device rank in <code>DeviceSorting.txt</code> &times; <code>g_nButtonsPerDevice</code> + button) and every key file command it fires, with its line number. A press with no command is shown in amber. A release with no command is normal for a push button, but a latching switch needs one (section 8).</p>
 <h3>Your boards</h3>
 <ul>
 <li>Each board shows its BMS device rank and button range, its USB ids, and a grid of its buttons that lights up live. Buttons beyond <code>g_nButtonsPerDevice</code> are red: BMS cannot see them.</li>
@@ -255,7 +410,7 @@ table.tests td:last-child{width:60px}
 <tr><td>Not known to BMS</td><td>The board is not in <code>DeviceSorting.txt</code> yet: start BMS once with it plugged in.</td></tr>
 </table>
 <p><b>Clear</b> empties the list and the problems. A switch already ON when Glass Forge starts appears only when it moves, or when its board sends its first report.</p>
-<h2 id="numbering" class="pb"><span class="n">6</span>DX button numbering</h2>
+<h2 id="numbering" class="pb"><span class="n">7</span>DX button numbering</h2>
 <p>BMS gives every DirectX button a single number. The number depends on the device and on two settings in <code>Falcon BMS User.cfg</code>.</p>
 <ul>
   <li><code>g_nButtonsPerDevice</code> - how many numbers each device gets. Device <i>i</i> (counting from 0, in the order of <code>DeviceSorting.txt</code>) owns <code>i x N</code> to <code>i x N + N - 1</code>.</li>
@@ -338,12 +493,12 @@ table.tests td:last-child{width:60px}
     <text x="266" y="318" text-anchor="middle" fill="#a82a2a" font-size="10.5">Rule: shift must be at least devices x buttons per device (here 768).</text>
   </g>
 </svg>
-<figcaption><b>Figure 4.</b> Each rectangle is one device's block of 128 numbers. The shifted layer repeats the blocks, moved up by the shift value. Overlap means two meanings for one number.</figcaption>
+<figcaption><b>Figure 10.</b> Each rectangle is one device's block of 128 numbers. The shifted layer repeats the blocks, moved up by the shift value. Overlap means two meanings for one number.</figcaption>
 </figure>
 <div class="tip"><b>How Glass Forge uses it.</b> The right-hand panel on the main page prints the range of each device, for example <code>384-511</code> for device 4. To find which physical device a DX line belongs to, divide the button number by <code>g_nButtonsPerDevice</code> (after subtracting the shift if the number is at or above it).</div>
 <p>Glass Forge reads the device order from <code>DeviceSorting.txt</code>. That file lists a <b>model</b> (a product GUID), not a single unit. Two identical boards cannot be told apart by BMS: that is the <code>same-guid</code> finding.</p>
 
-<h2 id="switches"><span class="n">7</span>Switches and the 0x42 release</h2>
+<h2 id="switches"><span class="n">8</span>Switches and the 0x42 release</h2>
 <p>A DX line has an event. Event <code>0</code> means "button pressed". Event <code>0x42</code> means "button released". A key file can run one command on press and another on release. That is how a latching switch gets its positions with few buttons.</p>
 
 <figure>
@@ -408,7 +563,7 @@ table.tests td:last-child{width:60px}
     <text x="605" y="364" font-weight="700" fill="#14704a">runs the DOWN command</text>
   </g>
 </svg>
-<figcaption><b>Figure 5.</b> Press runs one command, release (<code>0x42</code>) runs another. The numbers of the buttons depend on your device.</figcaption>
+<figcaption><b>Figure 11.</b> Press runs one command, release (<code>0x42</code>) runs another. The numbers of the buttons depend on your device.</figcaption>
 </figure>
 
 <h3>In practice</h3>
@@ -418,17 +573,17 @@ table.tests td:last-child{width:60px}
   <li><b>Run checks again.</b> The <code>switch-incomplete</code> card for that switch should be gone.</li>
 </ol>
 <div class="warn"><b>Two commands on one button is normal here.</b> A press line and a release line on the same button number are different events. Glass Forge raises <code>dx-duplicate</code> only when the <b>same event</b> of a button runs different commands.</div>
-<p>Edit the lines in the BMS key file editor (Setup, Controllers) or in a text editor. Glass Forge does not write key files in alpha.3.</p>
+<p>Edit the lines in the BMS key file editor (Setup, Controllers) or in a text editor. You can also let Glass Forge find the buttons and write the lines for you: learn the switch on the Cockpit tab (section 5). Glass Forge never edits your own key file; it writes <code>Glass Forge.key</code> only when you click Apply.</p>
 
-<h2 id="settings"><span class="n">8</span>Settings and your profile</h2>
+<h2 id="settings"><span class="n">9</span>Settings and your profile</h2>
 <p>Click <span class="btn">Settings</span> to open the drawer on the right. <span class="btn">Close</span> hides it.</p>
 <figure>
-<img src="img/settings.png" alt="The settings drawer">
-<figcaption><b>Figure 6.</b> The settings drawer with its three sections: Your profile, Updates, Debug.</figcaption>
+<img src="img/settings.png" alt="The settings drawer" style="max-width:300px">
+<figcaption><b>Figure 12.</b> The settings drawer with its four sections: Your profile, Files changed by Glass Forge, Updates, Debug. The list shows the file written by Apply, with Remove.</figcaption>
 </figure>
 
 <h3>Your profile</h3>
-<p>Your profile holds your work. In alpha.3 that is the findings you marked as intended. Later versions add your panels, learned switches and hardware. The profile is <b>saved automatically at every change</b>. There is no Save button. New versions of Glass Forge keep it.</p>
+<p>Your profile holds your work. In alpha.4 that is the findings you marked as intended, the names of your boards and the switches you learned (each with its board and button, so it is found again after a restart). Later versions add your screens and outputs. The profile is <b>saved automatically at every change</b>. There is no Save button. New versions of Glass Forge keep it.</p>
 <table>
   <tr><th style="width:30%">Item</th><th>What it does</th></tr>
   <tr><td><b>Folder</b></td><td>Shows where the profile is. By default it is local: <code>%APPDATA%\GlassForge\profile</code>. A note "(local)" is added.</td></tr>
@@ -443,8 +598,17 @@ table.tests td:last-child{width:60px}
 <div class="note"><b>Several PCs.</b> If another PC changed the profile file while this one was running, the file is not overwritten blindly. The changed copy is kept as a <code>conflict-...</code> file in the history. You can restore it from <b>Previous versions</b>.</div>
 <div class="note"><b>New versions.</b> When a new Glass Forge needs a newer profile format, it upgrades your profile by itself. A copy of the old one is kept in the history (<code>before-schema-N</code>) and the page shows a notice.</div>
 
-<h2 id="data"><span class="n">9</span>Where your data lives</h2>
-<p>Glass Forge keeps three kinds of data: settings that belong to this PC, your profile, and logs. Nothing goes to the Internet except the update check.</p>
+<h3>Files changed by Glass Forge</h3>
+<p>This section of the drawer is the log of everything Glass Forge wrote <b>outside its own folder</b>. In alpha.4 that is one file, <code>Glass Forge.key</code>, written by <b>Apply</b> (section 5). Each line shows the date, the file and why it was written.</p>
+<table>
+  <tr><th style="width:30%">Item</th><th>What it does</th></tr>
+  <tr><td><span class="btn">Restore</span></td><td>Puts back the copy Glass Forge made before it replaced the file. The line then says "(restored)".</td></tr>
+  <tr><td><span class="btn">Remove</span></td><td>Shown instead of Restore when the file did not exist before: deletes the file Glass Forge created.</td></tr>
+  <tr><td><span class="btn">Undo everything Glass Forge did</span></td><td>Asks you to confirm, then puts back every file as it was before Glass Forge touched it. <code>Glass Forge.key</code> is removed. Your own key file was never changed, so it is simply used again once you pick it in BMS Setup.</td></tr>
+</table>
+
+<h2 id="data"><span class="n">10</span>Where your data lives</h2>
+<p>Glass Forge keeps four kinds of data: settings that belong to this PC, your profile, logs, and the copies of the files it replaced. Nothing goes to the Internet except the update check.</p>
 <figure>
 <svg viewBox="0 0 740 420" role="img" aria-label="Where data is stored: settings.json, profile and history, synced folder, logs, debug report">
   <defs>
@@ -469,9 +633,11 @@ table.tests td:last-child{width:60px}
   <text x="104" y="191" font-size="10.5" fill="#5b6770">before-schema-N (kept) and conflict-... copies</text>
 
   <rect x="20" y="218" width="408" height="68" rx="6" fill="#fff" stroke="#d5dce2"/>
-  <text x="32" y="238" font-size="12" font-weight="700" fill="#2e7dd1" font-family="Consolas,monospace">logs\</text>
-  <text x="32" y="256" font-size="10.5" fill="#1d2730">One log per session: the last 10 are kept.</text>
-  <text x="32" y="273" font-size="10.5" fill="#1d2730">crash-... .txt reports when something goes wrong.</text>
+  <text x="32" y="236" font-size="12" font-weight="700" fill="#2e7dd1" font-family="Consolas,monospace">logs\</text>
+  <text x="80" y="236" font-size="10.5" fill="#1d2730">one per session (last 10), crash-... reports</text>
+  <text x="32" y="259" font-size="12" font-weight="700" fill="#2e7dd1" font-family="Consolas,monospace">backups\</text>
+  <text x="104" y="259" font-size="10.5" fill="#1d2730">copies of files Glass Forge replaced, journal</text>
+  <text x="32" y="278" font-size="10" fill="#5b6770">Used by Restore and Undo everything (Settings).</text>
 
   <!-- Synced folder -->
   <rect x="496" y="4" width="240" height="190" rx="10" fill="#eef5fc" stroke="#2e7dd1" stroke-width="1.5" stroke-dasharray="6 4"/>
@@ -496,9 +662,9 @@ table.tests td:last-child{width:60px}
 
   <!-- BMS read only -->
   <rect x="4" y="320" width="440" height="92" rx="10" fill="#fff" stroke="#5b6770" stroke-width="1.5" stroke-dasharray="6 4"/>
-  <text x="18" y="344" font-size="13" font-weight="700" fill="#12202e">Your BMS folder (read only)</text>
+  <text x="18" y="344" font-size="13" font-weight="700" fill="#12202e">Your BMS folder (read only, one exception)</text>
   <text x="18" y="364" font-size="10.5" fill="#1d2730">Key files, DeviceSorting.txt, Falcon BMS User.cfg, command lists and cockpit</text>
-  <text x="18" y="380" font-size="10.5" fill="#1d2730">files are read when you run the checks. Nothing is copied or changed.</text>
+  <text x="18" y="380" font-size="10.5" fill="#1d2730">files are read at the checks. Only Glass Forge.key is written, on Apply.</text>
   <text x="18" y="401" font-size="10.5" fill="#946006">Debug report: only DeviceSorting.txt, Falcon BMS User.cfg and the checked key file.</text>
   <line x1="444" y1="366" x2="496" y2="290" stroke="#5b6770" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a4)"/>
 
@@ -511,7 +677,7 @@ table.tests td:last-child{width:60px}
     <text x="508" y="402">bms\Falcon BMS User.cfg, key file</text>
   </g>
 </svg>
-<figcaption><b>Figure 7.</b> Local settings, profile with history, optional synced folder, logs and the debug report.</figcaption>
+<figcaption><b>Figure 13.</b> Local settings, profile with history, optional synced folder, logs, backups and the debug report.</figcaption>
 </figure>
 <ul>
   <li><b>settings.json</b> is local on purpose. Each PC has its own BMS folder.</li>
@@ -519,7 +685,7 @@ table.tests td:last-child{width:60px}
   <li>Deleting <code>%APPDATA%\GlassForge</code> resets Glass Forge on this PC. Export the profile first if you want to keep it.</li>
 </ul>
 
-<h2 id="updates"><span class="n">10</span>Updates</h2>
+<h2 id="updates"><span class="n">11</span>Updates</h2>
 <p>In the drawer, section <b>Updates</b>:</p>
 <ul>
   <li><b>Check for updates when Glass Forge starts</b> - on by default. The result appears a few seconds after the page opens.</li>
@@ -572,16 +738,16 @@ table.tests td:last-child{width:60px}
   <text x="370" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#14704a">Profile and settings are kept through the whole path</text>
   <text x="370" y="170" text-anchor="middle" font-size="10.5" fill="#1d2730">If a step fails, nothing is replaced and the banner offers "Download it by hand".</text>
 </svg>
-<figcaption><b>Figure 8.</b> The update path. The new file must pass both the signature and the SHA-256 checks before it replaces the old one.</figcaption>
+<figcaption><b>Figure 14.</b> The update path. The new file must pass both the signature and the SHA-256 checks before it replaces the old one.</figcaption>
 </figure>
 <ol class="steps">
   <li>Click <span class="btn p">Update now</span>. The banner shows "Downloading Glass Forge X..." with a progress bar and a percentage.</li>
   <li>The file is checked. If the check fails, the banner turns red: "The update failed: ...", with <span class="btn">Download it by hand</span> when a link exists. Your current version keeps working.</li>
   <li>When all is well, the banner says the new version is installed and starting. The page waits, then reloads on the <b>same address</b>. Do not close the tab.</li>
 </ol>
-<p>Your profile and settings are not touched. If the new version needs a newer profile format, the profile is upgraded and a copy of the old one is kept (section 8).</p>
+<p>Your profile and settings are not touched. If the new version needs a newer profile format, the profile is upgraded and a copy of the old one is kept (section 9).</p>
 
-<h2 id="debug"><span class="n">11</span>Debug and bug reports</h2>
+<h2 id="debug"><span class="n">12</span>Debug and bug reports</h2>
 <p>Section <b>Debug</b> of the drawer:</p>
 <ul>
   <li><b>Detailed log (turn on when you report a bug)</b> - adds every request and step to the log. Turn it on, reproduce the problem, then make the report.</li>
@@ -602,19 +768,20 @@ table.tests td:last-child{width:60px}
 </table>
 <div class="note"><b>Nothing is sent.</b> Glass Forge only creates the file. Look at it if you wish, then attach it to your message yourself. No other file of your BMS install is included.</div>
 
-<h2 id="limits"><span class="n">12</span>Your setup stays safe, limits and credits</h2>
+<h2 id="limits"><span class="n">13</span>Your setup stays safe, limits and credits</h2>
 <p><b>Glass Forge never gets in the way of your current setup.</b> You can test it and keep flying with your key file, Helios or any other tool.</p>
 <ul>
-  <li><b>Nothing is written to your BMS folder or to Helios in this version.</b> Glass Forge writes only in <code>%APPDATA%\GlassForge</code> and next to its exe (during an update).</li>
+  <li><b>Alpha.4 writes exactly one file outside its own folder: <code>Glass Forge.key</code>, in your BMS <code>User\Config</code> folder, and only when you click Apply.</b> The previous Glass Forge.key is copied first. Your own key file, Helios and every other file are never touched. Glass Forge otherwise writes only in <code>%APPDATA%\GlassForge</code> and next to its exe (during an update).</li>
   <li>It reads your boards without taking them: BMS, Helios and the rest still get every input.</li>
   <li>No installer, no administrator rights, no driver, no service. To remove it, delete the exe and <code>%APPDATA%\GlassForge</code>.</li>
-  <li>Later versions that write files follow three rules: nothing is written without an <b>Apply</b> button that shows the change first; your own key file is never changed (Glass Forge writes its own <code>Glass Forge.key</code>, which BMS uses only if you pick it); every other file is copied before the change, with <b>Restore</b> and <b>Undo everything Glass Forge did</b>.</li>
+  <li>The rules for every file Glass Forge writes, now and later: nothing is written without an <b>Apply</b> button that shows the change first; your own key file is never changed (Glass Forge writes its own <code>Glass Forge.key</code>, which BMS uses only if you pick it in Setup &rsaquo; Controllers); every other file is copied before the change, with <b>Restore</b> and <b>Undo everything Glass Forge did</b> (section 9).</li>
 </ul>
-<h3>Limits of alpha.3</h3>
+<h3>Limits of alpha.4</h3>
 <ul>
-  <li>This is an alpha. The Troubleshoot page, the Inputs page and the settings drawer exist. Panels, switch learning, screens and outputs are planned for later versions.</li>
+  <li>This is an alpha. The Cockpit page (F-16 only, from the BMS layout images), switch learning, <code>Glass Forge.key</code>, the Troubleshoot page, the Inputs page and the settings drawer exist. Screens and outputs are planned for later versions.</li>
   <li>The Linux build used for the screenshots in this manual is a test build. The release is a Windows app.</li>
   <li>The interface is in English for now.</li>
+  <li>Learning needs your real boards. A switch is learned on the buttons Glass Forge sees; WinWing boards report their latched switches at start; other boards may show them only when they move (known limits, section 14), so always move the switch through all its positions.</li>
 </ul>
 <h3>Credits</h3>
 <ul>
@@ -622,8 +789,8 @@ table.tests td:last-child{width:60px}
   <li>Falcon BMS is made by Benchmark Sims. Glass Forge is an independent tool and is not part of Falcon BMS.</li>
   <li>Glass Forge is part of the BMS Glass family, by Fuchs-Be.</li>
 </ul>
-<h2 id="tests" class="pb"><span class="n">13</span>Test checklist (alpha.3)</h2>
-<p>Thank you for testing. Do these checks on your own cockpit, in order, and note OK or KO for each. About 30 minutes. Your current setup is not changed by any of them.</p>
+<h2 id="tests" class="pb"><span class="n">14</span>Test checklist (alpha.4)</h2>
+<p>Thank you for testing. Do these checks on your own cockpit, in order, and note OK or KO for each. About 60 minutes. Your current setup is not changed by any of them: parts A to C change nothing in your BMS folder, and part D writes only <code>Glass Forge.key</code>, which BMS ignores unless you pick it.</p>
 <div class="note"><b>When something is wrong (KO):</b> open <b>Settings</b>, tick <b>Detailed log</b>, do the step again, then click <b>Save debug report (.zip)</b>. Send that zip with the test number and one sentence on what you saw. It is the only file needed: it holds the logs, your settings and profile, the last report, <code>DeviceSorting.txt</code>, <code>Falcon BMS User.cfg</code> and the checked key file.</div>
 <h3>A. Troubleshoot page</h3>
 <table class="tests">
@@ -655,10 +822,24 @@ table.tests td:last-child{width:60px}
 <tr><td>C2</td><td><b>Export (.zip)</b>, change something, <b>Import&hellip;</b> the zip.</td><td>Back to the exported state.</td><td></td></tr>
 <tr><td>C3</td><td><b>Check now</b> (Updates).</td><td>"Up to date", "No release published yet" or "Version x is available".</td><td></td></tr>
 <tr><td>C4</td><td><b>Save debug report (.zip)</b>, <b>Open log folder</b>.</td><td>A zip is downloaded; Explorer opens the logs folder.</td><td></td></tr>
-<tr><td>C5</td><td>Compare the dates of your <code>User\Config</code> and Helios files before and after testing.</td><td>No file changed.</td><td></td></tr>
+<tr><td>C5</td><td>Compare the dates of your <code>User\Config</code> and Helios files before and after testing.</td><td>No file changed (after part D, the only new file is <code>Glass Forge.key</code>).</td><td></td></tr>
 <tr><td>C6</td><td><b>Help</b>, then <b>Quit</b>.</td><td>This manual opens; after Quit no <code>Glass-Forge.exe</code> is left.</td><td></td></tr>
 </table>
-<p>Known limit: a switch already ON when Glass Forge starts appears only when it moves.</p>
+<h3>D. Cockpit and learning</h3>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Expected</th><th>OK / KO</th></tr>
+<tr><td>D1</td><td>Click <b>Cockpit</b>. Open <b>Cockpit layout</b> and pick the variant of your pit; Quit, start again.</td><td>The F-16 layout is found in your BMS folder and drawn with its panels. The list offers the variants and the right one is selected again after the restart.</td><td></td></tr>
+<tr><td>D2</td><td>Click a panel, then <b>Full</b>, then <b>Mine</b>.</td><td>Panel view of that panel with its switches outlined; the "mapped/total" count in the list matches what you see; Mine keeps only panels with a mapped or learned switch.</td><td></td></tr>
+<tr><td>D3</td><td>Click a switch you know is mapped. Open the key file at the line shown.</td><td>Each position shows its BMS number and line; the lines and numbers match the key file (and the Inputs page when you flip the switch).</td><td></td></tr>
+<tr><td>D4</td><td>Learn a <b>2-position</b> switch: <b>Learn this switch</b> (on the Cockpit tab, or from a Troubleshoot card), move it as asked, then <b>Save</b>.</td><td>Each position shows the board and button you used; after Save the switch turns green and appears in the Glass Forge.key box.</td><td></td></tr>
+<tr><td>D5</td><td>Learn a <b>3-position</b> switch on two buttons the same way.</td><td>UP and DOWN take their own button; the centre is shown as the release of the others.</td><td></td></tr>
+<tr><td>D6</td><td>During a learning, when a position presses no button, check the switch is there and click <b>Next</b>. Try <b>Back</b>, <b>Restart</b> and <b>Cancel</b> once.</td><td>The position becomes the release of the others; Back, Restart and Cancel do what their names say and a Cancel saves nothing.</td><td></td></tr>
+<tr><td>D7</td><td>After <b>Save</b>, Quit and start Glass Forge again.</td><td>The switches are still green and listed in the Glass Forge.key box.</td><td></td></tr>
+<tr><td>D8</td><td>Click <b>Preview Glass Forge.key</b>.</td><td>Only the lines of the learned switches are added (+) or removed (-). Every other line of your key file is untouched.</td><td></td></tr>
+<tr><td>D9</td><td>Click <b>Apply</b>. Start BMS, <b>Setup &rsaquo; Controllers</b>, pick <b>Glass Forge</b>, fly.</td><td><code>Glass Forge.key</code> exists in <code>User\Config</code>. In the cockpit the learned switches work in every position, with the cockpit sound.</td><td></td></tr>
+<tr><td>D10</td><td><b>Settings</b>, <b>Files changed by Glass Forge</b>, then <b>Undo everything Glass Forge did</b>. Compare your own key file with your backup.</td><td><code>Glass Forge.key</code> is gone (the list says so). Your own key file has the same date and content as before: it never changed.</td><td></td></tr>
+</table>
+<p>Known limits: a switch already ON when Glass Forge starts appears only when it moves, except on WinWing boards, which report the position of their latched switches at start. When you learn a switch, always move it through all its positions: Glass Forge learns from the movements it sees.</p>
 
 </div>
 <script>

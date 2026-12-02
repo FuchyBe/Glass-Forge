@@ -100,7 +100,7 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
 .pos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px;padding:8px 10px;border-radius:8px;background:#141b20;font-size:13px}
 .pos.cur{outline:2px dashed #5ab0ff;background:#122233}
 .pos.got{background:#17261d}
-.diff{font:12px var(--mono);background:#0b0e11;border:1px solid var(--line);border-radius:8px;padding:8px;max-height:220px;overflow:auto;white-space:pre}
+.diff{font:12px var(--mono);background:#0b0e11;border:1px solid var(--line);border-radius:8px;padding:8px;max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 .diff .a{color:#6ee7a0}.diff .r{color:#ff8a8a}
 
 .board{padding:12px;border-radius:10px;background:#141b20;border:1px solid var(--line)}
@@ -124,7 +124,7 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
 <body>
 <header>
   <h1 style="display:flex;align-items:center;gap:10px"><img src="/icon.svg" alt="" width="28" height="28" style="border-radius:7px">GLASS FORGE</h1>
-  <nav class="tabs"><button class="tab" data-tab="cockpit">Cockpit</button><button class="tab on" data-tab="check">Troubleshoot</button><button class="tab" data-tab="inputs">Inputs</button></nav>
+  <nav class="tabs"><button class="tab on" data-tab="cockpit">Cockpit</button><button class="tab" data-tab="check">Troubleshoot</button><button class="tab" data-tab="inputs">Inputs</button></nav>
   <label class="label" for="key">Key file</label>
   <select id="key"></select>
   <button class="primary" id="run">Run checks again</button>
@@ -135,7 +135,7 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
   <button id="quit" title="Close Glass Forge">Quit</button>
 </header>
 <div id="banner"></div>
-<main id="tab-cockpit" hidden>
+<main id="tab-cockpit">
   <aside class="cside">
     <label class="label" for="lay">Cockpit layout</label>
     <select id="lay"></select>
@@ -151,7 +151,7 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
   </div>
   <aside class="cright" id="cright"></aside>
 </main>
-<main id="tab-check">
+<main id="tab-check" hidden>
   <div class="col">
     <div class="setup">
       <label class="label" for="dir">BMS folder</label>
@@ -421,7 +421,7 @@ window.addEventListener('resize', () => { if (!$('tab-cockpit').hidden && ck) dr
 $('lay').onchange = async () => { ckLayout = $('lay').value; localStorageSet('gf.layout', ckLayout); ckPanel = null; ckSel = null;
   ck = await (await fetch('/api/cockpit?layout=' + encodeURIComponent(ckLayout))).json(); applyVariant(); drawPanels(); drawStage(); drawRight(); };
 function posLine(p, i, cur) {
-  const map = p.lines && p.lines.length ? p.buttons.map((b, k) => 'BMS ' + b + (p.release[k] ? ' released' : '')).join(', ') + ' <span class="t">line ' + p.lines.join(', ') + '</span>' : '<span style="color:var(--warn)">no command</span>';
+  const map = p.buttons && p.buttons.length ? p.buttons.map((b, k) => 'BMS ' + b + (p.release[k] ? ' released' : '')).join(', ') + (p.lines && p.lines.length ? ' <span class="t">line ' + p.lines.join(', ') + '</span>' : ' <span class="t">Glass Forge.key</span>') : '<span style="color:var(--warn)">no command</span>';
   return '<div class="pos' + (cur ? ' cur' : '') + '"><b>' + esc(p.label) + '</b><span>' + map + '</span></div>';
 }
 async function drawRight() {
@@ -487,7 +487,7 @@ function drawLearn() {
   let h = '<div class="label">Learning</div><h2 style="margin:0">' + esc(L.family.replace(/^[^:]*:\s*/, '')) + '</h2><div class="kv">' + esc(L.positions.length + ' position(s) · ' + L.mode) + '</div>';
   h += '<div class="msg">' + (done ? 'All positions found. Save to keep them in your profile.' : L.phase === 'failed' ? esc(L.error) + ' — click Back and move the switch again.' :
     (L.mode === 'momentary' ? 'Press the button on your cockpit.' : 'Move the switch to <b>' + esc(cur ? cur.label : '') + '</b>.' + (L.phase === 'release-seen' ? ' No button was pressed: if the switch is in ' + esc(cur ? cur.label : '') + ' now, click Next (that position will be the release of the others).' : ' If this position presses no button, click Next.'))) + '</div>';
-  h += L.positions.map((p, i) => '<div class="pos' + (i === L.current && !done ? ' cur' : '') + (L.captured[p.label] ? ' got' : '') + '"><b>' + esc(p.label) + '</b><span>' + esc(L.captured[p.label] || (i < L.current ? 'release of the others' : '…')) + '</span></div>').join('');
+  h += L.positions.map((p, i) => '<div class="pos' + (i === L.current && !done ? ' cur' : '') + (L.captured[p.label] ? ' got' : '') + '"><b>' + esc(p.label) + '</b><span>' + esc(L.captured[p.label] || (i < L.current ? 'captured ✓' : '…')) + '</span></div>').join('');
   (L.warnings || []).forEach(w => h += '<div class="kv" style="color:var(--warn)">' + esc(w) + '</div>');
   h += '<div class="row">' + (done ? '<button class="primary" data-a="save">Save</button>' : '<button class="primary" data-a="next">Next</button>') + '<button class="small" data-a="back">Back</button><button class="small" data-a="reset">Restart</button><button class="small" data-a="cancel">Cancel</button></div>';
   if (done) h += '<div class="diff">' + (L.result || []).map(b => esc(b.Callback + ' ' + b.BMS + ' -1 -2 ' + (b.Release ? '0x42' : '0') + ' 0x0 0')).join('\n') + '</div>';
@@ -610,7 +610,7 @@ $('quit').onclick = async () => {
 };
 setInterval(() => fetch('/api/ping', {method: 'POST'}).catch(() => {}), 5000);
 setInterval(async () => { if (state && ['checking', 'downloading'].includes(state.update.state)) { await loadState(); } }, 1500);
-loadState().then(() => load(''));
+loadState().then(() => load('')).then(() => loadCockpit());
 setTimeout(loadState, 6000); // result of the check made at start
 </script>
 </body>
