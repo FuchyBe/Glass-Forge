@@ -1,5 +1,10 @@
 [
   {
+    "version": "0.1.0-alpha.5",
+    "date": "2026-12-02",
+    "notes": "New Screens page: your monitors drawn to scale with the RTT displays (MFDs, HUD, DED...) where RTTClient.ini puts them. Move and resize them with the mouse or the arrow keys, Preview the changed lines, then Apply (copy kept, Restore, Undo everything) or Export RTTClient.ini only. Only the RTT lines change; Helios and BMS Glass lines are kept. Turns g_bExportRTTTextures on above the launcher line if needed. Import from Helios compares its RTT viewports with RTTClient.ini."
+  },
+  {
     "version": "0.1.0-alpha.4",
     "date": "2026-12-02",
     "notes": "New Cockpit page: your F-16 layout cut into panels, switches coloured by state. Learn a switch by moving it on your cockpit; Glass Forge writes its own Glass Forge.key (your key file is never changed), with Preview, Apply, Restore and Undo everything. Troubleshoot cards offer Learn this switch."

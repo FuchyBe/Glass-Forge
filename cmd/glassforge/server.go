@@ -22,6 +22,7 @@ import (
 	"glassforge/internal/layout"
 	"glassforge/internal/logx"
 	"glassforge/internal/profile"
+	"glassforge/internal/rtt"
 	"glassforge/internal/update"
 	"glassforge/web"
 )
@@ -173,6 +174,11 @@ func (s *server) routes() http.Handler {
 	h("/api/keyfile/preview", s.apiKeyPreview)
 	h("/api/keyfile/apply", s.apiKeyApply)
 	h("/api/backups", s.apiBackups)
+	h("/api/screens", s.apiScreens)
+	h("/api/screens/preview", s.apiScreensPreview)
+	h("/api/screens/apply", s.apiScreensApply)
+	h("/api/screens/export", s.apiScreensExport)
+	h("/api/helios/import", s.apiHeliosImport)
 	h("/api/ping", func(w http.ResponseWriter, r *http.Request) {
 		s.mu.Lock()
 		s.lastPing = time.Now()
@@ -499,7 +505,7 @@ func withoutPort(args []string) []string {
 // apiDebugReport downloads a zip to attach to a bug report: the last 3
 // session logs, crash reports, settings, profile, the last report and the
 // BMS files the report was built from (DeviceSorting.txt, Falcon BMS
-// User.cfg, the key file). Nothing else of the BMS install.
+// User.cfg, the key file, RTTClient.ini). Nothing else of the BMS install.
 func (s *server) apiDebugReport(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	set, last := s.set, s.last
@@ -548,6 +554,9 @@ func (s *server) apiDebugReport(w http.ResponseWriter, r *http.Request) {
 		}
 		if last != nil && last.Report != nil {
 			addFile("bms/"+last.Report.KeyFile, filepath.Join(cfg, filepath.Base(last.Report.KeyFile)))
+		}
+		if p, ok := rtt.Find(set.BMSDir); ok {
+			addFile("bms/RTTClient.ini", p)
 		}
 	}
 }

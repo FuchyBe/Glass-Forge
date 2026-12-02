@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-<title>Glass Forge 0.1.0-alpha.4 - User manual</title>
+<title>Glass Forge 0.1.0-alpha.5 - User manual</title>
 <style>
 :root{--navy:#12202e;--ink:#1d2730;--dim:#5b6770;--line:#d5dce2;--soft:#f3f6f8;--blue:#2e7dd1;--amber:#c97f0a;--red:#cc3b3b;--green:#1c8a58}
 @page{size:A4;margin:16mm 15mm 18mm}
@@ -80,8 +80,8 @@ table.tests td:last-child{width:60px}
 
 <div class="cover">
   <h1 style="display:flex;align-items:center;gap:14px"><img src="img/icon.svg" alt="" width="54" height="54" style="border-radius:12px">GLASS FORGE</h1>
-  <p>User manual - version 0.1.0-alpha.4</p>
-  <p>See your F-16 cockpit, learn your switches on the real boards, troubleshoot your Falcon BMS key file.</p>
+  <p>User manual - version 0.1.0-alpha.5</p>
+  <p>See your F-16 cockpit, learn your switches on the real boards, place your RTT displays, troubleshoot your Falcon BMS key file.</p>
   <span class="tag">BMS Glass family - Fuchs-Be - free, Windows</span>
 </div>
 
@@ -93,6 +93,7 @@ table.tests td:last-child{width:60px}
     <li><a href="#page">The Troubleshoot page</a></li>
     <li><a href="#findings">Findings and how to fix them</a></li>
     <li><a href="#cockpit">The Cockpit page and learning a switch</a></li>
+    <li><a href="#screens">The Screens page</a></li>
     <li><a href="#inputs">The Inputs page</a></li>
     <li><a href="#numbering">DX button numbering</a></li>
     <li><a href="#switches">Switches and the 0x42 release</a></li>
@@ -101,7 +102,7 @@ table.tests td:last-child{width:60px}
     <li><a href="#updates">Updates</a></li>
     <li><a href="#debug">Debug and bug reports</a></li>
     <li><a href="#limits">Your setup stays safe, limits and credits</a></li>
-    <li><a href="#tests">Test checklist (alpha.4)</a></li>
+    <li><a href="#tests">Test checklist (alpha.5)</a></li>
   </ol>
 </nav>
 
@@ -121,7 +122,7 @@ table.tests td:last-child{width:60px}
 <div class="note"><b>Help.</b> The <span class="btn">Help</span> button opens this manual in a new tab (<code>/manual/</code> on the same address). It works offline.</div>
 
 <h2 id="how"><span class="n">2</span>How Glass Forge works</h2>
-<p>Glass Forge reads files from your BMS installation, compares them, and shows a report. It does not change your key file or any BMS setting. You make the fixes yourself in BMS, then click <span class="btn p">Run checks again</span>. Or you <b>learn</b> the switch on your cockpit (section 5): the only file Glass Forge then writes is its own <code>Glass Forge.key</code>, and only when you click <b>Apply</b>.</p>
+<p>Glass Forge reads files from your BMS installation, compares them, and shows a report. It does not change your key file or any BMS setting. You make the fixes yourself in BMS, then click <span class="btn p">Run checks again</span>. Or you <b>learn</b> the switch on your cockpit (section 5): the only file Glass Forge then writes is its own <code>Glass Forge.key</code>, and only when you click <b>Apply</b>. The Screens page (section 6) writes <code>RTTClient.ini</code> the same way: Preview first, then Apply.</p>
 
 <figure>
 <svg viewBox="0 0 740 250" role="img" aria-label="Flow: BMS install files, Glass Forge, report, you fix in BMS">
@@ -185,10 +186,10 @@ table.tests td:last-child{width:60px}
 </figure>
 <h3>Top bar</h3>
 <ul>
-  <li><b>Tabs</b> - <b>Cockpit</b> (section 5), <b>Troubleshoot</b> (this page) and <b>Inputs</b> (section 6). The app opens on Troubleshoot.</li>
+  <li><b>Tabs</b> - <b>Cockpit</b> (section 5), <b>Screens</b> (section 6), <b>Troubleshoot</b> (this page) and <b>Inputs</b> (section 7). The app opens on Cockpit.</li>
   <li><b>Key file</b> - a list of every <code>.key</code> file found in your BMS <code>User\Config</code> folder. Glass Forge remembers your choice.</li>
   <li><span class="btn p">Run checks again</span> - reads the files again and rebuilds the report. Use it after every change you make in BMS.</li>
-  <li>The version number, then <span class="btn">Help</span> (this manual), <span class="btn">Settings</span> (the drawer, see section 9) and <span class="btn">Quit</span>.</li>
+  <li>The version number, then <span class="btn">Help</span> (this manual), <span class="btn">Settings</span> (the drawer, see section 10) and <span class="btn">Quit</span>.</li>
 </ul>
 <h3>BMS folder</h3>
 <p>The field under the top bar shows the folder in use. Change it and click <span class="btn">Use this folder</span> to point Glass Forge at another BMS install. The key file choice is reset to the default one.</p>
@@ -213,7 +214,7 @@ table.tests td:last-child{width:60px}
 <h3>Right-hand panel</h3>
 <ul>
   <li><b>DirectX devices (DeviceSorting.txt)</b> - your devices in the order BMS numbers them. For each device you see its position, its name, its BMS button range (for example <code>128-255</code>) and the number of DX lines <b>mapped</b> to it, plus <b>shifted</b> lines on the shift layer when there are some.</li>
-  <li><b>Settings read from BMS</b> - the two values the numbering depends on: <code>g_nButtonsPerDevice</code> and <code>g_nHotasPinkyShiftMagnitude</code>. See section 7.</li>
+  <li><b>Settings read from BMS</b> - the two values the numbering depends on: <code>g_nButtonsPerDevice</code> and <code>g_nHotasPinkyShiftMagnitude</code>. See section 8.</li>
 </ul>
 <p>At the bottom of the page a grey line shows how many BMS commands are known, how many cockpits were read, and the BMS folder.</p>
 
@@ -225,14 +226,14 @@ table.tests td:last-child{width:60px}
 
 <table>
   <tr><th style="width:24%">Finding (code)</th><th style="width:9%">Level</th><th>What it means and what to do</th></tr>
-  <tr><td><b>Shift layer overlaps device buttons</b><br><code>shift-overlap</code></td><td><span class="sev e">Error</span></td><td>The shift offset is smaller than devices x buttons per device. A shifted button of one device gets the number of an unshifted button of another. Raise <code>g_nHotasPinkyShiftMagnitude</code> in <code>Falcon BMS User.cfg</code> to at least the value the card shows. See section 7.</td></tr>
+  <tr><td><b>Shift layer overlaps device buttons</b><br><code>shift-overlap</code></td><td><span class="sev e">Error</span></td><td>The shift offset is smaller than devices x buttons per device. A shifted button of one device gets the number of an unshifted button of another. Raise <code>g_nHotasPinkyShiftMagnitude</code> in <code>Falcon BMS User.cfg</code> to at least the value the card shows. See section 8.</td></tr>
   <tr><td><b>DX lines point to a device that does not exist</b><br><code>dx-no-device</code></td><td><span class="sev e">Error</span></td><td>A button number in the key file is higher than the last device. Causes: a device is unplugged, the device order in <code>DeviceSorting.txt</code> changed, or <code>g_nButtonsPerDevice</code> changed after the key file was made. Plug the device back in, or re-map those lines. The card lists the line numbers.</td></tr>
   <tr><td><b>Unknown command(s)</b><br><code>unknown-callback</code></td><td><span class="sev e">Error</span></td><td>The command name is in no BMS list, no key file and no cockpit file. Usually a typo, or a command removed by a BMS update. Correct the name or remove the line.</td></tr>
   <tr><td><b>DX n (press/release) runs N commands at once</b><br><code>dx-duplicate</code></td><td><span class="sev r">Review</span></td><td>One button and one event (press or release) is bound to different commands. That is right for a macro. Otherwise one line is a leftover: delete it.</td></tr>
-  <tr><td><b>Switch - a position has no command</b><br><code>switch-incomplete</code></td><td><span class="sev r">Review</span></td><td>Some positions of a physical switch are mapped, others are not. If the missing position has no button of its own, map it to the <b>release</b> (<code>0x42</code>) of a neighbouring button. See section 8.</td></tr>
+  <tr><td><b>Switch - a position has no command</b><br><code>switch-incomplete</code></td><td><span class="sev r">Review</span></td><td>Some positions of a physical switch are mapped, others are not. If the missing position has no button of its own, map it to the <b>release</b> (<code>0x42</code>) of a neighbouring button. See section 9.</td></tr>
   <tr><td><b>Switch - toggle command on a button</b><br><code>switch-toggle</code></td><td><span class="sev r">Review</span></td><td>A command that flips a switch is mapped to a button. With a latching switch, the cockpit and BMS can drift apart. Use the explicit positions that the card lists (for example PRI / SEC) instead.</td></tr>
   <tr><td><b>DeviceSorting.txt not found</b><br><code>no-devicesorting</code></td><td><span class="sev r">Review</span></td><td>Without it, device names and ranges cannot be checked. Start BMS once with every device plugged in: BMS creates the file.</td></tr>
-  <tr><td><b>N devices share the GUID ...</b><br><code>same-guid</code></td><td><span class="sev r">Review</span></td><td>Two devices of the same model look identical to BMS, so their order may swap between sessions. Give each board its own USB id (Glass Forge cannot do this in alpha.4).</td></tr>
+  <tr><td><b>N devices share the GUID ...</b><br><code>same-guid</code></td><td><span class="sev r">Review</span></td><td>Two devices of the same model look identical to BMS, so their order may swap between sessions. Give each board its own USB id (Glass Forge cannot do this in alpha.5).</td></tr>
 </table>
 <div class="note"><b>Good to know.</b> Switch checks look at the unshifted layer only. A shifted button is a second function, not the switch itself. Findings about switches are checked against the BMS cockpit files, so they only appear for physical switches, knobs, levers and selectors that BMS describes.</div>
 
@@ -340,7 +341,7 @@ table.tests td:last-child{width:60px}
   </g>
   <text x="18" y="344" font-size="10" fill="#9fb3c4">The last number is the cockpit sound, copied from the key file line of the same command.</text>
 </svg>
-<figcaption><b>Figure 7.</b> What learning a 3-position switch on two buttons produces. A 2-position switch is the same with one button: ON is the press, OFF is the release. Compare with Figure 11 in section 8.</figcaption>
+<figcaption><b>Figure 7.</b> What learning a 3-position switch on two buttons produces. A 2-position switch is the same with one button: ON is the press, OFF is the release. Compare with Figure 14 in section 9.</figcaption>
 </figure>
 
 <h3>Glass Forge.key</h3>
@@ -387,13 +388,69 @@ table.tests td:last-child{width:60px}
 </svg>
 <figcaption><b>Figure 9.</b> From your key file to BMS. Glass Forge.key is a copy with your learned switches; BMS uses it only when you pick it.</figcaption>
 </figure>
-<div class="tip"><b>Undo.</b> <b>Settings &rsaquo; Files changed by Glass Forge</b> lists every file Glass Forge wrote, with <b>Restore</b> (or <b>Remove</b> when the file did not exist before) and <b>Undo everything Glass Forge did</b>. See section 9.</div>
+<div class="tip"><b>Undo.</b> <b>Settings &rsaquo; Files changed by Glass Forge</b> lists every file Glass Forge wrote, with <b>Restore</b> (or <b>Remove</b> when the file did not exist before) and <b>Undo everything Glass Forge did</b>. See section 10.</div>
 
-<h2 id="inputs" class="pb"><span class="n">6</span>The Inputs page</h2>
+<h2 id="screens" class="pb"><span class="n">6</span>The Screens page</h2>
+<p><b>Screens</b> places the BMS <b>RTT displays</b> (the MFDs, HUD, PFL, DED, RWR and HMS that BMS can show in their own windows) on your monitors. It draws your Windows desktop to scale, shows where <code>RTTClient.ini</code> puts each display, and lets you move them with the mouse. The result is written in <code>Tools\RTTRemote\RTTClient.ini</code>, the file the BMS RTT client reads, and only when you click <b>Apply</b>.</p>
+<figure>
+<img src="img/screens.png" alt="The Screens tab">
+<figcaption><b>Figure 10.</b> The Screens tab with five monitors. The two MFDs are drawn where RTTClient.ini puts them, on monitors 2 and 4; MFDRIGHT has just been moved with the arrow keys. Right: one card per RTT display.</figcaption>
+</figure>
+
+<h3>The drawing</h3>
+<ul>
+  <li><b>Monitors</b> - each monitor of Windows is a grey rectangle with its number, its size in pixels and its position on the desktop; the primary monitor says <b>primary</b>. Positions are Windows desktop pixels, the same numbers as in <code>RTTClient.ini</code> and in Helios, whatever the Windows scaling.</li>
+  <li><b>RTT displays</b> - each display you use is a coloured rectangle with its name, its position and its size. <b>Drag</b> it to move it; <b>drag a corner</b> to resize it. Click it, then the <kbd>&larr;</kbd> <kbd>&uarr;</kbd> <kbd>&rarr;</kbd> <kbd>&darr;</kbd> keys move it by 1 pixel, with <kbd>Shift</kbd> by 10 pixels. Every value is a whole pixel.</li>
+  <li>The top line names the <code>RTTClient.ini</code> in use and what it says besides the displays: on this PC or networked (server address and port), FPS, renderer, and <b>written by Helios</b> when Helios made the file.</li>
+</ul>
+
+<h3>The RTT display cards</h3>
+<table>
+  <tr><th style="width:30%">Item</th><th>What it does</th></tr>
+  <tr><td><b>Use</b></td><td>The RTT client shows this display (<code>USE_MFDLEFT = 1</code>). A display that is not used is not drawn.</td></tr>
+  <tr><td><b>X Y W H</b></td><td>Position and size in pixels (<code>MFDLEFT_X</code>, <code>_Y</code>, <code>_W</code>, <code>_H</code>). Type a value, or move the display on the drawing: the fields follow.</td></tr>
+  <tr><td><b>On top</b></td><td>The display window stays above the others (<code>MFDLEFT_ONTOP</code>).</td></tr>
+  <tr><td><b>Fit to monitor</b> 1, 2, ...</td><td>Gives the display the exact size and place of that monitor, and turns it on. Handy for an MFD on its own small screen.</td></tr>
+  <tr><td>"on monitor 2"</td><td>The monitor under the centre of the display.</td></tr>
+</table>
+
+<h3>RTT export in BMS</h3>
+<p>The RTT client shows nothing unless BMS exports the displays: <code>set g_bExportRTTTextures 1</code>. Glass Forge reads <code>Falcon BMS.cfg</code> and <code>Falcon BMS User.cfg</code> as BMS does. If the value is not 1, an amber card says so, and <b>Apply</b> also adds <code>set g_bExportRTTTextures 1</code> to <code>Falcon BMS User.cfg</code>, <b>above</b> the line <code>LAUNCHER OVERRIDES BEGIN HERE</code>. Glass Forge never writes below that line: it belongs to the BMS launcher. If the launcher itself sets the value to 0 below the line, that wins; the card and the Preview tell you to turn RTT export on in the launcher too.</p>
+
+<h3>Preview, Apply, Export</h3>
+<ol class="steps">
+  <li><b>Preview.</b> Click <span class="btn p">Preview</span>. The right-hand panel shows, for each file, the lines that will change: old line in red (<code>-</code>), new line in green (<code>+</code>), with the line number. Nothing is written yet. A change on the drawing clears the Preview: click it again.</li>
+  <li><b>Apply.</b> Click <span class="btn p">Apply: write RTTClient.ini</span>. Glass Forge copies the current file first, then writes the new one. Start RTTClient (or BMS) again to see the new layout.</li>
+  <li><b>Export only.</b> <span class="btn">Export RTTClient.ini only</span> downloads the new <code>RTTClient.ini</code> and writes nothing in your BMS folder. Use it if you keep Helios in charge of the file, or to look at the result first; copy it into <code>Tools\RTTRemote</code> yourself when you want it.</li>
+  <li><b>Start again.</b> <span class="btn">Discard my edits</span> reads <code>RTTClient.ini</code> again and forgets what you moved.</li>
+</ol>
+<figure>
+<img src="img/screens-preview.png" alt="Preview of RTTClient.ini" style="max-width:300px">
+<figcaption><b>Figure 11.</b> The Preview after moving MFDRIGHT: only its X and Y lines change. The amber note says that Helios wrote this file. The Apply button names the file it will write.</figcaption>
+</figure>
+<div class="note"><b>Glass Forge only changes the RTT lines; Helios and BMS Glass lines are kept.</b> Every line of <code>RTTClient.ini</code> stays where it is: the Helios header, the settings (renderer, host, port, FPS&hellip;), the comments, the <code># BMS-CPD</code> block written by BMS Glass, the blank lines and the Windows line endings. Only the numbers of the display keys you changed are replaced, in place. A key the file does not have yet is added at the end, under a line <code># Glass Forge</code>, and only for a display you use. If nothing changed, nothing is written.</div>
+<div class="warn"><b>Helios users.</b> Helios writes <code>RTTClient.ini</code> itself. If Helios writes it again later, its own positions come back. Either keep Helios in charge (move the viewports in Helios, or use <b>Export</b> and copy the file by hand), or let Glass Forge place the RTT displays and do not let Helios write the file again.</div>
+
+<h3>Import from Helios</h3>
+<p><span class="btn">Import from Helios&hellip;</span> opens a Helios profile (<code>.hpf</code>). Glass Forge <b>reads</b> it and changes nothing in Helios. It shows:</p>
+<ul>
+  <li>what it found: the monitors of the profile, its RTT viewports (the Helios <b>Falcon BMS RTT</b> viewports) and its Falcon instruments;</li>
+  <li>what it does <b>not</b> import: the other controls by type (push buttons, panels, texts&hellip;), the bindings and the images. Helios keeps them;</li>
+  <li>whether the monitors of the profile are the ones Windows has now;</li>
+  <li>for each RTT display, the Helios position beside the one in <code>RTTClient.ini</code>, and the difference in pixels (for example <code>x &minus;4 &middot; y &minus;2 &middot; h +2 px</code>), or <b>same</b>.</li>
+</ul>
+<p><span class="btn p">Use Helios positions</span> copies the Helios positions, sizes and On top into the editor. It writes nothing: click Preview, then Apply or Export. A display that is off in <code>RTTClient.ini</code> stays off; tick <b>Use</b> to show it.</p>
+<figure>
+<img src="img/screens-helios.png" alt="Result of a Helios import">
+<figcaption><b>Figure 12.</b> A Helios profile imported. MFDRIGHT is at 535,2264 in Helios and at 539,2266 in RTTClient.ini: the file was adjusted by hand after Helios wrote it. The Helios instruments are listed but not imported yet.</figcaption>
+</figure>
+<div class="tip"><b>Undo.</b> Each Apply is listed in <b>Settings &rsaquo; Files changed by Glass Forge</b> ("RTT layout from the Screens page", "g_bExportRTTTextures for RTT"). <b>Restore</b> puts one file back; <b>Undo everything Glass Forge did</b> puts back every file, byte for byte. See section 10.</div>
+
+<h2 id="inputs" class="pb"><span class="n">7</span>The Inputs page</h2>
 <p>Click <b>Inputs</b> in the top bar. Flip a switch or press a button on your cockpit: Glass Forge shows at once what BMS will see. Your boards keep working in BMS and Helios at the same time; Glass Forge only listens.</p>
 <figure><img src="img/inputs.png" alt="The Inputs page"><figcaption><b>Figure.</b> The Inputs page: hardware problems at the top, the live list below, your boards on the right.</figcaption></figure>
 <h3>Live list</h3>
-<p>One line per press and release: the board, the button number (as Windows counts it, from 1), the <b>BMS number</b> (device rank in <code>DeviceSorting.txt</code> &times; <code>g_nButtonsPerDevice</code> + button) and every key file command it fires, with its line number. A press with no command is shown in amber. A release with no command is normal for a push button, but a latching switch needs one (section 8).</p>
+<p>One line per press and release: the board, the button number (as Windows counts it, from 1), the <b>BMS number</b> (device rank in <code>DeviceSorting.txt</code> &times; <code>g_nButtonsPerDevice</code> + button) and every key file command it fires, with its line number. A press with no command is shown in amber. A release with no command is normal for a push button, but a latching switch needs one (section 9).</p>
 <h3>Your boards</h3>
 <ul>
 <li>Each board shows its BMS device rank and button range, its USB ids, and a grid of its buttons that lights up live. Buttons beyond <code>g_nButtonsPerDevice</code> are red: BMS cannot see them.</li>
@@ -410,7 +467,7 @@ table.tests td:last-child{width:60px}
 <tr><td>Not known to BMS</td><td>The board is not in <code>DeviceSorting.txt</code> yet: start BMS once with it plugged in.</td></tr>
 </table>
 <p><b>Clear</b> empties the list and the problems. A switch already ON when Glass Forge starts appears only when it moves, or when its board sends its first report.</p>
-<h2 id="numbering" class="pb"><span class="n">7</span>DX button numbering</h2>
+<h2 id="numbering" class="pb"><span class="n">8</span>DX button numbering</h2>
 <p>BMS gives every DirectX button a single number. The number depends on the device and on two settings in <code>Falcon BMS User.cfg</code>.</p>
 <ul>
   <li><code>g_nButtonsPerDevice</code> - how many numbers each device gets. Device <i>i</i> (counting from 0, in the order of <code>DeviceSorting.txt</code>) owns <code>i x N</code> to <code>i x N + N - 1</code>.</li>
@@ -493,12 +550,12 @@ table.tests td:last-child{width:60px}
     <text x="266" y="318" text-anchor="middle" fill="#a82a2a" font-size="10.5">Rule: shift must be at least devices x buttons per device (here 768).</text>
   </g>
 </svg>
-<figcaption><b>Figure 10.</b> Each rectangle is one device's block of 128 numbers. The shifted layer repeats the blocks, moved up by the shift value. Overlap means two meanings for one number.</figcaption>
+<figcaption><b>Figure 13.</b> Each rectangle is one device's block of 128 numbers. The shifted layer repeats the blocks, moved up by the shift value. Overlap means two meanings for one number.</figcaption>
 </figure>
 <div class="tip"><b>How Glass Forge uses it.</b> The right-hand panel on the main page prints the range of each device, for example <code>384-511</code> for device 4. To find which physical device a DX line belongs to, divide the button number by <code>g_nButtonsPerDevice</code> (after subtracting the shift if the number is at or above it).</div>
 <p>Glass Forge reads the device order from <code>DeviceSorting.txt</code>. That file lists a <b>model</b> (a product GUID), not a single unit. Two identical boards cannot be told apart by BMS: that is the <code>same-guid</code> finding.</p>
 
-<h2 id="switches"><span class="n">8</span>Switches and the 0x42 release</h2>
+<h2 id="switches"><span class="n">9</span>Switches and the 0x42 release</h2>
 <p>A DX line has an event. Event <code>0</code> means "button pressed". Event <code>0x42</code> means "button released". A key file can run one command on press and another on release. That is how a latching switch gets its positions with few buttons.</p>
 
 <figure>
@@ -563,7 +620,7 @@ table.tests td:last-child{width:60px}
     <text x="605" y="364" font-weight="700" fill="#14704a">runs the DOWN command</text>
   </g>
 </svg>
-<figcaption><b>Figure 11.</b> Press runs one command, release (<code>0x42</code>) runs another. The numbers of the buttons depend on your device.</figcaption>
+<figcaption><b>Figure 14.</b> Press runs one command, release (<code>0x42</code>) runs another. The numbers of the buttons depend on your device.</figcaption>
 </figure>
 
 <h3>In practice</h3>
@@ -575,15 +632,15 @@ table.tests td:last-child{width:60px}
 <div class="warn"><b>Two commands on one button is normal here.</b> A press line and a release line on the same button number are different events. Glass Forge raises <code>dx-duplicate</code> only when the <b>same event</b> of a button runs different commands.</div>
 <p>Edit the lines in the BMS key file editor (Setup, Controllers) or in a text editor. You can also let Glass Forge find the buttons and write the lines for you: learn the switch on the Cockpit tab (section 5). Glass Forge never edits your own key file; it writes <code>Glass Forge.key</code> only when you click Apply.</p>
 
-<h2 id="settings"><span class="n">9</span>Settings and your profile</h2>
+<h2 id="settings"><span class="n">10</span>Settings and your profile</h2>
 <p>Click <span class="btn">Settings</span> to open the drawer on the right. <span class="btn">Close</span> hides it.</p>
 <figure>
 <img src="img/settings.png" alt="The settings drawer" style="max-width:300px">
-<figcaption><b>Figure 12.</b> The settings drawer with its four sections: Your profile, Files changed by Glass Forge, Updates, Debug. The list shows the file written by Apply, with Remove.</figcaption>
+<figcaption><b>Figure 15.</b> The settings drawer with its four sections: Your profile, Files changed by Glass Forge, Updates, Debug. The list shows the file written by Apply, with Remove.</figcaption>
 </figure>
 
 <h3>Your profile</h3>
-<p>Your profile holds your work. In alpha.4 that is the findings you marked as intended, the names of your boards and the switches you learned (each with its board and button, so it is found again after a restart). Later versions add your screens and outputs. The profile is <b>saved automatically at every change</b>. There is no Save button. New versions of Glass Forge keep it.</p>
+<p>Your profile holds your work. In alpha.5 that is the findings you marked as intended, the names of your boards and the switches you learned (each with its board and button, so it is found again after a restart). The RTT layout of the Screens page is kept where BMS reads it, in <code>RTTClient.ini</code>, not in the profile. Later versions add your outputs. The profile is <b>saved automatically at every change</b>. There is no Save button. New versions of Glass Forge keep it.</p>
 <table>
   <tr><th style="width:30%">Item</th><th>What it does</th></tr>
   <tr><td><b>Folder</b></td><td>Shows where the profile is. By default it is local: <code>%APPDATA%\GlassForge\profile</code>. A note "(local)" is added.</td></tr>
@@ -599,15 +656,15 @@ table.tests td:last-child{width:60px}
 <div class="note"><b>New versions.</b> When a new Glass Forge needs a newer profile format, it upgrades your profile by itself. A copy of the old one is kept in the history (<code>before-schema-N</code>) and the page shows a notice.</div>
 
 <h3>Files changed by Glass Forge</h3>
-<p>This section of the drawer is the log of everything Glass Forge wrote <b>outside its own folder</b>. In alpha.4 that is one file, <code>Glass Forge.key</code>, written by <b>Apply</b> (section 5). Each line shows the date, the file and why it was written.</p>
+<p>This section of the drawer is the log of everything Glass Forge wrote <b>outside its own folder</b>. In alpha.5 that is at most three files, each written by an <b>Apply</b> button: <code>Glass Forge.key</code> (section 5), <code>RTTClient.ini</code> and, only when RTT export was off, <code>Falcon BMS User.cfg</code> (section 6). Each line shows the date, the file and why it was written.</p>
 <table>
   <tr><th style="width:30%">Item</th><th>What it does</th></tr>
   <tr><td><span class="btn">Restore</span></td><td>Puts back the copy Glass Forge made before it replaced the file. The line then says "(restored)".</td></tr>
   <tr><td><span class="btn">Remove</span></td><td>Shown instead of Restore when the file did not exist before: deletes the file Glass Forge created.</td></tr>
-  <tr><td><span class="btn">Undo everything Glass Forge did</span></td><td>Asks you to confirm, then puts back every file as it was before Glass Forge touched it. <code>Glass Forge.key</code> is removed. Your own key file was never changed, so it is simply used again once you pick it in BMS Setup.</td></tr>
+  <tr><td><span class="btn">Undo everything Glass Forge did</span></td><td>Asks you to confirm, then puts back every file as it was before Glass Forge touched it, byte for byte. <code>Glass Forge.key</code> is removed; <code>RTTClient.ini</code> and <code>Falcon BMS User.cfg</code> get their old content back. Your own key file was never changed, so it is simply used again once you pick it in BMS Setup.</td></tr>
 </table>
 
-<h2 id="data"><span class="n">10</span>Where your data lives</h2>
+<h2 id="data"><span class="n">11</span>Where your data lives</h2>
 <p>Glass Forge keeps four kinds of data: settings that belong to this PC, your profile, logs, and the copies of the files it replaced. Nothing goes to the Internet except the update check.</p>
 <figure>
 <svg viewBox="0 0 740 420" role="img" aria-label="Where data is stored: settings.json, profile and history, synced folder, logs, debug report">
@@ -662,10 +719,10 @@ table.tests td:last-child{width:60px}
 
   <!-- BMS read only -->
   <rect x="4" y="320" width="440" height="92" rx="10" fill="#fff" stroke="#5b6770" stroke-width="1.5" stroke-dasharray="6 4"/>
-  <text x="18" y="344" font-size="13" font-weight="700" fill="#12202e">Your BMS folder (read only, one exception)</text>
+  <text x="18" y="344" font-size="13" font-weight="700" fill="#12202e">Your BMS folder (read only, except on Apply)</text>
   <text x="18" y="364" font-size="10.5" fill="#1d2730">Key files, DeviceSorting.txt, Falcon BMS User.cfg, command lists and cockpit</text>
-  <text x="18" y="380" font-size="10.5" fill="#1d2730">files are read at the checks. Only Glass Forge.key is written, on Apply.</text>
-  <text x="18" y="401" font-size="10.5" fill="#946006">Debug report: only DeviceSorting.txt, Falcon BMS User.cfg and the checked key file.</text>
+  <text x="18" y="380" font-size="10.5" fill="#1d2730">files are read. Only Glass Forge.key and RTTClient.ini (+ User.cfg) on Apply.</text>
+  <text x="18" y="401" font-size="10.5" fill="#946006">Debug report: DeviceSorting.txt, User.cfg, the checked key file, RTTClient.ini.</text>
   <line x1="444" y1="366" x2="496" y2="290" stroke="#5b6770" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a4)"/>
 
   <rect x="496" y="320" width="240" height="92" rx="10" fill="#f3f6f8" stroke="#d5dce2"/>
@@ -674,10 +731,10 @@ table.tests td:last-child{width:60px}
     <text x="508" y="360">info.json  report.json</text>
     <text x="508" y="374">profile.json  logs\ (last 3)</text>
     <text x="508" y="388">bms\DeviceSorting.txt</text>
-    <text x="508" y="402">bms\Falcon BMS User.cfg, key file</text>
+    <text x="508" y="402">bms\User.cfg, key file, RTTClient.ini</text>
   </g>
 </svg>
-<figcaption><b>Figure 13.</b> Local settings, profile with history, optional synced folder, logs, backups and the debug report.</figcaption>
+<figcaption><b>Figure 16.</b> Local settings, profile with history, optional synced folder, logs, backups and the debug report.</figcaption>
 </figure>
 <ul>
   <li><b>settings.json</b> is local on purpose. Each PC has its own BMS folder.</li>
@@ -685,7 +742,7 @@ table.tests td:last-child{width:60px}
   <li>Deleting <code>%APPDATA%\GlassForge</code> resets Glass Forge on this PC. Export the profile first if you want to keep it.</li>
 </ul>
 
-<h2 id="updates"><span class="n">11</span>Updates</h2>
+<h2 id="updates"><span class="n">12</span>Updates</h2>
 <p>In the drawer, section <b>Updates</b>:</p>
 <ul>
   <li><b>Check for updates when Glass Forge starts</b> - on by default. The result appears a few seconds after the page opens.</li>
@@ -738,16 +795,16 @@ table.tests td:last-child{width:60px}
   <text x="370" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#14704a">Profile and settings are kept through the whole path</text>
   <text x="370" y="170" text-anchor="middle" font-size="10.5" fill="#1d2730">If a step fails, nothing is replaced and the banner offers "Download it by hand".</text>
 </svg>
-<figcaption><b>Figure 14.</b> The update path. The new file must pass both the signature and the SHA-256 checks before it replaces the old one.</figcaption>
+<figcaption><b>Figure 17.</b> The update path. The new file must pass both the signature and the SHA-256 checks before it replaces the old one.</figcaption>
 </figure>
 <ol class="steps">
   <li>Click <span class="btn p">Update now</span>. The banner shows "Downloading Glass Forge X..." with a progress bar and a percentage.</li>
   <li>The file is checked. If the check fails, the banner turns red: "The update failed: ...", with <span class="btn">Download it by hand</span> when a link exists. Your current version keeps working.</li>
   <li>When all is well, the banner says the new version is installed and starting. The page waits, then reloads on the <b>same address</b>. Do not close the tab.</li>
 </ol>
-<p>Your profile and settings are not touched. If the new version needs a newer profile format, the profile is upgraded and a copy of the old one is kept (section 9).</p>
+<p>Your profile and settings are not touched. If the new version needs a newer profile format, the profile is upgraded and a copy of the old one is kept (section 10).</p>
 
-<h2 id="debug"><span class="n">12</span>Debug and bug reports</h2>
+<h2 id="debug"><span class="n">13</span>Debug and bug reports</h2>
 <p>Section <b>Debug</b> of the drawer:</p>
 <ul>
   <li><b>Detailed log (turn on when you report a bug)</b> - adds every request and step to the log. Turn it on, reproduce the problem, then make the report.</li>
@@ -765,23 +822,25 @@ table.tests td:last-child{width:60px}
   <tr><td><code>bms\DeviceSorting.txt</code></td><td>Your device order.</td></tr>
   <tr><td><code>bms\Falcon BMS User.cfg</code></td><td>Your BMS settings file.</td></tr>
   <tr><td><code>bms\&lt;key file&gt;</code></td><td>The key file that was checked.</td></tr>
+  <tr><td><code>bms\RTTClient.ini</code></td><td>Your RTT display layout (Tools\RTTRemote).</td></tr>
 </table>
 <div class="note"><b>Nothing is sent.</b> Glass Forge only creates the file. Look at it if you wish, then attach it to your message yourself. No other file of your BMS install is included.</div>
 
-<h2 id="limits"><span class="n">13</span>Your setup stays safe, limits and credits</h2>
+<h2 id="limits"><span class="n">14</span>Your setup stays safe, limits and credits</h2>
 <p><b>Glass Forge never gets in the way of your current setup.</b> You can test it and keep flying with your key file, Helios or any other tool.</p>
 <ul>
-  <li><b>Alpha.4 writes exactly one file outside its own folder: <code>Glass Forge.key</code>, in your BMS <code>User\Config</code> folder, and only when you click Apply.</b> The previous Glass Forge.key is copied first. Your own key file, Helios and every other file are never touched. Glass Forge otherwise writes only in <code>%APPDATA%\GlassForge</code> and next to its exe (during an update).</li>
+  <li><b>Alpha.5 writes at most three files outside its own folder, each only when you click an Apply button that shows the change first:</b> <code>Glass Forge.key</code> in <code>User\Config</code> (section 5); <code>RTTClient.ini</code> in <code>Tools\RTTRemote</code>, only its RTT display lines; <code>Falcon BMS User.cfg</code>, one line above <code>LAUNCHER OVERRIDES BEGIN HERE</code>, only when RTT export is off (section 6). Each file is copied first. Your own key file, Helios files and every other file are never touched. Glass Forge otherwise writes only in <code>%APPDATA%\GlassForge</code> and next to its exe (during an update).</li>
   <li>It reads your boards without taking them: BMS, Helios and the rest still get every input.</li>
   <li>No installer, no administrator rights, no driver, no service. To remove it, delete the exe and <code>%APPDATA%\GlassForge</code>.</li>
-  <li>The rules for every file Glass Forge writes, now and later: nothing is written without an <b>Apply</b> button that shows the change first; your own key file is never changed (Glass Forge writes its own <code>Glass Forge.key</code>, which BMS uses only if you pick it in Setup &rsaquo; Controllers); every other file is copied before the change, with <b>Restore</b> and <b>Undo everything Glass Forge did</b> (section 9).</li>
+  <li>The rules for every file Glass Forge writes, now and later: nothing is written without an <b>Apply</b> button that shows the change first; your own key file is never changed (Glass Forge writes its own <code>Glass Forge.key</code>, which BMS uses only if you pick it in Setup &rsaquo; Controllers); every other file is copied before the change, with <b>Restore</b> and <b>Undo everything Glass Forge did</b> (section 10).</li>
 </ul>
-<h3>Limits of alpha.4</h3>
+<h3>Limits of alpha.5</h3>
 <ul>
-  <li>This is an alpha. The Cockpit page (F-16 only, from the BMS layout images), switch learning, <code>Glass Forge.key</code>, the Troubleshoot page, the Inputs page and the settings drawer exist. Screens and outputs are planned for later versions.</li>
+  <li>This is an alpha. The Cockpit page (F-16 only, from the BMS layout images), switch learning, <code>Glass Forge.key</code>, the Screens page (RTT displays only), the Helios import (read only), the Troubleshoot page, the Inputs page and the settings drawer exist. Instruments, touch panels and outputs are planned for later versions.</li>
+  <li>The Screens page reads the monitors from Windows. A monitor added or moved while Glass Forge runs appears when you open the tab again or click <b>Discard my edits</b>.</li>
   <li>The Linux build used for the screenshots in this manual is a test build. The release is a Windows app.</li>
   <li>The interface is in English for now.</li>
-  <li>Learning needs your real boards. A switch is learned on the buttons Glass Forge sees; WinWing boards report their latched switches at start; other boards may show them only when they move (known limits, section 14), so always move the switch through all its positions.</li>
+  <li>Learning needs your real boards. A switch is learned on the buttons Glass Forge sees; WinWing boards report their latched switches at start; other boards may show them only when they move (known limits, section 15), so always move the switch through all its positions.</li>
 </ul>
 <h3>Credits</h3>
 <ul>
@@ -789,9 +848,9 @@ table.tests td:last-child{width:60px}
   <li>Falcon BMS is made by Benchmark Sims. Glass Forge is an independent tool and is not part of Falcon BMS.</li>
   <li>Glass Forge is part of the BMS Glass family, by Fuchs-Be.</li>
 </ul>
-<h2 id="tests" class="pb"><span class="n">14</span>Test checklist (alpha.4)</h2>
-<p>Thank you for testing. Do these checks on your own cockpit, in order, and note OK or KO for each. About 60 minutes. Your current setup is not changed by any of them: parts A to C change nothing in your BMS folder, and part D writes only <code>Glass Forge.key</code>, which BMS ignores unless you pick it.</p>
-<div class="note"><b>When something is wrong (KO):</b> open <b>Settings</b>, tick <b>Detailed log</b>, do the step again, then click <b>Save debug report (.zip)</b>. Send that zip with the test number and one sentence on what you saw. It is the only file needed: it holds the logs, your settings and profile, the last report, <code>DeviceSorting.txt</code>, <code>Falcon BMS User.cfg</code> and the checked key file.</div>
+<h2 id="tests" class="pb"><span class="n">15</span>Test checklist (alpha.5)</h2>
+<p>Thank you for testing. Do these checks on your own cockpit, in order, and note OK or KO for each. About 75 minutes. Your current setup is not changed for good by any of them: parts A to C change nothing in your BMS folder, part D writes only <code>Glass Forge.key</code>, which BMS ignores unless you pick it, and part E writes <code>RTTClient.ini</code> only when you click Apply, then puts it back (E8). Before part E, copy <code>Tools\RTTRemote\RTTClient.ini</code> and <code>User\Config\Falcon BMS User.cfg</code> somewhere safe to compare.</p>
+<div class="note"><b>When something is wrong (KO):</b> open <b>Settings</b>, tick <b>Detailed log</b>, do the step again, then click <b>Save debug report (.zip)</b>. Send that zip with the test number and one sentence on what you saw. It is the only file needed: it holds the logs, your settings and profile, the last report, <code>DeviceSorting.txt</code>, <code>Falcon BMS User.cfg</code>, the checked key file and <code>RTTClient.ini</code>.</div>
 <h3>A. Troubleshoot page</h3>
 <table class="tests">
 <tr><th>#</th><th>Test</th><th>Expected</th><th>OK / KO</th></tr>
@@ -822,7 +881,7 @@ table.tests td:last-child{width:60px}
 <tr><td>C2</td><td><b>Export (.zip)</b>, change something, <b>Import&hellip;</b> the zip.</td><td>Back to the exported state.</td><td></td></tr>
 <tr><td>C3</td><td><b>Check now</b> (Updates).</td><td>"Up to date", "No release published yet" or "Version x is available".</td><td></td></tr>
 <tr><td>C4</td><td><b>Save debug report (.zip)</b>, <b>Open log folder</b>.</td><td>A zip is downloaded; Explorer opens the logs folder.</td><td></td></tr>
-<tr><td>C5</td><td>Compare the dates of your <code>User\Config</code> and Helios files before and after testing.</td><td>No file changed (after part D, the only new file is <code>Glass Forge.key</code>).</td><td></td></tr>
+<tr><td>C5</td><td>Compare the dates of your <code>User\Config</code> and Helios files before and after testing.</td><td>No file changed (after part D, the only new file is <code>Glass Forge.key</code>; part E changes RTTClient.ini only between E6 and E8).</td><td></td></tr>
 <tr><td>C6</td><td><b>Help</b>, then <b>Quit</b>.</td><td>This manual opens; after Quit no <code>Glass-Forge.exe</code> is left.</td><td></td></tr>
 </table>
 <h3>D. Cockpit and learning</h3>
@@ -838,6 +897,18 @@ table.tests td:last-child{width:60px}
 <tr><td>D8</td><td>Click <b>Preview Glass Forge.key</b>.</td><td>Only the lines of the learned switches are added (+) or removed (-). Every other line of your key file is untouched.</td><td></td></tr>
 <tr><td>D9</td><td>Click <b>Apply</b>. Start BMS, <b>Setup &rsaquo; Controllers</b>, pick <b>Glass Forge</b>, fly.</td><td><code>Glass Forge.key</code> exists in <code>User\Config</code>. In the cockpit the learned switches work in every position, with the cockpit sound.</td><td></td></tr>
 <tr><td>D10</td><td><b>Settings</b>, <b>Files changed by Glass Forge</b>, then <b>Undo everything Glass Forge did</b>. Compare your own key file with your backup.</td><td><code>Glass Forge.key</code> is gone (the list says so). Your own key file has the same date and content as before: it never changed.</td><td></td></tr>
+</table>
+<h3>E. Screens and RTT</h3>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Expected</th><th>OK / KO</th></tr>
+<tr><td>E1</td><td>Click <b>Screens</b>.</td><td>Every monitor drawn where Windows has it, numbered, with its size; the primary one marked. The RTT displays you use (your MFDs) are drawn where <code>RTTClient.ini</code> puts them, on the right monitor. No amber "does not export" card if RTT already works for you.</td><td></td></tr>
+<tr><td>E2</td><td>Drag an MFD with the mouse, drag one of its corners, then click it and use the arrow keys (and Shift + arrows).</td><td>X, Y, W, H follow live on the drawing and in the list; an arrow moves 1 px, Shift + arrow 10 px. <b>Fit to monitor</b> fills a monitor.</td><td></td></tr>
+<tr><td>E3</td><td>Click <b>Preview</b>.</td><td>Only the lines of the displays you changed appear (<code>-</code> old, <code>+</code> new), with their line numbers. Nothing is written yet (the file date has not changed).</td><td></td></tr>
+<tr><td>E4</td><td><b>Import from Helios&hellip;</b> and pick your Helios profile (.hpf).</td><td>Its monitors, RTT viewports and instruments are counted; what is not imported is listed. For each RTT display, the Helios position is shown beside the one of <code>RTTClient.ini</code> with the difference in px. Helios itself is unchanged.</td><td></td></tr>
+<tr><td>E5</td><td><b>Use Helios positions</b>, then <b>Export RTTClient.ini only</b>.</td><td>The editor takes the Helios positions; a file <code>RTTClient.ini</code> is downloaded; the one in your BMS folder has not changed.</td><td></td></tr>
+<tr><td>E6</td><td>Move an MFD by a few pixels, <b>Preview</b>, then <b>Apply</b>. Start BMS (with RTTClient) and enter the cockpit.</td><td>The MFD is at its new place. Compare <code>RTTClient.ini</code> with your copy: only the lines shown in the Preview changed; the Helios header and the <code># BMS-CPD</code> block are still there.</td><td></td></tr>
+<tr><td>E7</td><td>Open <b>Settings</b>.</td><td><b>Files changed by Glass Forge</b> lists <code>RTTClient.ini</code> with "RTT layout from the Screens page" (and <code>Falcon BMS User.cfg</code> if RTT export was off).</td><td></td></tr>
+<tr><td>E8</td><td><b>Undo everything Glass Forge did</b>, then compare both files with your copies.</td><td>They are identical to your copies, byte for byte. The Screens page shows the old positions again.</td><td></td></tr>
 </table>
 <p>Known limits: a switch already ON when Glass Forge starts appears only when it moves, except on WinWing boards, which report the position of their latched switches at start. When you learn a switch, always move it through all its positions: Glass Forge learns from the movements it sees.</p>
 

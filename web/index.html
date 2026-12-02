@@ -119,12 +119,41 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
 .hit .none{color:var(--warn)}
 .flash{animation:fl .8s}
 @keyframes fl{from{background:#1d3a2a}to{background:#141b20}}
+#tab-screens{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:0;padding:0;align-items:start}
+@media(max-width:1100px){#tab-screens{grid-template-columns:minmax(0,1fr)}}
+.smain{padding:16px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.sside{padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--panel);border-left:1px solid var(--line);min-height:calc(100vh - 60px)}
+#sdesk{position:relative;background:#0a0c0e;border-radius:8px;margin:0 auto;overflow:hidden;user-select:none}
+.mon{position:absolute;border:1px solid #34404b;background:#151b21;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#7d8993;font-size:11px;overflow:hidden;text-align:center;line-height:1.2}
+.mon b{font-size:26px;color:#46535f;line-height:1}
+.mon.prim{border-color:#5d7080}
+.mon .mn{font:10px var(--mono);color:#5d6973}
+.rtt{position:absolute;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 30%,#0d1013 40%);border-radius:2px;cursor:move;touch-action:none;outline:none;z-index:2}
+.rtt.sel{box-shadow:0 0 0 2px #fff;z-index:3}
+.rtt .nm,.rtt .xy{position:absolute;left:3px;font:600 11px var(--mono);color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000;white-space:nowrap;pointer-events:none}
+.rtt .nm{top:1px}.rtt .xy{bottom:2px;font-weight:500;font-size:10px;white-space:pre;line-height:1.2}
+.hd{position:absolute;width:10px;height:10px;background:var(--c);border:1px solid #000;border-radius:2px}
+.hd.nw{left:-6px;top:-6px;cursor:nwse-resize}.hd.se{right:-6px;bottom:-6px;cursor:nwse-resize}.hd.ne{right:-6px;top:-6px;cursor:nesw-resize}.hd.sw{left:-6px;bottom:-6px;cursor:nesw-resize}
+.sd{padding:10px 12px;border-radius:10px;background:#141b20;border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.sd.sel{border-color:#6b7f90}
+.sd.off .xywh,.sd.off .fit{opacity:.45}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.xywh{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.xywh label{display:flex;flex-direction:column;font-size:11px;color:var(--dim)}
+.xywh input{padding:4px 6px;font:12px var(--mono);width:100%;border-radius:6px}
+.fit{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px;color:var(--dim)}
+.fit button{padding:2px 9px;font-size:12px;font-weight:500;border-radius:6px}
+.hcard{padding:14px 16px;border-radius:10px;background:#141b20;border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+table.ht{border-collapse:collapse;font-size:13px;width:100%}
+table.ht th{text-align:left;font-weight:500;color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:4px 8px;border-bottom:1px solid var(--line)}
+table.ht td{padding:5px 8px;border-bottom:1px solid #1d242b;font:12px var(--mono)}
+table.ht td.d{color:var(--warn)}table.ht td.same{color:var(--ok)}
 </style>
 </head>
 <body>
 <header>
   <h1 style="display:flex;align-items:center;gap:10px"><img src="/icon.svg" alt="" width="28" height="28" style="border-radius:7px">GLASS FORGE</h1>
-  <nav class="tabs"><button class="tab on" data-tab="cockpit">Cockpit</button><button class="tab" data-tab="check">Troubleshoot</button><button class="tab" data-tab="inputs">Inputs</button></nav>
+  <nav class="tabs"><button class="tab on" data-tab="cockpit">Cockpit</button><button class="tab" data-tab="screens">Screens</button><button class="tab" data-tab="check">Troubleshoot</button><button class="tab" data-tab="inputs">Inputs</button></nav>
   <label class="label" for="key">Key file</label>
   <select id="key"></select>
   <button class="primary" id="run">Run checks again</button>
@@ -150,6 +179,22 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
     <div class="legend"><span class="lg learned"></span>learned <span class="lg mapped"></span>mapped <span class="lg partial"></span>a position has no command <span class="lg toggle"></span>toggle command <span class="lg none"></span>not mapped</div>
   </div>
   <aside class="cright" id="cright"></aside>
+</main>
+<main id="tab-screens" hidden>
+  <div class="smain">
+    <div id="smsg"></div>
+    <div class="row"><span class="kv" id="sinfo"></span><span class="grow"></span><button class="small" id="hbtn">Import from Helios…</button><input type="file" id="hfile" accept=".hpf" hidden></div>
+    <div id="sstage"><div id="sdesk"></div></div>
+    <div class="kv">Drag an RTT display to move it, drag a corner to resize it. Click it, then arrow keys move it by 1 px (Shift: 10 px). Positions are Windows desktop pixels, as in RTTClient.ini.</div>
+    <div id="hbox"></div>
+  </div>
+  <aside class="sside">
+    <div class="label">RTT displays</div>
+    <div id="slist" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="row"><button class="primary" id="sprev">Preview</button><button class="small" id="sexport">Export RTTClient.ini only</button><button class="small" id="sreset" title="Read RTTClient.ini again">Discard my edits</button></div>
+    <div class="kv">Glass Forge only changes the RTT lines; Helios and BMS Glass lines are kept.</div>
+    <div id="sdiff" style="display:flex;flex-direction:column;gap:8px"></div>
+  </aside>
 </main>
 <main id="tab-check" hidden>
   <div class="col">
@@ -200,7 +245,7 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
   </section>
   <section>
     <div class="label">Files changed by Glass Forge</div>
-    <div class="kv">Every file Glass Forge writes outside its own folder (Glass Forge.key today) is copied first. Restore one, or put everything back as it was before Glass Forge.</div>
+    <div class="kv">Every file Glass Forge writes outside its own folder (Glass Forge.key, RTTClient.ini, Falcon BMS User.cfg) is copied first. Restore one, or put everything back as it was before Glass Forge.</div>
     <div id="bkl" style="font-size:12px"></div>
     <div class="row"><button class="small" id="undoall">Undo everything Glass Forge did</button></div>
   </section>
@@ -214,7 +259,7 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
     <label class="tog"><input type="checkbox" id="dbg"> Detailed log (turn on when you report a bug)</label>
     <div class="kv">Log folder: <span class="path" id="ldir"></span></div>
     <div class="row"><button class="small" id="dreport">Save debug report (.zip)</button><button class="small" id="dopen">Open log folder</button></div>
-    <div class="kv">The debug report holds the logs, your settings and profile, the last report, DeviceSorting.txt, Falcon BMS User.cfg and the checked key file. Nothing is sent: you attach it yourself.</div>
+    <div class="kv">The debug report holds the logs, your settings and profile, the last report, DeviceSorting.txt, Falcon BMS User.cfg, the checked key file and RTTClient.ini. Nothing is sent: you attach it yourself.</div>
   </section>
 </div>
 
@@ -348,7 +393,9 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   $('tab-check').hidden = t.dataset.tab !== 'check';
   $('tab-inputs').hidden = t.dataset.tab !== 'inputs';
   $('tab-cockpit').hidden = t.dataset.tab !== 'cockpit';
+  $('tab-screens').hidden = t.dataset.tab !== 'screens';
   if (t.dataset.tab === 'cockpit') loadCockpit();
+  if (t.dataset.tab === 'screens') { if (sc) drawDesk(); else loadScreens(); }
   if (t.dataset.tab === 'inputs') loadInputs();
 });
 // ---------- Cockpit ----------
@@ -509,6 +556,218 @@ let learnPoll = setInterval(async () => {
   if (JSON.stringify(j.session) !== JSON.stringify(lstate)) { lstate = j.session; drawRight(); }
 }, 300);
 
+// ---------- Screens ----------
+const SC = {MFDLEFT: '#5ab0ff', MFDRIGHT: '#6ee7a0', HUD: '#f2b04a', PFL: '#c792ea', DED: '#ff8a8a', RWR: '#7fdbca', HMS: '#ffd166'};
+let sc = null, scD = [], scOrig = [], scSel = null, scView = null, scHel = null, scDrag = null;
+const clone = o => JSON.parse(JSON.stringify(o));
+async function loadScreens() {
+  sc = await (await fetch('/api/screens')).json();
+  sc.monitors = sc.monitors || [];
+  scD = sc.rtt ? sc.rtt.layout.map(d => ({name: d.name, use: d.use, x: d.x, y: d.y, w: d.w, h: d.h, onTop: d.onTop})) : [];
+  scOrig = clone(scD);
+  $('sdiff').innerHTML = '';
+  drawScreensMsg(); drawSList(); drawDesk();
+  if (scHel) drawHelios();
+}
+function scStale() { if (!$('tab-screens').hidden) loadScreens(); else sc = null; }
+function drawScreensMsg() {
+  let h = '';
+  if (sc.error) h += '<div class="msg">' + esc(sc.error) + '</div>';
+  if (sc.cfg && sc.cfg.path && !sc.cfg.ok) {
+    h += '<div class="card warning"><div class="bar"></div><div><b>BMS does not export the RTT displays</b><p>g_bExportRTTTextures is ' + esc(sc.cfg.value || 'not set') + ' (it must be 1). Apply sets it to 1 in Falcon BMS User.cfg, above the LAUNCHER OVERRIDES line; the Preview shows the line.' +
+      (sc.cfg.below && sc.cfg.below !== '1' ? ' The launcher sets it to ' + esc(sc.cfg.below) + ' below that line, which wins: turn RTT export on in the launcher too.' : '') + '</p></div></div>';
+  }
+  if (sc.monitorSource === 'helios') h += '<div class="msg">Monitors from the Helios profile: Windows monitors cannot be read here.</div>';
+  else if (sc.monitorSource === 'env') h += '<div class="msg">Monitors from GLASSFORGE_MONITORS (test).</div>';
+  else if (!sc.monitors.length) h += '<div class="msg">No monitor found (' + esc(sc.monitorError) + '). Import a Helios profile to see its monitors.</div>';
+  if (sc.rtt && !sc.rtt.exists) h += '<div class="msg">' + esc(sc.rtt.path) + ' does not exist yet: Apply creates it.</div>';
+  $('smsg').innerHTML = h;
+  const i = sc.rtt && sc.rtt.info;
+  $('sinfo').innerHTML = sc.rtt ? 'RTTClient.ini: <span class="path">' + esc(sc.rtt.path) + '</span>' + (i ? ' · ' + (i.networked ? 'networked, server ' + esc(i.host) + ':' + esc(i.port) : 'on this PC') + ' · ' + esc(i.fps || '?') + ' FPS · renderer ' + esc(i.renderer || '?') + (i.helios ? ' · written by Helios' : '') : '') : '';
+}
+function scBox() {
+  const rs = sc.monitors.map(m => [m.x, m.y, m.w, m.h]).concat(scD.filter(d => d.use).map(d => [d.x, d.y, d.w, d.h]));
+  if (!rs.length) return [0, 0, 1920, 1080];
+  const x0 = Math.min(...rs.map(r => r[0])), y0 = Math.min(...rs.map(r => r[1]));
+  const x1 = Math.max(...rs.map(r => r[0] + r[2])), y1 = Math.max(...rs.map(r => r[1] + r[3]));
+  const m = Math.max(x1 - x0, y1 - y0) * 0.015;
+  return [x0 - m, y0 - m, x1 - x0 + 2 * m, y1 - y0 + 2 * m];
+}
+const scPos = r => 'left:' + ((r.x - scView.box[0]) * scView.s) + 'px;top:' + ((r.y - scView.box[1]) * scView.s) + 'px;width:' + (r.w * scView.s) + 'px;height:' + (r.h * scView.s) + 'px';
+function monOf(d) {
+  const cx = d.x + d.w / 2, cy = d.y + d.h / 2;
+  return sc.monitors.findIndex(m => cx >= m.x && cx < m.x + m.w && cy >= m.y && cy < m.y + m.h);
+}
+function drawDesk() {
+  if (!sc || $('tab-screens').hidden) return;
+  const st = $('sdesk'), box = scBox();
+  const focused = document.activeElement && document.activeElement.classList.contains('rtt');
+  const avail = $('sstage').clientWidth, maxH = Math.max(280, window.innerHeight - 260);
+  const s = Math.min(avail / box[2], maxH / box[3]);
+  scView = {box, s};
+  st.style.width = Math.round(box[2] * s) + 'px'; st.style.height = Math.round(box[3] * s) + 'px';
+  let h = sc.monitors.map((m, i) => '<div class="mon' + (m.primary ? ' prim' : '') + '" data-m="' + i + '" title="' + esc(m.name) + ' · ' + m.x + ',' + m.y + ' · ' + m.w + ' × ' + m.h + '" style="' + scPos(m) + '"><b>' + (i + 1) + '</b><span>' + m.w + ' × ' + m.h + (m.primary ? ' · primary' : '') + '</span>' + (m.w * s >= 170 ? '<span class="mn">' + esc(m.name) + ' · ' + m.x + ',' + m.y + (m.scale ? ' · ' + m.scale + ' %' : '') + '</span>' : '') + '</div>').join('');
+  h += scD.filter(d => d.use).map(d => '<div class="rtt' + (scSel === d.name ? ' sel' : '') + '" tabindex="0" data-d="' + d.name + '" style="' + scPos(d) + ';--c:' + SC[d.name] + '"><span class="nm">' + d.name + '</span><span class="xy"></span>' +
+    ['nw', 'ne', 'sw', 'se'].map(k => '<i class="hd ' + k + '" data-h="' + k + '"></i>').join('') + '</div>').join('');
+  st.innerHTML = h;
+  st.querySelectorAll('.rtt').forEach(el => {
+    scLabel(el);
+    el.onpointerdown = scDown; el.onkeydown = scKey; el.onfocus = () => scSelect(el.dataset.d);
+    if (focused && el.dataset.d === scSel) el.focus({preventScroll: true});
+  });
+}
+function scLabel(el) {
+  const d = scD.find(x => x.name === el.dataset.d);
+  el.querySelector('.xy').textContent = d.x + ',' + d.y + '\n' + d.w + '×' + d.h;
+  el.title = d.name + ': ' + d.x + ',' + d.y + ' ' + d.w + '×' + d.h + (d.onTop ? ', on top' : '');
+}
+function scSelect(name) {
+  scSel = name;
+  document.querySelectorAll('#sdesk .rtt').forEach(e => e.classList.toggle('sel', e.dataset.d === name));
+  document.querySelectorAll('#slist .sd').forEach(e => e.classList.toggle('sel', e.dataset.d === name));
+}
+// scUpdate shows the values of d without redrawing (the drag keeps its pointer)
+function scUpdate(d) {
+  const el = document.querySelector('#sdesk .rtt[data-d="' + d.name + '"]');
+  if (el) { el.setAttribute('style', scPos(d) + ';--c:' + SC[d.name]); scLabel(el); }
+  const card = document.querySelector('#slist .sd[data-d="' + d.name + '"]');
+  if (card) {
+    card.querySelectorAll('input[type=number]').forEach(i => { if (i !== document.activeElement) i.value = d[i.dataset.k]; });
+    const m = monOf(d);
+    card.querySelector('.where').textContent = m >= 0 ? 'on monitor ' + (m + 1) : 'outside the monitors';
+  }
+  scChanged();
+}
+function scChanged() { $('sdiff').innerHTML = ''; }
+function scDown(ev) {
+  const el = ev.currentTarget, d = scD.find(x => x.name === el.dataset.d);
+  scSelect(d.name); el.focus({preventScroll: true});
+  scDrag = {el, d, h: ev.target.dataset.h || '', sx: ev.clientX, sy: ev.clientY, o: {...d}};
+  el.setPointerCapture(ev.pointerId);
+  el.onpointermove = scMove; el.onpointerup = el.onpointercancel = scUp;
+  ev.preventDefault();
+}
+function scMove(ev) {
+  if (!scDrag) return;
+  const {d, o, h} = scDrag, s = scView.s;
+  const dx = Math.round((ev.clientX - scDrag.sx) / s), dy = Math.round((ev.clientY - scDrag.sy) / s);
+  if (!h) { d.x = o.x + dx; d.y = o.y + dy; }
+  if (h.includes('w')) { const w = Math.max(16, o.w - dx); d.x = o.x + o.w - w; d.w = w; }
+  if (h.includes('e')) d.w = Math.max(16, o.w + dx);
+  if (h.includes('n')) { const hh = Math.max(16, o.h - dy); d.y = o.y + o.h - hh; d.h = hh; }
+  if (h.includes('s')) d.h = Math.max(16, o.h + dy);
+  scUpdate(d);
+}
+function scUp() {
+  if (!scDrag) return;
+  scDrag.el.onpointermove = null; scDrag = null;
+  drawDesk(); // the drawing grows if the display left the monitors
+}
+function scKey(ev) {
+  const k = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[ev.key];
+  if (!k) return;
+  ev.preventDefault();
+  const d = scD.find(x => x.name === ev.currentTarget.dataset.d), n = ev.shiftKey ? 10 : 1;
+  d.x += k[0] * n; d.y += k[1] * n;
+  scUpdate(d);
+}
+function drawSList() {
+  if (!scD.length) { $('slist').innerHTML = '<div class="kv">RTTClient.ini cannot be read.</div>'; return; }
+  $('slist').innerHTML = scD.map(d => '<div class="sd' + (scSel === d.name ? ' sel' : '') + (d.use ? '' : ' off') + '" data-d="' + d.name + '">' +
+    '<div class="row"><span class="sw" style="background:' + SC[d.name] + '"></span><b>' + d.name + '</b><span class="grow"></span>' +
+    '<label class="tog"><input type="checkbox" data-k="use"' + (d.use ? ' checked' : '') + '> Use</label><label class="tog"><input type="checkbox" data-k="onTop"' + (d.onTop ? ' checked' : '') + '> On top</label></div>' +
+    '<div class="xywh">' + ['x', 'y', 'w', 'h'].map(k => '<label>' + k.toUpperCase() + '<input type="number" step="1" data-k="' + k + '" value="' + d[k] + '"' + (k === 'w' || k === 'h' ? ' min="1"' : '') + '></label>').join('') + '</div>' +
+    '<div class="fit">' + (sc.monitors.length ? 'Fit to monitor ' + sc.monitors.map((m, i) => '<button class="small" data-fit="' + i + '" title="' + m.w + ' × ' + m.h + ' at ' + m.x + ',' + m.y + '">' + (i + 1) + '</button>').join('') : '') + '<span class="grow"></span><span class="where"></span></div></div>').join('');
+  $('slist').querySelectorAll('.sd').forEach(card => {
+    const d = scD.find(x => x.name === card.dataset.d);
+    card.onclick = () => scSelect(d.name);
+    card.querySelectorAll('input[type=number]').forEach(i => i.oninput = () => {
+      const v = parseInt(i.value, 10); if (isNaN(v)) return;
+      d[i.dataset.k] = (i.dataset.k === 'w' || i.dataset.k === 'h') ? Math.max(1, v) : v; scUpdate(d);
+    });
+    card.querySelectorAll('input[type=number]').forEach(i => i.onchange = () => drawDesk());
+    card.querySelector('[data-k=use]').onchange = e => { d.use = e.target.checked; card.classList.toggle('off', !d.use); scChanged(); drawDesk(); };
+    card.querySelector('[data-k=onTop]').onchange = e => { d.onTop = e.target.checked; scUpdate(d); };
+    card.querySelectorAll('[data-fit]').forEach(b => b.onclick = () => {
+      const m = sc.monitors[+b.dataset.fit]; Object.assign(d, {x: m.x, y: m.y, w: m.w, h: m.h});
+      if (!d.use) { d.use = true; card.querySelector('[data-k=use]').checked = true; card.classList.remove('off'); }
+      drawDesk(); scUpdate(d);
+    });
+    const m = monOf(d); card.querySelector('.where').textContent = m >= 0 ? 'on monitor ' + (m + 1) : 'outside the monitors';
+  });
+}
+function fileDiff(f, name) {
+  return '<div class="kv"><b>' + esc(name) + '</b> · <span class="path">' + esc(f.path) + '</span>' + (f.exists ? '' : ' (new file)') + '</div>' +
+    (f.changed ? '<div class="diff">' + f.diff.map(d => '<div class="' + (d.op === '+' ? 'a' : 'r') + '">' + esc(d.op + String(d.line).padStart(4) + '  ' + d.text) + '</div>').join('') + '</div>' : '<div class="kv">No change.</div>') +
+    (f.note ? '<div class="kv" style="color:var(--warn)">' + esc(f.note) + '</div>' : '');
+}
+$('sprev').onclick = async () => {
+  const r = await post('/api/screens/preview', {displays: scD});
+  if (!r.ok) { $('sdiff').innerHTML = '<div class="msg">' + esc(await apiErr(r)) + '</div>'; return; }
+  const p = await r.json();
+  const files = [p.rtt].concat(p.cfg ? [p.cfg] : []).filter(f => f.changed);
+  let h = fileDiff(p.rtt, 'RTTClient.ini') + (p.cfg ? fileDiff(p.cfg, 'Falcon BMS User.cfg') : '');
+  h += files.length ? '<button class="primary" id="sapply">Apply: write ' + files.map(f => esc(f.path.split(/[\\/]/).pop())).join(' and ') + '</button><div class="kv">Each file is copied first: Settings › Files changed by Glass Forge puts it back. Start RTTClient again to see the new layout.</div>' :
+    '<div class="kv">Nothing to write: the files already say this.</div>';
+  $('sdiff').innerHTML = h;
+  if ($('sapply')) $('sapply').onclick = async () => {
+    const r = await post('/api/screens/apply', {displays: scD});
+    if (!r.ok) { $('sdiff').innerHTML = '<div class="msg">' + esc(await apiErr(r)) + '</div>'; return; }
+    const j = await r.json();
+    await loadScreens();
+    $('sdiff').innerHTML = '<div class="msg">Written: ' + j.written.map(esc).join(', ') + '. Start RTTClient (or BMS) again to see the new layout. To go back: Settings › Files changed by Glass Forge.</div>';
+  };
+};
+$('sexport').onclick = async () => {
+  const r = await post('/api/screens/export', {displays: scD});
+  if (!r.ok) { $('sdiff').innerHTML = '<div class="msg">' + esc(await apiErr(r)) + '</div>'; return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = 'RTTClient.ini'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  $('sdiff').innerHTML = '<div class="msg">RTTClient.ini downloaded. Nothing was written in your BMS folder: copy it into Tools\\RTTRemote yourself when you want it.</div>';
+};
+$('sreset').onclick = () => loadScreens();
+$('hbtn').onclick = () => $('hfile').click();
+$('hfile').onchange = async () => {
+  const f = $('hfile').files[0]; if (!f) return;
+  $('hfile').value = '';
+  const r = await fetch('/api/helios/import', {method: 'POST', body: f});
+  if (!r.ok) { $('hbox').innerHTML = '<div class="msg">' + esc(await apiErr(r)) + '</div>'; return; }
+  scHel = await r.json(); scHel.file = f.name;
+  if (!sc.monitors.length) { // monitors from the profile
+    const n = await (await fetch('/api/screens')).json();
+    sc.monitors = n.monitors || []; sc.monitorSource = n.monitorSource; drawScreensMsg(); drawSList(); drawDesk();
+  }
+  drawHelios();
+};
+function drawHelios() {
+  const p = scHel.profile, ni = scHel.notImported;
+  const rel = (a, b) => { const parts = []; ['x', 'y', 'w', 'h'].forEach(k => { const v = a[k] - b[k]; if (v) parts.push(k + ' ' + (v > 0 ? '+' : '−') + Math.abs(v)); }); return parts; };
+  let h = '<div class="hcard"><div class="row"><b>Helios profile ' + esc(scHel.file) + '</b><span class="grow"></span><button class="small" id="hclose">Close</button></div>';
+  h += '<div class="kv">Found ' + p.monitors.length + ' monitor(s), ' + p.viewports.length + ' RTT viewport(s), ' + p.instruments.length + ' instrument(s).</div>';
+  h += '<div class="kv">Not imported (Helios keeps them): ' + ni.controls + ' control(s) (' + Object.entries(ni.byType).sort((a, b) => b[1] - a[1]).map(([k, v]) => v + ' ' + esc(k)).join(', ') + '), ' + ni.bindings + ' binding(s), ' + ni.images + ' image(s).</div>';
+  const same = sc.monitors.length === p.monitors.length && p.monitors.every((m, i) => !rel(m, sc.monitors[i]).length);
+  if (sc.monitorSource === 'windows' || sc.monitorSource === 'env') h += '<div class="kv" style="color:' + (same ? 'var(--ok)' : 'var(--warn)') + '">' + (same ? 'Its monitors are the ones Windows has.' : 'Its monitors differ from the ones Windows has now: check the positions before you apply them.') + '</div>';
+  h += '<table class="ht"><tr><th>RTT display</th><th>Helios</th><th>RTTClient.ini</th><th>Difference</th></tr>';
+  p.viewports.forEach(v => {
+    const c = scOrig.find(d => d.name === v.display);
+    if (!c) { h += '<tr><td>' + esc(v.name) + '</td><td>' + v.x + ',' + v.y + ' ' + v.w + '×' + v.h + '</td><td colspan="2">not an RTT display Glass Forge knows</td></tr>'; return; }
+    const df = rel(v, c);
+    h += '<tr><td>' + esc(v.display) + ' <span class="kv">(monitor ' + (v.monitor + 1) + ')</span></td><td>' + v.x + ',' + v.y + ' ' + v.w + '×' + v.h + '</td><td>' + c.x + ',' + c.y + ' ' + c.w + '×' + c.h + (c.use ? '' : ' · off') + '</td><td class="' + (df.length ? 'd' : 'same') + '">' + (df.length ? df.join(' · ') + ' px' : 'same') + '</td></tr>';
+  });
+  h += '</table>';
+  if (p.instruments.length) h += '<div class="kv">Helios instruments, not imported yet: ' + p.instruments.map(i => esc(i.type) + ' (monitor ' + (i.monitor + 1) + ')').join(', ') + '.</div>';
+  h += '<div class="row"><button class="primary" id="huse"' + (p.viewports.some(v => v.display) ? '' : ' disabled') + '>Use Helios positions</button><span class="kv" id="hnote">Fills the editor only: nothing is written until you Preview and Apply.</span></div></div>';
+  $('hbox').innerHTML = h;
+  $('hclose').onclick = () => { scHel = null; $('hbox').innerHTML = ''; };
+  $('huse').onclick = () => {
+    const off = [];
+    p.viewports.forEach(v => { const d = scD.find(x => x.name === v.display); if (!d) return; Object.assign(d, {x: v.x, y: v.y, w: v.w, h: v.h, onTop: v.onTop}); if (!d.use) off.push(d.name); });
+    drawSList(); drawDesk(); scChanged();
+    $('hnote').textContent = 'Helios positions are in the editor. Preview, then Apply or Export.' + (off.length ? ' ' + off.join(', ') + ' stay' + (off.length > 1 ? '' : 's') + ' off as in RTTClient.ini: tick Use to show ' + (off.length > 1 ? 'them' : 'it') + '.' : '');
+  };
+}
+window.addEventListener('resize', () => drawDesk());
+
 let inState = null, es = null;
 async function loadInputs() {
   inState = await (await fetch('/api/input/state')).json();
@@ -576,7 +835,7 @@ async function loadBackups(list) {
   const b = list || await (await fetch('/api/backups')).json();
   $('bkl').innerHTML = b.length ? b.map(e => '<div class="row" style="justify-content:space-between;border-bottom:1px solid #1d242b;padding:3px 0"><span>' + esc(new Date(e.time).toLocaleString()) + ' · ' + esc(e.target.split(/[\\/]/).pop()) + ' · ' + esc(e.reason) + (e.restored ? ' (restored)' : '') + '</span>' +
     (e.restored ? '' : '<button class="link" data-bk="' + esc(e.id) + '">' + (e.existed ? 'Restore' : 'Remove') + '</button>') + '</div>').join('') : '<div class="kv">Nothing changed yet.</div>';
-  $('bkl').querySelectorAll('[data-bk]').forEach(x => x.onclick = async () => { const r = await post('/api/backups', {action: 'restore', id: x.dataset.bk}); loadBackups(await r.json()); });
+  $('bkl').querySelectorAll('[data-bk]').forEach(x => x.onclick = async () => { const r = await post('/api/backups', {action: 'restore', id: x.dataset.bk}); loadBackups(await r.json()); scStale(); });
 }
 $('gear').onclick = () => { drawer(true); loadState(); };
 $('close').onclick = () => drawer(false);
@@ -585,7 +844,7 @@ $('phist').ontoggle = () => { if ($('phist').open) loadHistory(); };
 $('auto').onchange = () => post('/api/settings', {autoUpdate: $('auto').checked});
 $('dbg').onchange = () => post('/api/settings', {debugLog: $('dbg').checked});
 $('dreport').onclick = () => { location.href = '/api/debug/report'; };
-$('undoall').onclick = async () => { if (!confirm('Put back every file Glass Forge changed, as it was before? Glass Forge.key is removed.')) return; const r = await post('/api/backups', {action: 'undoall'}); if (!r.ok) alert(await apiErr(r)); else loadBackups(await r.json()); };
+$('undoall').onclick = async () => { if (!confirm('Put back every file Glass Forge changed, as it was before? Glass Forge.key is removed; RTTClient.ini and Falcon BMS User.cfg go back to what they were.')) return; const r = await post('/api/backups', {action: 'undoall'}); if (!r.ok) alert(await apiErr(r)); else { loadBackups(await r.json()); scStale(); } };
 $('dopen').onclick = () => post('/api/debug/open');
 $('check').onclick = async () => { $('ustate').textContent = 'Checking…'; await fetch('/api/update/check'); await loadState(); };
 $('pmove').onclick = async () => {
