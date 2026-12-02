@@ -35,3 +35,32 @@ Relevés sur BMS 4.38.2 (installation de Fabian, 02/12/2026).
 - Décompressé : `uint32 0`, `uint32 n`, puis `n` numéros de textures (`uint32`).
 - Textures : `Data\TerrData\Objects\KoreaObj_HiRes\<numéro>.dds` (DXT1/DXT5, 4096²).
 - F-16AM BAC (modèle 612) : 8022 = cadrans, 8012 = aiguilles et sphère ADI, 8025/8026 = éclairage de nuit.
+
+## Axes : User\Config\axismapping.dat (décodé le 02/12/2026 sur le fichier de Fabian)
+
+- 504 octets. En-tête 24 octets : int32 n° du périphérique de vol principal,
+  GUID 16 octets de ce périphérique, int32 nombre de périphériques.
+- Puis 30 enregistrements de 16 octets (int32 ×4) : périphérique (-1 = aucun),
+  numéro d'axe du périphérique, zone morte, saturation (-1 = aucune).
+- N° de périphérique = rang dans DeviceSorting.txt + 2 (même décalage que
+  g_nPOV1DeviceID : la couche POV confirme).
+- Ordre des 30 axes BMS : Pitch, Roll, Yaw, Throttle, Throttle_Right,
+  Toe_Brake, Toe_Brake_Right, FOV, Trim_Pitch, Trim_Yaw, Trim_Roll,
+  Radar_Antenna_Elevation, Range_Knob, Cursor_X, Cursor_Y, COMM_Channel_1,
+  COMM_Channel_2, MSL_Volume, Threat_Volume, intercom, AI_vs_IVC,
+  HUD_Brightness, FLIR_Brightness, HMS_Brightness, Reticle_Depression,
+  Camera_Distance, HSI_Course_Knob, HSI_Heading_Knob, Altimeter_Knob,
+  ILS_Volume_Knob (vérifié : chez Fabian, Pitch/Roll = stick 1/0, Yaw et
+  freins = TPR, ANT ELEV et RNG = throttle 2/5, molettes ICP = HUD/FLIR/HMS
+  brightness et Reticle depression).
+- joystick.cal / joystick_tmp.cal : 30 × 24 octets, étalonnage des mêmes axes.
+
+## L'Alternative Launcher de BMS
+
+- Garde par périphérique un `Setup.v100.<nom>__<GUID instance>_.xml` : axes
+  (AxisName par axe physique, Invert, Saturation, Deadzone), POV, et les
+  affectations DX (DxAssgn, 3 couches). Il régénère à partir de ces fichiers
+  `BMS - Auto.key`, `axismapping.dat` et les lignes « LAUNCHER OVERRIDE » de
+  Falcon BMS User.cfg (g_nButtonsPerDevice, g_nPOV1DeviceID…).
+- Conséquence : chez un utilisateur du launcher, modifier BMS - Auto.key ou
+  axismapping.dat à la main est écrasé au lancement suivant.
