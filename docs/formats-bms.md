@@ -64,3 +64,19 @@ Relevés sur BMS 4.38.2 (installation de Fabian, 02/12/2026).
   Falcon BMS User.cfg (g_nButtonsPerDevice, g_nPOV1DeviceID…).
 - Conséquence : chez un utilisateur du launcher, modifier BMS - Auto.key ou
   axismapping.dat à la main est écrasé au lancement suivant.
+
+### Numéro d'axe physique et panneau de chaque axe (capture de Fabian, 02/12/2026)
+
+- Numéro d'axe = ordre DirectInput : 0 X, 1 Y, 2 Z, 3 Rx, 4 Ry, 5 Rz,
+  6 Slider 0, 7 Slider 1 (vérifié : throttle Rx = Throttle, Z = ANT ELEV,
+  Rz = RNG, Slider 0 = FOV, Slider 1 = Camera Distance ; ICP X = Reticle,
+  Y = HUD, Rx = FLIR, Ry = HMS).
+- Panneau de chaque axe (pour l'allumer sur la planche) : AUX COMM (2.06) =
+  COMM Ch1/Ch2 ; AUDIO 2 (2.13) = Intercom, ILS Vol ; AUDIO 1 (2.14) =
+  Missile, Threat ; UHF (2.16) = AI vs IVC ; TQS (2.19) = Throttle,
+  Throttle Right, Antenna Elevation, Range Knob, Cursor X/Y ; HMCS (3.03) =
+  HMS Brightness ; ICP (4.06) = FLIR Brightness, Reticle Depr ; HUD (5.02) =
+  HUD Brightness ; stick (5.11) = Pitch/Roll ; palonnier (6.03) = Yaw, Toe
+  Brakes, Trims ; vues (7.01) = FOV, Camera Distance.
+- Le throttle porte deux repères (rouge = idle, vert = AB) : les crans
+  idle_detent / afterburner_detent de DeviceBindings.
