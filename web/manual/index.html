@@ -60,6 +60,9 @@ tr{break-inside:avoid}
 .pb{break-before:page}
 footer.end{margin-top:30px;border-top:1px solid var(--line);padding-top:10px;font-size:9pt;color:var(--dim)}
 svg text{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif}
+.keep{break-inside:avoid;page-break-inside:avoid}
+table.tests td:first-child{white-space:nowrap;font-weight:600}
+table.tests td:last-child{width:60px}
 @media print{
   body{background:#fff;font-size:10pt}
   .page{max-width:none;margin:0;padding:0;box-shadow:none}
@@ -96,6 +99,7 @@ svg text{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif}
     <li><a href="#updates">Updates</a></li>
     <li><a href="#debug">Debug and bug reports</a></li>
     <li><a href="#limits">Your setup stays safe, limits and credits</a></li>
+    <li><a href="#tests">Test checklist (alpha.3)</a></li>
   </ol>
 </nav>
 
@@ -617,8 +621,63 @@ svg text{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif}
   <li>Falcon BMS is made by Benchmark Sims. Glass Forge is an independent tool and is not part of Falcon BMS.</li>
   <li>Glass Forge is part of the BMS Glass family, by Fuchs-Be.</li>
 </ul>
-<footer class="end">Glass Forge 0.1.0-alpha.3 - user manual. This page is served by the app at <code>/manual/</code>.</footer>
+<h2 id="tests" class="pb"><span class="n">13</span>Test checklist (alpha.3)</h2>
+<p>Thank you for testing. Do these checks on your own cockpit, in order, and note OK or KO for each. About 30 minutes. Your current setup is not changed by any of them.</p>
+<div class="note"><b>When something is wrong (KO):</b> open <b>Settings</b>, tick <b>Detailed log</b>, do the step again, then click <b>Save debug report (.zip)</b>. Send that zip with the test number and one sentence on what you saw. It is the only file needed: it holds the logs, your settings and profile, the last report, <code>DeviceSorting.txt</code>, <code>Falcon BMS User.cfg</code> and the checked key file.</div>
+<h3>A. Troubleshoot page</h3>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Expected</th><th>OK / KO</th></tr>
+<tr><td>A1</td><td>Double-click <code>Glass-Forge.exe</code>.</td><td>The page opens in your browser within 3 s, version in the top bar.</td><td></td></tr>
+<tr><td>A2</td><td>Double-click the exe again.</td><td>The same page opens; only one <code>Glass-Forge.exe</code> in Task Manager.</td><td></td></tr>
+<tr><td>A3</td><td>Look at the BMS folder and the Key file list.</td><td>Your BMS folder found by itself; every .key of <code>User\Config</code> listed.</td><td></td></tr>
+<tr><td>A4</td><td>Read each amber card and check it on your cockpit.</td><td>Each card is a real case. Note any false alarm or any known problem not shown.</td><td></td></tr>
+<tr><td>A5</td><td>Click <b>Mark as intended</b> on one card, Quit, start again.</td><td>The card is still in the "marked as intended" list.</td><td></td></tr>
+</table>
+<h3>B. Inputs page (your real boards)</h3>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Expected</th><th>OK / KO</th></tr>
+<tr><td>B1</td><td>Click <b>Inputs</b>.</td><td>All your boards, each with its BMS device rank and button range, USB ids, serial number or "no serial number".</td><td></td></tr>
+<tr><td>B2</td><td>Press a few buttons on different boards.</td><td>One line per press and release, right BMS number, the command and its key file line. The button lights up in the board grid.</td><td></td></tr>
+<tr><td>B3</td><td>Flip a 2-position switch both ways.</td><td>A command on press and one on release (or the missing one matches a Troubleshoot card).</td><td></td></tr>
+<tr><td>B4</td><td>Move a 3-position switch UP, CENTRE, DOWN.</td><td>UP and DOWN on press, CENTRE on release.</td><td></td></tr>
+<tr><td>B5</td><td>Move a hat.</td><td>Lines with the angle (0&deg;, 90&deg;&hellip;, centre).</td><td></td></tr>
+<tr><td>B6</td><td>Start BMS, enter the cockpit, use switches, come back to the page.</td><td>BMS reacted normally; the presses made meanwhile are in the list.</td><td></td></tr>
+<tr><td>B7</td><td>Run Helios (or your other tool) at the same time.</td><td>Helios and BMS work as usual.</td><td></td></tr>
+<tr><td>B8</td><td>Unplug a board, wait 5 s, plug it back.</td><td>"Disconnected" card, board greyed, then back.</td><td></td></tr>
+<tr><td>B9</td><td>Name two boards, Quit, start again.</td><td>The names are kept.</td><td></td></tr>
+<tr><td>B10</td><td>Flip a worn or bouncy switch, if you have one.</td><td>A "bounces" or "chatters" card for that button.</td><td></td></tr>
+</table>
+<h3>C. Settings and safety</h3>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Expected</th><th>OK / KO</th></tr>
+<tr><td>C1</td><td>Settings: choose a OneDrive or Google Drive folder, <b>Use this folder</b>; then <b>Back to the local folder</b>.</td><td><code>profile.json</code> appears in the synced folder; nothing lost either way.</td><td></td></tr>
+<tr><td>C2</td><td><b>Export (.zip)</b>, change something, <b>Import&hellip;</b> the zip.</td><td>Back to the exported state.</td><td></td></tr>
+<tr><td>C3</td><td><b>Check now</b> (Updates).</td><td>"Up to date", "No release published yet" or "Version x is available".</td><td></td></tr>
+<tr><td>C4</td><td><b>Save debug report (.zip)</b>, <b>Open log folder</b>.</td><td>A zip is downloaded; Explorer opens the logs folder.</td><td></td></tr>
+<tr><td>C5</td><td>Compare the dates of your <code>User\Config</code> and Helios files before and after testing.</td><td>No file changed.</td><td></td></tr>
+<tr><td>C6</td><td><b>Help</b>, then <b>Quit</b>.</td><td>This manual opens; after Quit no <code>Glass-Forge.exe</code> is left.</td><td></td></tr>
+</table>
+<p>Known limit: a switch already ON when Glass Forge starts appears only when it moves.</p>
 
 </div>
+<script>
+// Keep every heading on the same page as what follows it (Chromium ignores
+// break-after: avoid when printing): wrap the heading and its next block.
+document.querySelectorAll('h2, h3').forEach(h => {
+  const n = h.nextElementSibling;
+  if (!n || h.parentElement.classList.contains('keep')) return;
+  const k = document.createElement('div');
+  k.className = 'keep' + (h.classList.contains('pb') ? ' pb' : '');
+  h.classList.remove('pb');
+  h.before(k);
+  k.append(h);
+  // a short lead paragraph goes with the next block too
+  let m = n;
+  if (n.tagName === 'P' && n.textContent.length < 400 && n.nextElementSibling && !/^H[23]$/.test(n.nextElementSibling.tagName)) {
+    k.append(n); m = k.nextElementSibling;
+  }
+  if (m && !/^H[23]$/.test(m.tagName) && m.getBoundingClientRect().height < 700) k.append(m);
+});
+</script>
 </body>
 </html>
