@@ -35,6 +35,17 @@ aside{flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:12px;pad
 .error{background:#1c1414;border-color:#5a2626}.error .bar{background:var(--err)}
 .warning{background:#1a1712;border-color:#4a3a1d}.warning .bar{background:var(--warn)}
 .info .bar{background:var(--info)}
+.axdev{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#141b20;display:flex;flex-direction:column;gap:6px}
+.ax{display:grid;grid-template-columns:62px minmax(120px,190px) minmax(140px,1fr);gap:4px 12px;align-items:center}
+.ax .an{font:12px var(--mono);color:var(--dim)}
+.ax .ab{font-size:13px}.ax .ab.none{color:var(--dim)}
+.track{position:relative;height:16px;border:1px solid var(--line);border-radius:4px;background:#0b0e11;overflow:hidden}
+.track .rng{position:absolute;bottom:0;height:3px;background:#9fb3c4;z-index:1}
+.track .fill{position:absolute;top:3px;bottom:3px;left:0;background:var(--blue);border-radius:2px}
+.track .pct{position:absolute;right:6px;top:0;font:11px/16px var(--mono);color:#cfd8df}
+.track.sim{cursor:pointer}
+.ax .ai{grid-column:2/4;font-size:12.5px;display:flex;flex-direction:column;gap:2px}
+.ax .ai .w{color:var(--warn)}.ax .ai .ok{color:var(--ok)}.ax .ai .e{color:var(--err)}
 .card.muted{opacity:.6;background:#13171b;border-color:var(--line)}
 .oks{padding:14px 16px;border-radius:10px;background:#121a15;border:1px solid #234030;color:#aab6c0;font-size:13px;line-height:1.9}
 .oks span{color:var(--ok)}
@@ -224,6 +235,8 @@ table.ht td.d{color:var(--warn)}table.ht td.same{color:var(--ok)}
     <div id="inmsg"></div>
     <div class="row"><span class="kv">Flip a switch or press a button on your cockpit: Glass Forge shows what BMS will see. Your boards keep working in BMS and Helios meanwhile.</span><span class="grow"></span><button class="small" id="inclear">Clear</button></div>
     <div id="issues" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="row"><div class="label">Axes</div><span class="kv">Read only: shown as BMS reads them (axismapping.dat, Invert boxes of the Alternative Launcher).</span><span class="grow"></span><button class="small" id="axreset">Reset</button></div>
+    <div id="axes" style="display:flex;flex-direction:column;gap:10px"></div>
     <div class="label">Live</div>
     <div id="hits"></div>
   </div>
@@ -558,7 +571,7 @@ async function openSwitch(family, startLearning) {
 function startStream() {
   if (es) return;
   es = new EventSource('/api/input/stream');
-  es.onmessage = ev => { const h = JSON.parse(ev.data); cockpitHit(h); if (!$('tab-inputs').hidden || inState) { addHit(h); onHit(h); } };
+  es.onmessage = ev => { const h = JSON.parse(ev.data); if (h.axes) { axisFrame(h.axes); return; } cockpitHit(h); if (!$('tab-inputs').hidden || inState) { addHit(h); onHit(h); } };
 }
 // Live feedback on the cockpit: the switch (panel view) or its panel (full
 // view) lights up when one of its buttons is pressed or released.
@@ -803,8 +816,106 @@ async function loadInputs() {
   drawBoards(); drawIssues();
   $('hits').innerHTML = '';
   (inState.recent || []).forEach(addHit);
+  loadAxes();
   startStream();
 }
+// Axes: one bar per axis, as BMS reads it, and the problems seen live.
+let ax = null, axChk = null;
+const AXFULL = 65535;
+const AXDIR = {0: 'Pull the stick fully back and hold', 1: 'Push the stick fully right and hold', 2: 'Push the right rudder pedal fully and hold', 3: 'Throttle to full afterburner and hold', 4: 'Right throttle to full afterburner and hold'};
+async function loadAxes() {
+  ax = await (await fetch('/api/input/axes')).json();
+  drawAxes();
+}
+const axKey = (d, i) => d + '|' + i;
+function axFind(dev, i) { for (const d of (ax && ax.devices) || []) if (d.id === dev) return [d, d.axes[i]]; return []; }
+const bmsVal = a => a.stat.value < 0 ? -1 : (a.invert ? AXFULL - a.stat.value : a.stat.value);
+const pct = v => Math.round(v * 100 / AXFULL);
+function drawAxes() {
+  if (!ax) return;
+  const msg = ax.mapping ? '' : '<div class="kv">axismapping.dat not found: BMS axis names cannot be shown (start BMS once from the Alternative Launcher).</div>';
+  $('axes').innerHTML = msg + (ax.devices.map(d => '<div class="axdev"><b>' + esc(d.label || d.product || 'Unnamed board') + '</b>' +
+    '<div class="kv">' + (d.slot.index < 0 ? 'Not in DeviceSorting.txt' : 'BMS device ' + (d.slot.index + 1)) + (d.launcher ? ' · Invert read from the Alternative Launcher' : ' · no Alternative Launcher file found: Invert unknown') + '</div>' +
+    (u => u.map(a => axRow(d, a)).join('') + (d.axes.length > u.length ? '<details><summary>' + (d.axes.length - u.length) + ' axis/axes not used by BMS</summary>' + d.axes.filter(a => !a.bms.length).map(a => axRow(d, a)).join('') + '</details>' : ''))(d.axes.filter(a => a.bms.length)) + '</div>').join('') ||
+    '<div class="kv">No axis on the plugged boards.</div>');
+  function axRow(d, a) { return '<div class="ax" id="ax-' + esc(axKey(d.id, a.index)) + '"><span class="an">' + esc(a.name || 'axis ' + (a.index + 1)) + '</span>' +
+      '<span class="ab' + (a.bms.length ? '' : ' none') + '">' + (a.bms.length ? a.bms.map(n => esc(ax.names[n])).join(' + ') + (a.invert ? ' <span class="kv">(inverted)</span>' : '') : 'not used by BMS') + '</span>' +
+      '<div class="track' + (inState && inState.sim ? ' sim' : '') + '" data-dev="' + esc(d.id) + '" data-i="' + a.index + '"><div class="rng"></div><div class="fill"></div><span class="pct"></span></div><div class="ai"></div></div>'; }
+  ax.devices.forEach(d => d.axes.forEach(a => drawAxis(d, a)));
+  $('axes').querySelectorAll('.track.sim').forEach(t => t.onclick = e => {
+    const r = t.getBoundingClientRect();
+    post('/api/sim', {device: t.dataset.dev, axis: +t.dataset.i, value: Math.round((e.clientX - r.left) / r.width * AXFULL)});
+  });
+  $('axes').querySelectorAll('[data-chk]').forEach(b => b.onclick = () => startChk(b.dataset.chk));
+}
+function axIssues(a) {
+  const s = a.stat, out = [];
+  const lo = a.invert ? AXFULL - s.max : s.min, hi = a.invert ? AXFULL - s.min : s.max;
+  for (const c of s.issues) {
+    if (c === 'noisy') out.push('<span class="w">Noisy: the value shakes by ' + Math.max(1, pct(s.noise)) + ' % without being moved (' + s.noisy + ' times). If nobody touched it, the potentiometer is dirty or worn, or a wire is loose. A deadzone in the Alternative Launcher hides small noise.</span>');
+    if (c === 'no-zero' || c === 'no-full') {
+      const zero = (c === 'no-zero') !== !!a.invert;
+      out.push('<span class="w">Never reaches ' + (zero ? '0 %' : '100 %') + ' (' + (zero ? 'lowest ' + pct(lo) : 'highest ' + pct(hi)) + ' % so far). Move it to the end stop. If it is already there, calibrate the board in Windows (Set up USB game controllers) or adjust the sensor.</span>');
+    }
+    if (c === 'jump') out.push('<span class="e">Sudden jump (' + s.jumps + '×): the value leapt in a few milliseconds, faster than a hand can move it. Typical of a worn track, a bad contact or a loose wire.</span>');
+  }
+  if (axChk && axChk.key === axKey(s.device, s.index)) out.push(axChk.text);
+  else if (a.bms.length && s.value >= 0) out.push('<span><button class="link" data-chk="' + esc(axKey(s.device, s.index)) + '">Check direction</button></span>');
+  return out.join('');
+}
+function drawAxis(d, a) {
+  const el = $('ax-' + axKey(d.id, a.index));
+  if (!el) return;
+  const v = bmsVal(a), t = el.querySelector('.track');
+  if (v >= 0) {
+    const lo = a.invert ? AXFULL - a.stat.max : a.stat.min, hi = a.invert ? AXFULL - a.stat.min : a.stat.max;
+    t.querySelector('.fill').style.width = (v * 100 / AXFULL) + '%';
+    Object.assign(t.querySelector('.rng').style, {left: (lo * 100 / AXFULL) + '%', width: ((hi - lo) * 100 / AXFULL) + '%'});
+    t.querySelector('.pct').textContent = pct(v) + ' %';
+  } else t.querySelector('.pct').textContent = 'move it';
+  const ai = el.querySelector('.ai'), h = axIssues(a);
+  if (ai.innerHTML !== h) { ai.innerHTML = h; ai.querySelectorAll('[data-chk]').forEach(b => b.onclick = () => startChk(b.dataset.chk)); }
+}
+function axisFrame(list) {
+  if (!ax || $('tab-inputs').hidden) return;
+  for (const s of list) {
+    const [d, a] = axFind(s.device, s.index);
+    if (!a) { clearTimeout(axisFrame.t); axisFrame.t = setTimeout(loadAxes, 500); continue; }
+    a.stat = s;
+    if (axChk && axChk.key === axKey(s.device, s.index)) stepChk(a);
+    drawAxis(d, a);
+  }
+}
+// Direction check: the user moves the axis to a known end; BMS should read
+// it as 100 %. Glass Forge only reports; Invert is ticked in the launcher.
+function startChk(key) {
+  const [dev, i] = key.split('|'), [d, a] = axFind(dev, +i);
+  if (!a) return;
+  const slot = a.bms[0], sure = slot in AXDIR;
+  axChk = {key, sure, since: 0, until: Date.now() + 20000, slot,
+    text: '<span class="ok">' + esc(sure ? AXDIR[slot] : 'Move it to its maximum (forward, up or clockwise) and hold') + '…</span>'};
+  drawAxis(d, a);
+  setTimeout(() => { if (axChk && axChk.key === key && !axChk.done) { axChk.text = '<span class="kv">No end stop reached in 20 s: check not finished.</span>'; axChk.done = true; drawAxis(d, a); } }, 20000);
+}
+function stepChk(a) {
+  if (axChk.done) return;
+  const v = pct(bmsVal(a)), end = v >= 85 || v <= 15;
+  if (!end) { axChk.since = 0; return; }
+  if (!axChk.since || Math.abs(v - axChk.at) > 3) { axChk.since = Date.now(); axChk.at = v; return; }
+  if (Date.now() - axChk.since < 800) return;
+  axChk.done = true;
+  const name = ax.names[axChk.slot];
+  if (v >= 85) axChk.text = '<span class="ok">Direction OK: BMS reads ' + v + ' % there.</span>';
+  else if (axChk.sure) axChk.text = '<span class="e">Reversed: BMS reads ' + v + ' % instead of 100 %. ' + esc(name) + ' will act backwards. Tick (or untick) Invert for this axis in the Alternative Launcher.</span>';
+  else axChk.text = '<span class="w">BMS reads ' + v + ' % at the maximum. If ' + esc(name) + ' acts backwards in BMS, tick (or untick) Invert for this axis in the Alternative Launcher.</span>';
+  setTimeout(() => { if (axChk && axChk.done) { const k = axChk.key; axChk = null; const [d, a] = axFind(...k.split('|').map((x, j) => j ? +x : x)); if (a) drawAxis(d, a); } }, 15000);
+}
+setInterval(() => { // an axis held still sends nothing: finish the check here
+  if (!axChk || axChk.done) return;
+  const [dev, i] = axChk.key.split('|'), [d, a] = axFind(dev, +i);
+  if (a) { stepChk(a); drawAxis(d, a); }
+}, 200);
+$('axreset').onclick = async () => { await post('/api/input/axes/reset'); axChk = null; loadAxes(); };
 function drawBoards() {
   const bpd = inState.buttonsPerDevice;
   $('boards').innerHTML = (inState.devices || []).map(d => {
@@ -842,6 +953,7 @@ let issueTimer = null;
 function onHit(h) {
   const cell = document.querySelector('#b-' + CSS.escape(h.device) + ' i[data-b="' + h.index + '"]');
   if (h.kind === 'button' && cell) cell.classList.toggle('on', h.value === 1);
+  if (h.kind === 'connect' || h.kind === 'disconnect') setTimeout(loadAxes, 400);
   if (h.kind === 'connect' || h.kind === 'disconnect' || h.note) { clearTimeout(issueTimer); issueTimer = setTimeout(loadInputsQuiet, 300); }
   else { clearTimeout(issueTimer); issueTimer = setTimeout(loadInputsQuiet, 1500); }
 }

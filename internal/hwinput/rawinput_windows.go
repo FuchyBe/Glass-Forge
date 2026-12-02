@@ -750,6 +750,11 @@ func (s *rawSource) addDevice(h uintptr, notify bool) *rawDevice {
 	d.dev.Buttons = layout.buttons
 	d.dev.Hats = len(layout.hats)
 	d.dev.Axes = len(layout.axes)
+	us := make([]uint16, len(layout.axes))
+	for i, f := range layout.axes {
+		us[i] = f.usage
+	}
+	d.dev.AxisSlots = DIAxisSlots(us)
 	d.dev.Connected = true
 	d.pressed = make([]bool, layout.buttons)
 	s.byHandle[h] = d

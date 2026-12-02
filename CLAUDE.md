@@ -43,7 +43,10 @@ Un testeur garde toujours sa solution actuelle (son .key, Helios…) :
 - tout autre fichier hors de `%APPDATA%\GlassForge` passe par
   `internal/safewrite` (copie datée, Restore, Undo everything) ;
 - lecture des cartes jamais exclusive (`internal/hwinput`, RIDEV_INPUTSINK) ;
-- rien chez Helios ni chez les autres outils.
+- rien chez Helios ni chez les autres outils ;
+- **jamais d'écriture dans les fichiers de l'Alternative Launcher** (décision
+  de Fabian, 02/12/2026) : `Setup.v100.*.xml`, `axismapping.dat`,
+  `BMS - Auto.key` et les lignes LAUNCHER OVERRIDE sont lus, jamais écrits.
 
 ## Versions, profil, logs (depuis l'alpha.2)
 

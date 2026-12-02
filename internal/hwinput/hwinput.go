@@ -22,7 +22,11 @@ type Device struct {
 	Buttons      int    `json:"buttons"`
 	Hats         int    `json:"hats"`
 	Axes         int    `json:"axes"`
-	Connected    bool   `json:"connected"`
+	// AxisSlots[i] is the DirectInput place of axis i (0 X, 1 Y, 2 Z, 3 Rx,
+	// 4 Ry, 5 Rz, 6 Slider 0, 7 Slider 1, -1 beyond): the axis number BMS
+	// and axismapping.dat use. Nil means 0, 1, 2… in order.
+	AxisSlots []int `json:"axisSlots,omitempty"`
+	Connected bool  `json:"connected"`
 }
 
 // Kind of event.

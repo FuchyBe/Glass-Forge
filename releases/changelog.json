@@ -1,5 +1,10 @@
 [
   {
+    "version": "0.1.0-alpha.6",
+    "date": "2026-12-02",
+    "notes": "Inputs: live axis bars named as BMS uses them; detects noisy pots, incomplete travel, sudden jumps and reversed axes. Read only."
+  },
+  {
     "version": "0.1.0-alpha.5.2",
     "date": "2026-12-02",
     "notes": "Cockpit: the switch (or its panel in the full view) lights up when you press or release one of its buttons, with the switch, position and BMS number shown at the bottom. Rockers and up/down buttons are learned one button per side."

@@ -163,6 +163,8 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("/api/input/stream", s.in.apiStream) // long-lived: no crash wrapper log per call
 	h("/api/input/label", s.in.apiLabel)
 	h("/api/input/clear", s.in.apiClear)
+	h("/api/input/axes", s.in.apiAxes)
+	h("/api/input/axes/reset", s.in.apiAxesReset)
 	h("/api/sim", s.in.apiSim)
 	h("/api/learn", s.apiLearn)
 	h("/api/cockpit", s.apiCockpit)
