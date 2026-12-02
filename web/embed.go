@@ -6,5 +6,5 @@ import "embed"
 
 // Files are index.html and manual/.
 //
-//go:embed index.html manual
+//go:embed index.html icon.svg manual
 var Files embed.FS

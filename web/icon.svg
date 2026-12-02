@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#343b42"/><stop offset="1" stop-color="#181c20"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc4ff" stop-opacity=".30"/><stop offset=".55" stop-color="#7cc4ff" stop-opacity=".06"/><stop offset="1" stop-color="#7cc4ff" stop-opacity=".16"/></linearGradient>
+    <linearGradient id="lever" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f6f7"/><stop offset="1" stop-color="#aeb6bc"/></linearGradient>
+    <radialGradient id="heat" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd36b"/><stop offset=".45" stop-color="#ff6a13"/><stop offset="1" stop-color="#ff6a13" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="84" y="88" width="344" height="250" rx="30" fill="url(#glass)" stroke="#7cc4ff" stroke-width="16"/>
+  <path d="M120 300 L300 120" stroke="#ffffff" stroke-opacity=".18" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="226" cy="392" r="74" fill="#0f1215" opacity=".55"/>
+  <circle cx="226" cy="384" r="70" fill="#9aa3aa"/>
+  <circle cx="226" cy="384" r="46" fill="#5b646b"/>
+  <path d="M226 384 L338 186" stroke="url(#lever)" stroke-width="44" stroke-linecap="round"/>
+  <circle cx="338" cy="186" r="78" fill="url(#heat)"/>
+  <circle cx="338" cy="186" r="30" fill="#ff7a24"/>
+  <circle cx="330" cy="176" r="10" fill="#ffe3a3"/>
+</svg>

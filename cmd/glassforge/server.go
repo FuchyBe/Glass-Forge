@@ -112,6 +112,12 @@ func (s *server) routes() http.Handler {
 			files.ServeHTTP(w, r)
 			return
 		}
+		if r.URL.Path == "/icon.svg" || r.URL.Path == "/favicon.ico" {
+			b, _ := web.Files.ReadFile("icon.svg")
+			w.Header().Set("Content-Type", "image/svg+xml")
+			w.Write(b)
+			return
+		}
 		if r.URL.Path == "/manual" {
 			http.Redirect(w, r, "/manual/", http.StatusFound)
 			return

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Glass Forge</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
 <style>
 :root{--bg:#0d1013;--bar:#13181d;--panel:#11161a;--line:#232a31;--text:#dfe5ea;--dim:#8a96a0;--ok:#6ee7a0;--warn:#f2b04a;--err:#ff6b6b;--info:#7cc4ff;--blue:#2e7dd1;--mono:Consolas,"JetBrains Mono",monospace}
 *{box-sizing:border-box}
@@ -85,7 +86,7 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
 </head>
 <body>
 <header>
-  <h1>GLASS FORGE</h1>
+  <h1 style="display:flex;align-items:center;gap:10px"><img src="/icon.svg" alt="" width="28" height="28" style="border-radius:7px">GLASS FORGE</h1>
   <nav class="tabs"><button class="tab on" data-tab="check">Troubleshoot</button><button class="tab" data-tab="inputs">Inputs</button></nav>
   <label class="label" for="key">Key file</label>
   <select id="key"></select>
