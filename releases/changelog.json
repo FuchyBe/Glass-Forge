@@ -1,5 +1,10 @@
 [
   {
+    "version": "0.1.0-alpha.5.1",
+    "date": "2026-12-02",
+    "notes": "Fix: rockers and up/down buttons (FLIR Level Up / Level Down, brightness wheels…) are learned as one button per side; only the first side was asked before."
+  },
+  {
     "version": "0.1.0-alpha.5",
     "date": "2026-12-02",
     "notes": "New Screens page: your monitors drawn as Windows sees them, RTT displays (MFDs, HUD, DED, RWR…) moved and resized with the mouse, import of your Helios profile with a pixel comparison. Preview, Apply with a copy, or Export RTTClient.ini without writing; Helios and BMS Glass lines are kept. Profile and learned switches kept."

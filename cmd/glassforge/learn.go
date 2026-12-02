@@ -80,24 +80,44 @@ func sessionConfig(f *catalog.Family) learn.Config {
 	for _, p := range f.Explicit() {
 		cfg.Positions = append(cfg.Positions, learn.Position{Label: p.Label, Callback: p.Callback})
 	}
-	if len(cfg.Positions) <= 1 {
-		cfg.Mode = learn.Momentary
-		cfg.Positions = nil
-		for _, p := range f.Positions {
-			if p.Kind == catalog.Momentary || len(cfg.Positions) == 0 {
-				cfg.Positions = append(cfg.Positions, learn.Position{Label: p.Label, Callback: p.Callback})
-			}
-		}
-		for _, p := range f.Positions {
-			lb := strings.ToLower(p.Label)
-			if strings.Contains(lb, "release") || strings.Contains(lb, "off") {
-				if len(cfg.Positions) == 1 && p.Callback != cfg.Positions[0].Callback {
-					cfg.Positions = append(cfg.Positions, learn.Position{Label: p.Label, Callback: p.Callback})
-				}
-			}
+	if len(cfg.Positions) > 1 {
+		return cfg
+	}
+	// No latching positions: push buttons and rockers. Every command that is
+	// not a release becomes its own press: a rocker (Level Up / Level Down,
+	// Increase / Decrease) is learned as two buttons, one per side.
+	var press, rel []learn.Position
+	for _, p := range f.Positions {
+		lb := strings.ToLower(p.Label)
+		pos := learn.Position{Label: p.Label, Callback: p.Callback}
+		if strings.Contains(lb, "release") {
+			rel = append(rel, pos)
+		} else if !containsPos(press, p.Callback) {
+			press = append(press, pos)
 		}
 	}
+	if len(press) > 1 {
+		return learn.Config{Family: f.Name, Mode: learn.Latching, Positions: press}
+	}
+	cfg = learn.Config{Family: f.Name, Mode: learn.Momentary}
+	if len(press) == 1 {
+		cfg.Positions = press
+	} else if len(f.Positions) > 0 {
+		cfg.Positions = []learn.Position{{Label: f.Positions[0].Label, Callback: f.Positions[0].Callback}}
+	}
+	if len(rel) > 0 && len(cfg.Positions) == 1 && rel[0].Callback != cfg.Positions[0].Callback {
+		cfg.Positions = append(cfg.Positions, rel[0])
+	}
 	return cfg
+}
+
+func containsPos(l []learn.Position, cb string) bool {
+	for _, p := range l {
+		if p.Callback == cb {
+			return true
+		}
+	}
+	return false
 }
 
 type learnView struct {
@@ -136,6 +156,9 @@ func (l *learner) viewLocked() learnView {
 		c := sessionConfig(f)
 		v.Positions = c.Positions
 		v.Mode = map[learn.Mode]string{learn.Latching: "latching", learn.Momentary: "momentary"}[c.Mode]
+		if c.Mode == learn.Latching && len(f.Explicit()) <= 1 {
+			v.Mode = "one button per position"
+		}
 	}
 	// a button already used by another command fires both
 	if res := l.srv.lastResult(); res != nil && res.Key != nil && f != nil {
