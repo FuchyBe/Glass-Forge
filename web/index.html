@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glass Forge — Troubleshoot</title>
+<style>
+:root{--bg:#0d1013;--bar:#13181d;--panel:#11161a;--line:#232a31;--text:#dfe5ea;--dim:#8a96a0;--ok:#6ee7a0;--warn:#f2b04a;--err:#ff6b6b;--info:#7cc4ff;--mono:Consolas,"JetBrains Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",Inter,system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:12px 20px;background:var(--bar);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:16px;letter-spacing:.5px}
+h1 span{color:#6b7781;font-weight:500}
+.grow{margin-left:auto}
+button,select,input{font:inherit;color:#fff;background:#1a2129;border:1px solid #2d3842;border-radius:8px;padding:8px 12px}
+button{cursor:pointer;font-weight:600}
+button.primary{background:#2e7dd1;border-color:#2e7dd1}
+button:hover{filter:brightness(1.15)}
+main{display:flex;flex-wrap:wrap;gap:20px;padding:20px}
+.col{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:10px}
+aside{flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:12px;background:var(--panel);border:1px solid var(--line);align-self:flex-start}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:5px 12px;border-radius:20px;font-size:12px;background:#1a2129;color:#aab6c0}
+.card{display:flex;gap:14px;padding:14px 16px;border-radius:10px;border:1px solid var(--line);background:#141b20}
+.card .bar{flex:0 0 6px;border-radius:3px}
+.card b{display:block;font-weight:600}
+.card p{margin:4px 0 0;color:#aab6c0;font-size:13px}
+.card .lines{margin-top:6px;font:12px var(--mono);color:var(--dim)}
+.error{background:#1c1414;border-color:#5a2626}.error .bar{background:var(--err)}
+.warning{background:#1a1712;border-color:#4a3a1d}.warning .bar{background:var(--warn)}
+.info .bar{background:var(--info)}
+.oks{padding:14px 16px;border-radius:10px;background:#121a15;border:1px solid #234030;color:#aab6c0;font-size:13px;line-height:1.9}
+.oks span{color:var(--ok)}
+.label{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px}
+.dev{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #1d242b;font-size:13px}
+.dev:last-child{border:0}
+.dev .r{font:12px var(--mono);color:var(--dim);white-space:nowrap}
+.setup{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.setup input{flex:1 1 320px;min-width:0}
+.msg{padding:14px 16px;border-radius:10px;background:#122233;border:1px solid #2a4a6a;color:#9fd0ff}
+footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>GLASS FORGE <span>· Troubleshoot</span></h1>
+  <label class="label" for="key">Key file</label>
+  <select id="key"></select>
+  <button class="primary" id="run">Run checks again</button>
+  <span class="grow"></span>
+  <button id="quit" title="Close Glass Forge">Quit</button>
+</header>
+<main>
+  <div class="col">
+    <div class="setup">
+      <label class="label" for="dir">BMS folder</label>
+      <input id="dir" spellcheck="false" placeholder="e.g. F:\Falcon BMS 4.38">
+      <button id="setdir">Use this folder</button>
+    </div>
+    <div id="msg"></div>
+    <div class="chips" id="chips"></div>
+    <div id="findings" style="display:flex;flex-direction:column;gap:10px"></div>
+  </div>
+  <aside>
+    <div class="label">DirectX devices (DeviceSorting.txt)</div>
+    <div id="devices"></div>
+    <div class="label">Settings</div>
+    <div id="settings" style="font:13px var(--mono);color:#aab6c0"></div>
+  </aside>
+</main>
+<footer id="foot"></footer>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function load(key) {
+  $('run').disabled = true;
+  try {
+    const q = key ? '?key=' + encodeURIComponent(key) : '';
+    const r = await (await fetch('/api/report' + q)).json();
+    show(r);
+  } catch (e) {
+    $('msg').innerHTML = '<div class="msg">Glass Forge is not running any more. Start it again.</div>';
+  } finally { $('run').disabled = false; }
+}
+
+function show(r) {
+  $('dir').value = r.bmsDir || '';
+  $('msg').innerHTML = r.error ? '<div class="msg">' + esc(r.error) + '</div>' : '';
+  const sel = $('key'), cur = r.report ? r.report.keyFile : '';
+  sel.innerHTML = (r.keyFiles || []).map(k => '<option' + (k === cur ? ' selected' : '') + '>' + esc(k) + '</option>').join('');
+  $('chips').innerHTML = ''; $('findings').innerHTML = ''; $('devices').innerHTML = ''; $('settings').innerHTML = '';
+  if (!r.report) return;
+  const rp = r.report, n = s => rp.findings.filter(f => f.severity === s).length;
+  $('chips').innerHTML =
+    '<span class="chip" style="background:#3a1717;color:#ff8a8a">' + n('error') + ' error(s)</span>' +
+    '<span class="chip" style="background:#3a2a12;color:var(--warn)">' + n('warning') + ' to review</span>' +
+    '<span class="chip" style="background:#17261d;color:var(--ok)">' + n('ok') + ' checks passed</span>' +
+    '<span class="chip">' + rp.dxLines + ' DX lines</span>';
+  const cards = rp.findings.filter(f => f.severity !== 'ok').map(f =>
+    '<div class="card ' + f.severity + '"><div class="bar"></div><div style="flex:1;min-width:0"><b>' + esc(f.title) + '</b><p>' + esc(f.detail) + '</p>' +
+    (f.lines && f.lines.length ? '<div class="lines">' + esc(rp.keyFile) + ' — line ' + f.lines.join(', ') + '</div>' : '') + '</div></div>').join('');
+  const oks = rp.findings.filter(f => f.severity === 'ok').map(f => '<span>✓</span> ' + esc(f.title)).join('<br>');
+  $('findings').innerHTML = (cards || '<div class="card"><div class="bar" style="background:var(--ok)"></div><b>Nothing to review in this key file.</b></div>') +
+    (oks ? '<div class="oks">' + oks + '</div>' : '');
+  $('devices').innerHTML = (rp.devices || []).map(d =>
+    '<div class="dev"><span>' + (d.index + 1) + '. ' + esc(d.name) + '</span><span class="r">' + d.first + '–' + d.last + ' · ' + d.mapped + ' mapped' + (d.shifted ? ' +' + d.shifted + ' shifted' : '') + '</span></div>').join('')
+    || '<div style="color:var(--dim)">No DeviceSorting.txt</div>';
+  $('settings').innerHTML = 'g_nButtonsPerDevice ' + rp.buttonsPerDevice + '<br>g_nHotasPinkyShiftMagnitude ' + rp.shiftMagnitude;
+  $('foot').textContent = r.callbacks + ' BMS commands known · ' + r.cockpits + ' cockpits read · ' + r.bmsDir;
+}
+
+$('run').onclick = () => load($('key').value);
+$('key').onchange = () => load($('key').value);
+$('setdir').onclick = async () => {
+  await fetch('/api/bmsdir', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({dir: $('dir').value})});
+  load('');
+};
+$('quit').onclick = async () => {
+  try { await fetch('/api/quit', {method: 'POST'}); } catch (e) {}
+  document.body.innerHTML = '<p style="padding:40px;color:#8a96a0">Glass Forge is closed. You can close this tab.</p>';
+};
+setInterval(() => fetch('/api/ping', {method: 'POST'}).catch(() => {}), 5000);
+load('');
+</script>
+</body>
+</html>

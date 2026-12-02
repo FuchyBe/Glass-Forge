@@ -1,0 +1,57 @@
+# Glass Forge — consignes pour Claude
+
+Appli visuelle pour les cockpit builders de Falcon BMS : attribution des
+interrupteurs sur les planches de cockpit, troubleshoot, écrans (RTT,
+instruments, remplacement de Helios), sorties (jauges, voyants, DED, CMDS).
+Même famille que BMS Glass (`FuchyBe/BMS-CPD`) : Go + page web locale.
+
+## Phases (validées par Fabian le 02/12/2026)
+
+1. **Entrées** : planches découpées en panneaux, apprentissage des
+   interrupteurs, export du .key, troubleshoot, mémoire des panneaux
+   physiques par identifiant unique, sauvegarde dans un dossier synchronisé.
+2. **Écrans** : éditeur multi-écrans, RTT (Glass Forge devient seul
+   propriétaire de `RTTClient.ini`), RWR détachable repris de Glass,
+   instruments (vectoriels par défaut, option « skin BMS »), panneaux
+   tactiles. Le CPD reste à BMS Glass.
+3. **Sorties** : jauges (X27.168), voyants (MAX7219), DED et CMDS (OLED
+   SSD1322 256 × 64), firmware fourni et flashé par l'appli.
+
+## Règles
+
+- **Jamais automatique** : tout push sur `main` et toute publication restent
+  soumis à l'accord explicite de Fabian. Le travail se fait sur des branches.
+- **Vérifier chaque beta avant l'envoi** : lancer l'appli et dérouler
+  soi-même les procédures annoncées. Les erreurs coûtent du temps à Fabian.
+- Interface de l'appli en anglais (i18n FR/EN prévue). Échanges avec Fabian
+  en français.
+- Rien de BMS n'est redistribué : planches xflight (crédit « Martin
+  "Pegasus" Schmitt — xflight.de » affiché), textures, fichiers .key et
+  listes sont lus dans l'installation de l'utilisateur. `testdata/` (fichiers
+  de Fabian et fichiers BMS, pour les tests) reste local : le dépôt est
+  public, `testdata/` est dans `.gitignore`.
+- Glass Forge n'écrit dans `Falcon BMS User.cfg` qu'au-dessus de la ligne
+  `LAUNCHER OVERRIDES BEGIN HERE`, comme Glass.
+
+## Agents : modèle et effort selon la tâche
+
+Même table que BMS Glass : recherche simple → haiku/low ; code d'une
+fonction d'après un cahier des charges clair → sonnet/high ; code transversal,
+Win32, formats BMS inconnus, relecture de sécurité → opus/high ; maquettes →
+sonnet/medium. Tâche mécanique : la faire soi-même.
+
+## Formats BMS établis (voir docs/formats-bms.md)
+
+- Ligne DX : `Callback Bouton -1|-2|-4|8 -2(bouton)|-3(POV) 0|0x42(relâché) 0x0 Son`.
+- Numérotation : périphérique *i* (ordre de `DeviceSorting.txt`) =
+  boutons `i × g_nButtonsPerDevice` …, couche shiftée
+  `+ g_nHotasPinkyShiftMagnitude`.
+- `DeviceSorting.txt` identifie un **modèle** (GUID produit VID/PID), pas un
+  exemplaire : deux cartes identiques sont indiscernables pour BMS.
+- Catalogue des commandes = `Complete Callback List.txt` (incomplète) ∪
+  `New Key File Functions.txt` ∪ tous les .key ∪ les `3dButtons.dat`.
+- `Data\Art\CkptArt\<cockpit>\3dCkpit.dat` : `cockpitmodel N` ;
+  `Data\TerrData\Objects\Models\N\Model_0.bml` = en-tête « BML », taille
+  décompressée (octets 12-15), puis LZMA (propriétés à l'octet 28) ; le
+  contenu décompressé commence par le nombre de textures puis leurs numéros
+  (fichiers `Data\TerrData\Objects\KoreaObj_HiRes\<n>.dds`).
