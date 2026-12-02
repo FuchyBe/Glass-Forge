@@ -85,6 +85,10 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
 #ovl{position:absolute;inset:0}
 .z{position:absolute;border:2px solid;border-radius:4px;cursor:pointer;background:rgba(0,0,0,.05)}
 .z:hover{background:rgba(255,255,255,.12)}
+.z.hot{background:rgba(110,231,160,.38);box-shadow:0 0 0 3px #fff,0 0 22px 8px rgba(110,231,160,.85);transition:none}
+.z{transition:background .5s,box-shadow .5s}
+#ctoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#17261d;border:1px solid #2f6b47;color:#dfffe9;padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;opacity:0;transition:opacity .4s;pointer-events:none;z-index:6}
+#ctoast.on{opacity:1;transition:none}
 .z.sel{box-shadow:0 0 0 3px #fff}
 .z .t{position:absolute;left:-2px;top:-20px;font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;color:#111;white-space:nowrap}
 .z.panel{border-style:dashed}
@@ -179,6 +183,7 @@ table.ht td.d{color:var(--warn)}table.ht td.same{color:var(--ok)}
     <div class="legend"><span class="lg learned"></span>learned <span class="lg mapped"></span>mapped <span class="lg partial"></span>a position has no command <span class="lg toggle"></span>toggle command <span class="lg none"></span>not mapped</div>
   </div>
   <aside class="cright" id="cright"></aside>
+  <div id="ctoast"></div>
 </main>
 <main id="tab-screens" hidden>
   <div class="smain">
@@ -550,6 +555,28 @@ async function openSwitch(family, startLearning) {
   if (sw) { ckPanel = sw.panel; setView('panel'); } else drawRight();
   if (startLearning) learnCmd('start', family);
 }
+function startStream() {
+  if (es) return;
+  es = new EventSource('/api/input/stream');
+  es.onmessage = ev => { const h = JSON.parse(ev.data); cockpitHit(h); if (!$('tab-inputs').hidden || inState) { addHit(h); onHit(h); } };
+}
+// Live feedback on the cockpit: the switch (panel view) or its panel (full
+// view) lights up when one of its buttons is pressed or released.
+let toastT = null;
+function cockpitHit(h) {
+  if (!ck || h.kind !== 'button' || h.bms < 0 || $('tab-cockpit').hidden) return;
+  const list = ((h.value ? ck.press : ck.release) || {})[h.bms] || [];
+  if (!list.length) return;
+  const fams = list.map(x => x.split('|'));
+  fams.forEach(([fam]) => {
+    const sw = ck.S.find(x => x.family === fam);
+    const sel = sw && ckView === 'panel' && sw.panel === ckPanel ? '[data-f="' + CSS.escape(fam) + '"]' : sw ? '[data-p="' + CSS.escape(sw.panel) + '"]' : null;
+    const el = sel && $('ovl').querySelector(sel);
+    if (el) { el.classList.add('hot'); setTimeout(() => el.classList.remove('hot'), 350); }
+  });
+  $('ctoast').textContent = fams.map(([fam, pos]) => fam.replace(/^[^:]*:\s*/, '') + ' — ' + pos).join(' · ') + '  (BMS ' + h.bms + ')';
+  $('ctoast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('ctoast').classList.remove('on'), 1200);
+}
 let learnPoll = setInterval(async () => {
   if ($('tab-cockpit').hidden || !lstate || !lstate.active || lstate.phase === 'done') return;
   const j = await (await fetch('/api/learn')).json();
@@ -776,10 +803,7 @@ async function loadInputs() {
   drawBoards(); drawIssues();
   $('hits').innerHTML = '';
   (inState.recent || []).forEach(addHit);
-  if (!es) {
-    es = new EventSource('/api/input/stream');
-    es.onmessage = ev => { const h = JSON.parse(ev.data); addHit(h); onHit(h); };
-  }
+  startStream();
 }
 function drawBoards() {
   const bpd = inState.buttonsPerDevice;
@@ -870,6 +894,7 @@ $('quit').onclick = async () => {
 setInterval(() => fetch('/api/ping', {method: 'POST'}).catch(() => {}), 5000);
 setInterval(async () => { if (state && ['checking', 'downloading'].includes(state.update.state)) { await loadState(); } }, 1500);
 loadState().then(() => load('')).then(() => loadCockpit());
+startStream();
 setTimeout(loadState, 6000); // result of the check made at start
 </script>
 </body>

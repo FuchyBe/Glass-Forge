@@ -2,7 +2,7 @@
 # Build Glass Forge: the Windows exe (no console) and a Linux test binary.
 set -euo pipefail
 cd "$(dirname "$0")"
-VERSION="${VERSION:-0.1.0-alpha.5.1}"
+VERSION="${VERSION:-0.1.0-alpha.5.2}"
 test -z "$(gofmt -l .)" || { gofmt -l .; echo "gofmt needed"; exit 1; }
 go vet ./...
 GOOS=windows GOARCH=amd64 go vet ./...

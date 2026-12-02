@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strings"
 
+	"glassforge/internal/app"
 	"glassforge/internal/check"
 	"glassforge/internal/keyfile"
 	"glassforge/web"
@@ -120,6 +121,7 @@ func (s *server) apiCockpit(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	data["states"] = out
+	data["press"], data["release"] = s.hitMap(res)
 	key := ""
 	if res != nil && res.Report != nil {
 		key = res.Report.KeyFile
@@ -209,4 +211,56 @@ func (lf *layoutFile) resolve(id string) ([]lpanel, []lswitch) {
 		switches = append(ns, v.Switches...)
 	}
 	return panels, switches
+}
+
+// hitMap tells the page which switch a button moves: BMS number -> family
+// and position, for presses and releases, from the learned switches (what
+// Glass Forge.key holds) and from the checked key file for the others.
+func (s *server) hitMap(res *app.Result) (map[int][]string, map[int][]string) {
+	press, rel := map[int][]string{}, map[int][]string{}
+	add := func(m map[int][]string, n int, v string) {
+		for _, x := range m[n] {
+			if x == v {
+				return
+			}
+		}
+		m[n] = append(m[n], v)
+	}
+	learned := map[string]bool{}
+	for _, l := range s.prof.Get().Learned {
+		learned[l.Family] = true
+		for _, b := range l.Bindings {
+			v := l.Family + "|" + b.Position
+			if b.Release {
+				add(rel, b.BMS, v)
+			} else {
+				add(press, b.BMS, v)
+			}
+		}
+	}
+	if res == nil || res.Key == nil || res.Catalog == nil {
+		return press, rel
+	}
+	for _, kl := range res.Key.DXLines() {
+		f := res.Catalog.ByCB[kl.Callback]
+		if f == nil || learned[f.Name] {
+			continue
+		}
+		label := kl.Callback
+		for _, p := range f.Positions {
+			if p.Callback == kl.Callback {
+				label = p.Label
+			}
+		}
+		n := kl.Button
+		if res.Shift > 0 && n >= res.Shift {
+			n -= res.Shift // the shifted layer moves the same switch
+		}
+		if kl.Release {
+			add(rel, n, f.Name+"|"+label)
+		} else {
+			add(press, n, f.Name+"|"+label)
+		}
+	}
+	return press, rel
 }
