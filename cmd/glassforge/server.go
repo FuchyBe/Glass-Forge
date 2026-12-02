@@ -492,6 +492,10 @@ func (s *server) apiDebugReport(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	set, last := s.set, s.last
 	s.mu.Unlock()
+	if r.Method != http.MethodGet {
+		w.Header().Set("Content-Type", "application/zip")
+		return // HEAD from the browser's download manager
+	}
 	log.Printf("debug report saved")
 	w.Header().Set("Content-Type", "application/zip")
 	w.Header().Set("Content-Disposition", `attachment; filename="Glass-Forge-debug-`+time.Now().Format("20060102-1504")+`.zip"`)

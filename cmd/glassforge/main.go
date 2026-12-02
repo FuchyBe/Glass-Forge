@@ -93,6 +93,7 @@ func main() {
 	}
 	s.in = newInputs(st, *sim)
 	s.in.configure(s.set.BMSDir, s.set.KeyFile)
+	s.in.start()
 
 	ln, err := listen(*port)
 	if err != nil {

@@ -1,5 +1,10 @@
 [
   {
+    "version": "0.1.0-alpha.3.1",
+    "date": "2026-12-02",
+    "notes": "Fix: switches already ON when Glass Forge starts are now explained (alpha.3 showed them as not known to BMS). The debug report is logged once."
+  },
+  {
     "version": "0.1.0-alpha.3",
     "date": "2026-12-02",
     "notes": "New Inputs page: press a button or flip a switch on your cockpit and see its BMS number and the key file commands it fires. Detects bouncing and chattering switches, boards that drop out, buttons BMS cannot see. Name your boards: Glass Forge recognises them when they come back. Nothing is written to your BMS folder."

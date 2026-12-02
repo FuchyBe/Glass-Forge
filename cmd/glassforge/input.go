@@ -47,8 +47,16 @@ func newInputs(prof *profile.Store, sim bool) *inputs {
 		return in
 	}
 	in.refreshDevices()
-	go in.loop()
 	return in
+}
+
+// start reads the events. Call it after the first configure: the boards
+// send their current state at once (latched switches), and those events
+// need DeviceSorting and the key file to be explained.
+func (in *inputs) start() {
+	if in.src != nil && in.err == "" {
+		go in.loop()
+	}
 }
 
 // configure loads the BMS side for the monitor: DeviceSorting, the two
