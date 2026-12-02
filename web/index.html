@@ -66,6 +66,43 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
 .tab{background:none;border:1px solid transparent;color:var(--dim)}
 .tab.on{background:#1a2129;border-color:#2d3842;color:#fff}
 [hidden]{display:none!important}
+#tab-cockpit{display:grid;grid-template-columns:260px minmax(0,1fr) 380px;gap:0;padding:0;align-items:start}
+@media(max-width:1200px){#tab-cockpit{grid-template-columns:220px minmax(0,1fr)}#tab-cockpit .cright{grid-column:1/-1}}
+.cside,.cright{padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--panel);border-right:1px solid var(--line);min-height:calc(100vh - 60px)}
+.cright{border-right:0;border-left:1px solid var(--line)}
+.cside select{width:100%}
+.seg{display:flex;background:#1a2129;border-radius:8px;padding:3px}
+.seg button{flex:1;background:none;border:0;padding:6px;color:var(--dim)}
+.seg button.on{background:#2a3440;color:#fff}
+#plist{display:flex;flex-direction:column;gap:2px;overflow:auto;max-height:60vh}
+#plist button{display:flex;justify-content:space-between;gap:8px;background:none;border:0;border-radius:6px;padding:7px 10px;font-weight:500;text-align:left;color:#dfe5ea}
+#plist button.on{background:#1a2129}
+#plist .c{font:12px var(--mono)}
+.credit{margin-top:auto;font-size:11px;color:#6b7781}
+.cmain{padding:16px;min-width:0}
+#stage{position:relative;overflow:hidden;border-radius:8px;background:#0a0c0e;margin:0 auto}
+#limg{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none}
+#ovl{position:absolute;inset:0}
+.z{position:absolute;border:2px solid;border-radius:4px;cursor:pointer;background:rgba(0,0,0,.05)}
+.z:hover{background:rgba(255,255,255,.12)}
+.z.sel{box-shadow:0 0 0 3px #fff}
+.z .t{position:absolute;left:-2px;top:-20px;font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;color:#111;white-space:nowrap}
+.z.panel{border-style:dashed}
+.learned{border-color:#6ee7a0}.learned .t{background:#6ee7a0}
+.mapped{border-color:#5ab0ff}.mapped .t{background:#5ab0ff}
+.partial,.toggle{border-color:var(--warn)}.partial .t,.toggle .t{background:var(--warn)}
+.none,.unknown{border-color:#59636c}.none .t,.unknown .t{background:#59636c;color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12px;color:var(--dim);margin-top:10px}
+.lg{display:inline-block;width:12px;height:12px;border-width:2px;border-style:solid;border-radius:3px;margin-right:-8px}
+.z.panel .t{display:none;z-index:2}
+.z.panel:hover .t{display:block}
+.z .cnt{position:absolute;right:2px;bottom:2px;font:600 10px var(--mono);padding:0 4px;border-radius:3px;background:rgba(0,0,0,.65);color:#fff}
+.pos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px;padding:8px 10px;border-radius:8px;background:#141b20;font-size:13px}
+.pos.cur{outline:2px dashed #5ab0ff;background:#122233}
+.pos.got{background:#17261d}
+.diff{font:12px var(--mono);background:#0b0e11;border:1px solid var(--line);border-radius:8px;padding:8px;max-height:220px;overflow:auto;white-space:pre}
+.diff .a{color:#6ee7a0}.diff .r{color:#ff8a8a}
+
 .board{padding:12px;border-radius:10px;background:#141b20;border:1px solid var(--line)}
 .board.off{opacity:.55}
 .board input{width:100%;padding:5px 8px;font-size:13px;margin:4px 0}
@@ -87,7 +124,7 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
 <body>
 <header>
   <h1 style="display:flex;align-items:center;gap:10px"><img src="/icon.svg" alt="" width="28" height="28" style="border-radius:7px">GLASS FORGE</h1>
-  <nav class="tabs"><button class="tab on" data-tab="check">Troubleshoot</button><button class="tab" data-tab="inputs">Inputs</button></nav>
+  <nav class="tabs"><button class="tab" data-tab="cockpit">Cockpit</button><button class="tab on" data-tab="check">Troubleshoot</button><button class="tab" data-tab="inputs">Inputs</button></nav>
   <label class="label" for="key">Key file</label>
   <select id="key"></select>
   <button class="primary" id="run">Run checks again</button>
@@ -98,6 +135,22 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
   <button id="quit" title="Close Glass Forge">Quit</button>
 </header>
 <div id="banner"></div>
+<main id="tab-cockpit" hidden>
+  <aside class="cside">
+    <label class="label" for="lay">Cockpit layout</label>
+    <select id="lay"></select>
+    <div class="seg"><button data-v="full" class="on">Full</button><button data-v="panel">Panel</button><button data-v="mine">Mine</button></div>
+    <div class="label">Panels</div>
+    <div id="plist"></div>
+    <div class="credit">Layout read from your BMS install. Rendering: Martin "Pegasus" Schmitt — xflight.de.</div>
+  </aside>
+  <div class="cmain">
+    <div id="cmsg"></div>
+    <div id="stage"><img id="limg" alt=""><div id="ovl"></div></div>
+    <div class="legend"><span class="lg learned"></span>learned <span class="lg mapped"></span>mapped <span class="lg partial"></span>a position has no command <span class="lg toggle"></span>toggle command <span class="lg none"></span>not mapped</div>
+  </div>
+  <aside class="cright" id="cright"></aside>
+</main>
 <main id="tab-check">
   <div class="col">
     <div class="setup">
@@ -144,6 +197,12 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
     <div class="row"><input id="pnew" spellcheck="false" style="flex:1" placeholder="e.g. C:\Users\you\OneDrive\Glass Forge"><button class="small" id="pmove">Use this folder</button></div>
     <div class="row"><button class="small" id="pdefault">Back to the local folder</button><button class="small" id="pexport">Export (.zip)</button><button class="small" id="pimport">Import…</button><input type="file" id="pfile" accept=".zip,.json" hidden></div>
     <details id="phist"><summary>Previous versions</summary><div id="hist"></div></details>
+  </section>
+  <section>
+    <div class="label">Files changed by Glass Forge</div>
+    <div class="kv">Every file Glass Forge writes outside its own folder (Glass Forge.key today) is copied first. Restore one, or put everything back as it was before Glass Forge.</div>
+    <div id="bkl" style="font-size:12px"></div>
+    <div class="row"><button class="small" id="undoall">Undo everything Glass Forge did</button></div>
   </section>
   <section>
     <div class="label">Updates</div>
@@ -234,7 +293,7 @@ function card(f, kf) {
   const intended = f.ignored;
   return '<div class="card ' + (intended ? 'muted' : f.severity) + '"><div class="bar"></div><div style="flex:1;min-width:0"><b>' + esc(f.title) + '</b><p>' + esc(f.detail) + '</p>' +
     '<div class="foot"><span class="lines">' + (f.lines && f.lines.length ? esc(kf) + ' — line ' + [...f.lines].sort((a, b) => a - b).join(', ') : '') + '</span>' +
-    '<button class="small" data-code="' + esc(f.code) + '" data-title="' + esc(f.title) + '" data-on="' + (intended ? '0' : '1') + '">' + (intended ? 'Show again' : 'Mark as intended') + '</button></div></div></div>';
+    '<span class="row">' + (f.family && !intended ? '<button class="small" data-learn="' + esc(f.family) + '">Learn this switch</button>' : '') + '<button class="small" data-code="' + esc(f.code) + '" data-title="' + esc(f.title) + '" data-on="' + (intended ? '0' : '1') + '">' + (intended ? 'Show again' : 'Mark as intended') + '</button></span></div></div></div>';
 }
 
 function show(r) {
@@ -257,6 +316,7 @@ function show(r) {
       '<div class="card"><div class="bar" style="background:var(--ok)"></div><b>Nothing to review in this key file.</b></div>') +
     (done.length ? '<details><summary>' + done.length + ' finding(s) marked as intended</summary><div style="display:flex;flex-direction:column;gap:10px">' + done.map(f => card(f, rp.keyFile)).join('') + '</div></details>' : '') +
     (oks ? '<div class="oks">' + oks + '</div>' : '');
+  $('findings').querySelectorAll('button[data-learn]').forEach(b => b.onclick = () => openSwitch(b.dataset.learn, true));
   $('findings').querySelectorAll('button[data-code]').forEach(b => b.onclick = async () => {
     await post('/api/ignore', {KeyFile: rp.keyFile, Code: b.dataset.code, Title: b.dataset.title, On: b.dataset.on === '1'});
     const o = document.querySelector('#findings details'); const wasOpen = o && o.open;
@@ -287,8 +347,168 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
   $('tab-check').hidden = t.dataset.tab !== 'check';
   $('tab-inputs').hidden = t.dataset.tab !== 'inputs';
+  $('tab-cockpit').hidden = t.dataset.tab !== 'cockpit';
+  if (t.dataset.tab === 'cockpit') loadCockpit();
   if (t.dataset.tab === 'inputs') loadInputs();
 });
+// ---------- Cockpit ----------
+let ck = null, ckView = 'full', ckPanel = null, ckSel = null, lstate = null, ckLayout = null;
+const statusRank = {partial: 0, toggle: 0, none: 1, unknown: 2, mapped: 3, learned: 4};
+async function loadCockpit() {
+  const lays = await (await fetch('/api/layout?list=1')).json();
+  const f16 = lays.filter(l => l.aircraft === 'F-16');
+  if (!f16.length) { $('cmsg').innerHTML = '<div class="msg">No F-16 cockpit layout found in your BMS folder (Docs\\02 Aircraft Manuals &amp; Checklists\\01 F-16\\F-16 Cockpit Layouts).</div>'; return; }
+  const keep = ckLayout || (localStorageGet('gf.layout') || f16[0].id);
+  $('lay').innerHTML = f16.map(l => '<option value="' + esc(l.id) + '"' + (l.id === keep ? ' selected' : '') + '>' + esc(l.name) + '</option>').join('');
+  ckLayout = $('lay').value;
+  ck = await (await fetch('/api/cockpit?layout=' + encodeURIComponent(ckLayout))).json();
+  $('cmsg').innerHTML = ck.error ? '<div class="msg">' + esc(ck.error) + '</div>' : '';
+  applyVariant();
+  drawPanels(); drawStage(); drawRight();
+}
+function localStorageGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function localStorageSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function applyVariant() { // the server resolves the variant of the layout
+  ck.P = ck.panels || []; ck.S = (ck.switches || []).filter(x => x.family);
+}
+const stOf = s => (ck.states || {})[s.family] || {status: 'unknown', positions: []};
+function panelStats(p) {
+  const sw = ck.S.filter(s => s.panel === p.id);
+  const done = sw.filter(s => ['mapped', 'learned'].includes(stOf(s).status)).length;
+  const warn = sw.some(s => ['partial', 'toggle'].includes(stOf(s).status));
+  const any = sw.some(s => stOf(s).status !== 'none' && stOf(s).status !== 'unknown');
+  return {n: sw.length, done, warn, any, cls: !sw.length ? 'none' : warn ? 'partial' : done === sw.length ? 'learned' : any ? 'mapped' : 'none'};
+}
+function drawPanels() {
+  const ps = ck.P.filter(p => panelStats(p).n > 0 && (ckView !== 'mine' || panelStats(p).any));
+  $('plist').innerHTML = ps.map(p => { const st = panelStats(p);
+    return '<button data-p="' + esc(p.id) + '" class="' + (ckPanel === p.id ? 'on' : '') + '"><span>' + esc(p.name) + '</span><span class="c" style="color:' + (st.warn ? 'var(--warn)' : st.done === st.n && st.n ? 'var(--ok)' : 'var(--dim)') + '">' + st.done + '/' + st.n + '</span></button>'; }).join('') || '<div class="kv">No panel with a mapped switch yet.</div>';
+  $('plist').querySelectorAll('button').forEach(b => b.onclick = () => { ckPanel = b.dataset.p; ckSel = null; if (ckView !== 'panel') setView('panel'); else { drawPanels(); drawStage(); drawRight(); } });
+}
+function setView(v) {
+  ckView = v; document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if (v === 'panel' && !ckPanel && ck.P.length) ckPanel = ck.P[0].id;
+  drawPanels(); drawStage(); drawRight();
+}
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => setView(b.dataset.v));
+function drawStage() {
+  const W = ck.image.w, H = ck.image.h, st = $('stage'), img = $('limg');
+  const avail = st.parentElement.clientWidth - 32, maxH = window.innerHeight - 140;
+  let box = [0, 0, W, H];
+  const panel = ck.P.find(p => p.id === ckPanel);
+  if (ckView === 'panel' && panel) { const r = panel.rect, m = 40; box = [Math.max(0, r[0] - m), Math.max(0, r[1] - m), Math.min(W, r[2] + 2 * m), Math.min(H, r[3] + 2 * m)]; }
+  const s = Math.min(avail / box[2], maxH / box[3]);
+  st.style.width = Math.round(box[2] * s) + 'px'; st.style.height = Math.round(box[3] * s) + 'px';
+  const scale = s * 1.6 > 0.5 ? 1 : s * 1.6 > 0.25 ? 2 : 4;
+  const src = '/api/layout?id=' + encodeURIComponent(ckLayout) + '&scale=' + scale;
+  if (img.getAttribute('src') !== src) img.src = src;
+  img.style.width = W * s + 'px'; img.style.height = H * s + 'px';
+  img.style.transform = 'translate(' + (-box[0] * s) + 'px,' + (-box[1] * s) + 'px)';
+  const pos = r => 'left:' + ((r[0] - box[0]) * s) + 'px;top:' + ((r[1] - box[1]) * s) + 'px;width:' + (r[2] * s) + 'px;height:' + (r[3] * s) + 'px';
+  let html = '';
+  if (ckView === 'panel' && panel) {
+    html = ck.S.filter(x => x.panel === panel.id && x.rect).map((x, i) => { const stt = stOf(x);
+      return '<div class="z ' + stt.status + (ckSel === x.family ? ' sel' : '') + '" data-f="' + esc(x.family) + '" title="' + esc(x.family) + '" style="' + pos(x.rect) + '"></div>'; }).join('');
+  } else {
+    html = ck.P.filter(p => panelStats(p).n > 0 && (ckView !== 'mine' || panelStats(p).any)).map(p => { const stt = panelStats(p);
+      return '<div class="z panel ' + stt.cls + '" data-p="' + esc(p.id) + '" title="' + esc(p.name) + '" style="' + pos(p.rect) + '"><span class="t">' + esc(p.name) + '</span><span class="cnt">' + stt.done + '/' + stt.n + '</span></div>'; }).join('');
+  }
+  $('ovl').innerHTML = html;
+  $('ovl').querySelectorAll('[data-p]').forEach(z => z.onclick = () => { ckPanel = z.dataset.p; setView('panel'); });
+  $('ovl').querySelectorAll('[data-f]').forEach(z => z.onclick = () => { ckSel = z.dataset.f; drawStage(); drawRight(); });
+}
+window.addEventListener('resize', () => { if (!$('tab-cockpit').hidden && ck) drawStage(); });
+$('lay').onchange = async () => { ckLayout = $('lay').value; localStorageSet('gf.layout', ckLayout); ckPanel = null; ckSel = null;
+  ck = await (await fetch('/api/cockpit?layout=' + encodeURIComponent(ckLayout))).json(); applyVariant(); drawPanels(); drawStage(); drawRight(); };
+function posLine(p, i, cur) {
+  const map = p.lines && p.lines.length ? p.buttons.map((b, k) => 'BMS ' + b + (p.release[k] ? ' released' : '')).join(', ') + ' <span class="t">line ' + p.lines.join(', ') + '</span>' : '<span style="color:var(--warn)">no command</span>';
+  return '<div class="pos' + (cur ? ' cur' : '') + '"><b>' + esc(p.label) + '</b><span>' + map + '</span></div>';
+}
+async function drawRight() {
+  const R = $('cright');
+  if (lstate && lstate.active) { drawLearn(); return; }
+  const panel = ck.P.find(p => p.id === ckPanel);
+  let h = '';
+  if (ckSel) {
+    const st = (ck.states || {})[ckSel] || {positions: [], status: 'unknown'};
+    h += '<div class="label">Selected switch</div><h2 style="margin:0">' + esc(ckSel.replace(/^[^:]*:\s*/, '')) + '</h2><div class="kv">' + esc(ckSel.split(':')[0]) + ' · ' + ({learned: 'learned on your cockpit', mapped: 'mapped in ' + ck.keyFile, partial: 'a position has no command', toggle: 'toggle command on a latching switch', none: 'not mapped', unknown: 'not in the BMS command list of this key file'})[st.status] + '</div>';
+    h += st.positions.map(p => posLine(p)).join('');
+    if (st.status !== 'unknown') h += '<button class="primary" id="learnbtn">' + (st.learned ? 'Learn again' : 'Learn this switch') + '</button><div class="kv">Click, then move the switch on your cockpit through each position: Glass Forge finds the buttons and writes the lines into its own Glass Forge.key.</div>';
+  } else if (ckView === 'panel' && panel) {
+    const st = panelStats(panel);
+    h += '<div class="label">Panel</div><h2 style="margin:0">' + esc(panel.name) + '</h2><div class="kv">' + st.n + ' switches · ' + st.done + ' mapped or learned. Click a switch on the picture.</div>';
+    h += ck.S.filter(x => x.panel === panel.id).map(x => { const s2 = stOf(x); return '<button class="small" data-f="' + esc(x.family) + '" style="text-align:left;display:flex;justify-content:space-between;gap:8px"><span>' + esc(x.family.replace(/^[^:]*:\s*/, '')) + '</span><span class="lg ' + s2.status + '" style="margin:0"></span></button>'; }).join('');
+  } else {
+    h += '<div class="label">Your cockpit</div><div class="kv">Pick a panel on the picture or in the list. Panels are coloured by the state of their switches in ' + esc(ck.keyFile || 'your key file') + '.</div>';
+  }
+  h += await ownKeyBox();
+  R.innerHTML = h;
+  R.querySelectorAll('button[data-f]').forEach(b => b.onclick = () => { ckSel = b.dataset.f; drawStage(); drawRight(); });
+  if ($('learnbtn')) $('learnbtn').onclick = () => learnCmd('start', ckSel);
+  bindOwnKey();
+}
+async function ownKeyBox() {
+  const l = await (await fetch('/api/learn')).json();
+  lstate = l.session;
+  const n = (l.learned || []).length;
+  let h = '<div class="label" style="margin-top:14px">Glass Forge.key</div>';
+  if (!n) return h + '<div class="kv">Learned switches go into Glass Forge.key, a copy of your key file. Your own key file is never changed.</div>';
+  h += '<div class="kv">' + n + ' switch(es) learned:</div>' + l.learned.map(x => '<div class="row" style="justify-content:space-between"><span class="kv">' + esc(x.family) + '</span><button class="link" data-forget="' + esc(x.family) + '">forget</button></div>').join('');
+  h += '<button class="small" id="kprev">Preview Glass Forge.key</button><div id="kbox"></div>';
+  return h;
+}
+function bindOwnKey() {
+  document.querySelectorAll('[data-forget]').forEach(b => b.onclick = async () => { await learnCmd('forget', b.dataset.forget); });
+  if ($('kprev')) $('kprev').onclick = async () => {
+    const p = await (await fetch('/api/keyfile/preview')).json();
+    if (p.error) { $('kbox').innerHTML = '<div class="msg">' + esc(p.error) + '</div>'; return; }
+    $('kbox').innerHTML = '<div class="kv">Built from <b>' + esc(p.base) + '</b> (unchanged). Changes:</div><div class="diff">' +
+      p.diff.map(d => '<div class="' + (d.Op === '+' ? 'a' : 'r') + '">' + esc(d.Op + ' ' + d.Text) + '</div>').join('') + '</div>' +
+      '<button class="primary" id="kapply">Apply: write ' + esc(p.target) + '</button><div class="kv">' + (p.exists ? 'The current Glass Forge.key is copied first (Settings › Files changed by Glass Forge to restore it). ' : '') + 'Then pick "Glass Forge" in BMS Setup › Controllers › Key file. Your own key file stays as it is.</div>';
+    $('kapply').onclick = async () => {
+      const r = await post('/api/keyfile/apply');
+      if (!r.ok) { alert(await apiErr(r)); return; }
+      $('kbox').innerHTML = '<div class="msg">Glass Forge.key written. In BMS: Setup › Controllers › pick "Glass Forge". To go back, pick your own key file again.</div>';
+    };
+  };
+}
+async function learnCmd(action, family) {
+  const r = await post('/api/learn', {action, family});
+  if (!r.ok) { alert(await apiErr(r)); return; }
+  const j = await r.json(); lstate = j.session;
+  if (action === 'save' || action === 'forget' || action === 'cancel') { ck = await (await fetch('/api/cockpit?layout=' + encodeURIComponent(ckLayout))).json(); applyVariant(); drawPanels(); drawStage(); }
+  drawRight();
+}
+function drawLearn() {
+  const L = lstate, R = $('cright');
+  L.captured = L.captured || {}; L.positions = L.positions || [];
+  const done = L.phase === 'done';
+  const cur = L.positions[L.current];
+  let h = '<div class="label">Learning</div><h2 style="margin:0">' + esc(L.family.replace(/^[^:]*:\s*/, '')) + '</h2><div class="kv">' + esc(L.positions.length + ' position(s) · ' + L.mode) + '</div>';
+  h += '<div class="msg">' + (done ? 'All positions found. Save to keep them in your profile.' : L.phase === 'failed' ? esc(L.error) + ' — click Back and move the switch again.' :
+    (L.mode === 'momentary' ? 'Press the button on your cockpit.' : 'Move the switch to <b>' + esc(cur ? cur.label : '') + '</b>.' + (L.phase === 'release-seen' ? ' No button was pressed: if the switch is in ' + esc(cur ? cur.label : '') + ' now, click Next (that position will be the release of the others).' : ' If this position presses no button, click Next.'))) + '</div>';
+  h += L.positions.map((p, i) => '<div class="pos' + (i === L.current && !done ? ' cur' : '') + (L.captured[p.label] ? ' got' : '') + '"><b>' + esc(p.label) + '</b><span>' + esc(L.captured[p.label] || (i < L.current ? 'release of the others' : '…')) + '</span></div>').join('');
+  (L.warnings || []).forEach(w => h += '<div class="kv" style="color:var(--warn)">' + esc(w) + '</div>');
+  h += '<div class="row">' + (done ? '<button class="primary" data-a="save">Save</button>' : '<button class="primary" data-a="next">Next</button>') + '<button class="small" data-a="back">Back</button><button class="small" data-a="reset">Restart</button><button class="small" data-a="cancel">Cancel</button></div>';
+  if (done) h += '<div class="diff">' + (L.result || []).map(b => esc(b.Callback + ' ' + b.BMS + ' -1 -2 ' + (b.Release ? '0x42' : '0') + ' 0x0 0')).join('\n') + '</div>';
+  R.innerHTML = h;
+  R.querySelectorAll('[data-a]').forEach(b => b.onclick = () => learnCmd(b.dataset.a, L.family));
+}
+async function openSwitch(family, startLearning) {
+  document.querySelector('.tab[data-tab=cockpit]').click();
+  for (let i = 0; i < 50 && !(ck && ck.S); i++) await new Promise(r => setTimeout(r, 100));
+  if (!ck || !ck.S) return;
+  const sw = ck.S.find(x => x.family === family);
+  ckSel = family;
+  if (sw) { ckPanel = sw.panel; setView('panel'); } else drawRight();
+  if (startLearning) learnCmd('start', family);
+}
+let learnPoll = setInterval(async () => {
+  if ($('tab-cockpit').hidden || !lstate || !lstate.active || lstate.phase === 'done') return;
+  const j = await (await fetch('/api/learn')).json();
+  if (JSON.stringify(j.session) !== JSON.stringify(lstate)) { lstate = j.session; drawRight(); }
+}, 300);
+
 let inState = null, es = null;
 async function loadInputs() {
   inState = await (await fetch('/api/input/state')).json();
@@ -351,7 +571,13 @@ $('inclear').onclick = async () => { await post('/api/input/clear'); $('hits').i
 $('key').onchange = () => load($('key').value);
 $('setdir').onclick = async () => { await post('/api/bmsdir', {dir: $('dir').value}); load(''); };
 $('help').onclick = () => window.open('/manual/', '_blank');
-const drawer = on => { $('drawer').classList.toggle('open', on); $('shade').classList.toggle('open', on); };
+const drawer = on => { $('drawer').classList.toggle('open', on); $('shade').classList.toggle('open', on); if (on) loadBackups(); };
+async function loadBackups(list) {
+  const b = list || await (await fetch('/api/backups')).json();
+  $('bkl').innerHTML = b.length ? b.map(e => '<div class="row" style="justify-content:space-between;border-bottom:1px solid #1d242b;padding:3px 0"><span>' + esc(new Date(e.time).toLocaleString()) + ' · ' + esc(e.target.split(/[\\/]/).pop()) + ' · ' + esc(e.reason) + (e.restored ? ' (restored)' : '') + '</span>' +
+    (e.restored ? '' : '<button class="link" data-bk="' + esc(e.id) + '">' + (e.existed ? 'Restore' : 'Remove') + '</button>') + '</div>').join('') : '<div class="kv">Nothing changed yet.</div>';
+  $('bkl').querySelectorAll('[data-bk]').forEach(x => x.onclick = async () => { const r = await post('/api/backups', {action: 'restore', id: x.dataset.bk}); loadBackups(await r.json()); });
+}
 $('gear').onclick = () => { drawer(true); loadState(); };
 $('close').onclick = () => drawer(false);
 $('shade').onclick = () => drawer(false);
@@ -359,6 +585,7 @@ $('phist').ontoggle = () => { if ($('phist').open) loadHistory(); };
 $('auto').onchange = () => post('/api/settings', {autoUpdate: $('auto').checked});
 $('dbg').onchange = () => post('/api/settings', {debugLog: $('dbg').checked});
 $('dreport').onclick = () => { location.href = '/api/debug/report'; };
+$('undoall').onclick = async () => { if (!confirm('Put back every file Glass Forge changed, as it was before? Glass Forge.key is removed.')) return; const r = await post('/api/backups', {action: 'undoall'}); if (!r.ok) alert(await apiErr(r)); else loadBackups(await r.json()); };
 $('dopen').onclick = () => post('/api/debug/open');
 $('check').onclick = async () => { $('ustate').textContent = 'Checking…'; await fetch('/api/update/check'); await loadState(); };
 $('pmove').onclick = async () => {

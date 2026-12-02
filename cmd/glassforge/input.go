@@ -30,6 +30,7 @@ type inputs struct {
 	recent []live.Hit
 	subs   map[chan []byte]bool
 	prof   *profile.Store
+	onHit  func(live.Hit) // learning
 }
 
 func newInputs(prof *profile.Store, sim bool) *inputs {
@@ -122,6 +123,9 @@ func (in *inputs) loop() {
 		}
 		h := in.mon.Explain(e)
 		logx.Debugf("input: %s %d=%d bms %d %d command(s)", h.Device, h.Index, h.Value, h.BMS, len(h.Commands))
+		if in.onHit != nil {
+			in.onHit(h)
+		}
 		b, _ := json.Marshal(h)
 		in.mu.Lock()
 		in.recent = append(in.recent, h)

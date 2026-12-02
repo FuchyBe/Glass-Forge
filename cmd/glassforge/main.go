@@ -24,6 +24,7 @@ import (
 	"glassforge/internal/bmsdir"
 	"glassforge/internal/logx"
 	"glassforge/internal/profile"
+	"glassforge/internal/safewrite"
 	"glassforge/internal/update"
 )
 
@@ -91,7 +92,13 @@ func main() {
 	if st.Notice != "" {
 		s.notice = st.Notice
 	}
+	journal, err := safewrite.Open(filepath.Join(dd, "backups"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	s.learn = newLearner(s, journal)
 	s.in = newInputs(st, *sim)
+	s.in.onHit = s.learn.feed
 	s.in.configure(s.set.BMSDir, s.set.KeyFile)
 	s.in.start()
 

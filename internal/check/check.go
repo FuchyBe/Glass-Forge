@@ -33,6 +33,9 @@ type Finding struct {
 	Lines    []int    `json:"lines,omitempty"` // key file line numbers
 	// Ignored: marked as intended by the user (profile); set by the server.
 	Ignored bool `json:"ignored,omitempty"`
+	// Family: the switch family the finding is about ("" if none): the page
+	// offers to learn it.
+	Family string `json:"family,omitempty"`
 }
 
 // Device is one DX device with the BMS button range it gets.
@@ -257,7 +260,7 @@ func (r *Report) checkSwitches(in Input, dx []keyfile.Line, shift int) {
 			r.add(Finding{Severity: Warning, Code: "switch-incomplete",
 				Title:  fmt.Sprintf("%s — %s %s no command", name, joinOr(miss), map[bool]string{true: "has", false: "have"}[len(miss) == 1]),
 				Detail: fmt.Sprintf("Mapped: %s. If that position gives no button, map it to the release of a neighbouring button (0x42).", strings.Join(have, ", ")),
-				Lines:  lines})
+				Lines:  lines, Family: fam.Name})
 		}
 		if len(toggles) > 0 {
 			var pos []string
@@ -267,7 +270,7 @@ func (r *Report) checkSwitches(in Input, dx []keyfile.Line, shift int) {
 			r.add(Finding{Severity: Warning, Code: "switch-toggle",
 				Title:  fmt.Sprintf("%s — toggle command on a button", name),
 				Detail: fmt.Sprintf("%s flips the switch in BMS. On a latching switch the cockpit and BMS can drift apart. Use the explicit positions instead: %s.", strings.Join(toggles, ", "), strings.Join(pos, " / ")),
-				Lines:  tlines})
+				Lines:  tlines, Family: fam.Name})
 		}
 	}
 }

@@ -66,21 +66,42 @@ type Board struct {
 	LastSeen  time.Time `json:"lastSeen"`
 }
 
+// LearnedSwitch is a switch learned on the user's cockpit: its BMS lines,
+// and for each line the board and button it came from, so the lines can be
+// renumbered when DeviceSorting.txt changes.
+type LearnedSwitch struct {
+	Family   string         `json:"family"`
+	At       time.Time      `json:"at"`
+	Bindings []LearnedInput `json:"bindings"`
+}
+
+// LearnedInput is one line of a learned switch.
+type LearnedInput struct {
+	Position string `json:"position"`
+	Callback string `json:"callback"`
+	BMS      int    `json:"bms"`
+	Release  bool   `json:"release,omitempty"`
+	Board    string `json:"board,omitempty"` // board identity
+	Button   int    `json:"button"`          // 0-based button of that board
+}
+
 // Profile is the user's work.
 type Profile struct {
-	Schema  int       `json:"schema"`
-	SavedBy string    `json:"savedBy"` // app version
-	SavedOn string    `json:"savedOn"` // computer name
-	SavedAt time.Time `json:"savedAt"`
-	Ignored []Ignored `json:"ignored"`
-	Boards  []Board   `json:"boards,omitempty"`
+	Schema  int             `json:"schema"`
+	SavedBy string          `json:"savedBy"` // app version
+	SavedOn string          `json:"savedOn"` // computer name
+	SavedAt time.Time       `json:"savedAt"`
+	Ignored []Ignored       `json:"ignored"`
+	Boards  []Board         `json:"boards,omitempty"`
+	Learned []LearnedSwitch `json:"learned,omitempty"`
+	BaseKey string          `json:"baseKey,omitempty"` // the user's key file Glass Forge.key is built from
 
 	// Extra holds the top-level fields this version does not know (written
 	// by a newer version): kept and written back unchanged.
 	Extra map[string]json.RawMessage `json:"-"`
 }
 
-var known = map[string]bool{"schema": true, "savedBy": true, "savedOn": true, "savedAt": true, "ignored": true, "boards": true}
+var known = map[string]bool{"schema": true, "savedBy": true, "savedOn": true, "savedAt": true, "ignored": true, "boards": true, "learned": true, "baseKey": true}
 
 // MarshalJSON writes the known fields and Extra.
 func (p Profile) MarshalJSON() ([]byte, error) {
@@ -175,6 +196,28 @@ func (p *Profile) SeeBoard(b Board, now time.Time) bool {
 	b.FirstSeen, b.LastSeen = now, now
 	p.Boards = append(p.Boards, b)
 	return true
+}
+
+// SetLearned stores (or replaces) a learned switch.
+func (p *Profile) SetLearned(l LearnedSwitch) {
+	for i := range p.Learned {
+		if p.Learned[i].Family == l.Family {
+			p.Learned[i] = l
+			return
+		}
+	}
+	p.Learned = append(p.Learned, l)
+}
+
+// ForgetLearned removes a learned switch; it reports whether it existed.
+func (p *Profile) ForgetLearned(family string) bool {
+	for i := range p.Learned {
+		if p.Learned[i].Family == family {
+			p.Learned = append(p.Learned[:i], p.Learned[i+1:]...)
+			return true
+		}
+	}
+	return false
 }
 
 // SetBoardLabel names a board; it reports whether it changed.
@@ -313,6 +356,7 @@ func (s *Store) Get() Profile {
 	p := s.prof
 	p.Ignored = append([]Ignored(nil), s.prof.Ignored...)
 	p.Boards = append([]Board(nil), s.prof.Boards...)
+	p.Learned = append([]LearnedSwitch(nil), s.prof.Learned...)
 	return p
 }
 

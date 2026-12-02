@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "savedBy": "0.1.0-alpha.3",
+  "savedOn": "PILOT-PC",
+  "savedAt": "2026-12-02T14:08:00Z",
+  "ignored": [
+    {
+      "keyFile": "BMS - Auto.key",
+      "code": "switch-toggle",
+      "title": "Safety Lever — toggle command on a button",
+      "at": "2026-12-02T14:07:59Z"
+    }
+  ],
+  "boards": [
+    {
+      "identity": "4098:BF06/sn/FC6360721426632194666012",
+      "label": "ICP",
+      "vid": 16536,
+      "pid": 48902,
+      "product": "WINCTRL ViperAce ICP",
+      "serial": "FC6360721426632194666012",
+      "buttons": 34,
+      "firstSeen": "2026-12-02T14:04:58Z",
+      "lastSeen": "2026-12-02T14:04:58Z"
+    }
+  ]
+}

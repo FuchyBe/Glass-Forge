@@ -173,3 +173,13 @@ func TestBoards(t *testing.T) {
 		t.Error("boards not written")
 	}
 }
+
+func TestAlpha3BoardsKept(t *testing.T) {
+	d := t.TempDir()
+	b, _ := os.ReadFile("testdata/profile-0.1.0-alpha.3.json")
+	os.WriteFile(filepath.Join(d, "profile.json"), b, 0o644)
+	s, _ := Open(d, "0.1.0-alpha.4")
+	if bd, ok := s.Get().Board("4098:BF06/sn/FC6360721426632194666012"); !ok || bd.Label != "ICP" {
+		t.Errorf("board lost: %+v", bd)
+	}
+}

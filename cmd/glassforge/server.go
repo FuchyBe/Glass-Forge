@@ -19,6 +19,7 @@ import (
 	"glassforge/internal/app"
 	"glassforge/internal/bmsdir"
 	"glassforge/internal/check"
+	"glassforge/internal/layout"
 	"glassforge/internal/logx"
 	"glassforge/internal/profile"
 	"glassforge/internal/update"
@@ -63,6 +64,7 @@ type server struct {
 	updM     *update.Manifest
 	last     *app.Result // last report, for the debug report
 	in       *inputs
+	learn    *learner
 }
 
 func newServer(data, manifest string) *server {
@@ -161,6 +163,16 @@ func (s *server) routes() http.Handler {
 	h("/api/input/label", s.in.apiLabel)
 	h("/api/input/clear", s.in.apiClear)
 	h("/api/sim", s.in.apiSim)
+	h("/api/learn", s.apiLearn)
+	h("/api/cockpit", s.apiCockpit)
+	mux.Handle("/api/layout", layout.Handler(&layout.Cache{Dir: filepath.Join(s.data, "cache")}, func() string {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		return s.set.BMSDir
+	}))
+	h("/api/keyfile/preview", s.apiKeyPreview)
+	h("/api/keyfile/apply", s.apiKeyApply)
+	h("/api/backups", s.apiBackups)
 	h("/api/ping", func(w http.ResponseWriter, r *http.Request) {
 		s.mu.Lock()
 		s.lastPing = time.Now()

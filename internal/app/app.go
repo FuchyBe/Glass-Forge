@@ -21,6 +21,13 @@ type Result struct {
 	Callbacks int           `json:"callbacks"`
 	Report    *check.Report `json:"report,omitempty"`
 	Error     string        `json:"error,omitempty"`
+
+	// For the server: the catalog and the checked key file.
+	Catalog *catalog.Catalog `json:"-"`
+	Key     *keyfile.File    `json:"-"`
+	KeyPath string           `json:"-"`
+	BPD     int              `json:"-"`
+	Shift   int              `json:"-"`
 }
 
 // Analyze loads base and checks keyName (a base name in User\Config; "" =
@@ -76,6 +83,8 @@ func Analyze(base, keyName string) *Result {
 
 	devs, _ := devsort.Read(filepath.Join(cfgDir, "DeviceSorting.txt"))
 	cfg := bmscfg.Load(cfgDir)
+	res.Catalog, res.Key, res.KeyPath = cat, kf, keyPath
+	res.BPD, res.Shift = cfg.Int("g_nButtonsPerDevice", 32), cfg.Int("g_nHotasPinkyShiftMagnitude", 256)
 	res.Report = check.Run(check.Input{
 		Key:            kf,
 		Devices:        devs,

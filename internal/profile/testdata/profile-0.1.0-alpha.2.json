@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "savedBy": "0.1.0-alpha.2",
+  "savedOn": "PILOT-PC",
+  "savedAt": "2026-12-02T10:53:03.599976896Z",
+  "ignored": [
+    {
+      "keyFile": "BMS - Auto.key",
+      "code": "switch-toggle",
+      "title": "Safety Lever — toggle command on a button",
+      "at": "2026-12-02T10:53:03.599970000Z"
+    }
+  ]
+}
