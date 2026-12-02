@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glass Forge 0.1.0-alpha.2 - User manual</title>
+<title>Glass Forge 0.1.0-alpha.3 - User manual</title>
 <style>
 :root{--navy:#12202e;--ink:#1d2730;--dim:#5b6770;--line:#d5dce2;--soft:#f3f6f8;--blue:#2e7dd1;--amber:#c97f0a;--red:#cc3b3b;--green:#1c8a58}
 @page{size:A4;margin:16mm 15mm 18mm}
@@ -76,7 +76,7 @@ svg text{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif}
 
 <div class="cover">
   <h1>GLASS FORGE</h1>
-  <p>User manual - version 0.1.0-alpha.2</p>
+  <p>User manual - version 0.1.0-alpha.3</p>
   <p>Troubleshoot your Falcon BMS key file, find the mistakes before they cost you a flight.</p>
   <span class="tag">BMS Glass family - Fuchs-Be - free, Windows</span>
 </div>
@@ -88,13 +88,14 @@ svg text{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif}
     <li><a href="#how">How Glass Forge works</a></li>
     <li><a href="#page">The Troubleshoot page</a></li>
     <li><a href="#findings">Findings and how to fix them</a></li>
+    <li><a href="#inputs">The Inputs page</a></li>
     <li><a href="#numbering">DX button numbering</a></li>
     <li><a href="#switches">Switches and the 0x42 release</a></li>
     <li><a href="#settings">Settings and your profile</a></li>
     <li><a href="#data">Where your data lives</a></li>
     <li><a href="#updates">Updates</a></li>
     <li><a href="#debug">Debug and bug reports</a></li>
-    <li><a href="#limits">Limits of alpha.2 and credits</a></li>
+    <li><a href="#limits">Your setup stays safe, limits and credits</a></li>
   </ol>
 </nav>
 
@@ -168,7 +169,7 @@ svg text{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif}
   <path d="M662 192 V228 H289 V192" fill="none" stroke="#2e7dd1" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a1)"/>
   <text x="476" y="222" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7dd1">Run checks again</text>
 </svg>
-<figcaption><b>Figure 1.</b> The whole loop. In alpha.2 Glass Forge only reads from your BMS folder.</figcaption>
+<figcaption><b>Figure 1.</b> The whole loop. In alpha.3 Glass Forge only reads from your BMS folder.</figcaption>
 </figure>
 
 <h2 id="page"><span class="n">3</span>The Troubleshoot page</h2>
@@ -180,7 +181,7 @@ svg text{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif}
 <ul>
   <li><b>Key file</b> - a list of every <code>.key</code> file found in your BMS <code>User\Config</code> folder. Glass Forge remembers your choice.</li>
   <li><span class="btn p">Run checks again</span> - reads the files again and rebuilds the report. Use it after every change you make in BMS.</li>
-  <li>The version number, then <span class="btn">Help</span> (this manual), <span class="btn">Settings</span> (the drawer, see section 7) and <span class="btn">Quit</span>.</li>
+  <li>The version number, then <span class="btn">Help</span> (this manual), <span class="btn">Settings</span> (the drawer, see section 8) and <span class="btn">Quit</span>.</li>
 </ul>
 <h3>BMS folder</h3>
 <p>The field under the top bar shows the folder in use. Change it and click <span class="btn">Use this folder</span> to point Glass Forge at another BMS install. The key file choice is reset to the default one.</p>
@@ -205,7 +206,7 @@ svg text{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif}
 <h3>Right-hand panel</h3>
 <ul>
   <li><b>DirectX devices (DeviceSorting.txt)</b> - your devices in the order BMS numbers them. For each device you see its position, its name, its BMS button range (for example <code>128-255</code>) and the number of DX lines <b>mapped</b> to it, plus <b>shifted</b> lines on the shift layer when there are some.</li>
-  <li><b>Settings read from BMS</b> - the two values the numbering depends on: <code>g_nButtonsPerDevice</code> and <code>g_nHotasPinkyShiftMagnitude</code>. See section 5.</li>
+  <li><b>Settings read from BMS</b> - the two values the numbering depends on: <code>g_nButtonsPerDevice</code> and <code>g_nHotasPinkyShiftMagnitude</code>. See section 6.</li>
 </ul>
 <p>At the bottom of the page a grey line shows how many BMS commands are known, how many cockpits were read, and the BMS folder.</p>
 
@@ -217,18 +218,39 @@ svg text{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif}
 
 <table>
   <tr><th style="width:24%">Finding (code)</th><th style="width:9%">Level</th><th>What it means and what to do</th></tr>
-  <tr><td><b>Shift layer overlaps device buttons</b><br><code>shift-overlap</code></td><td><span class="sev e">Error</span></td><td>The shift offset is smaller than devices x buttons per device. A shifted button of one device gets the number of an unshifted button of another. Raise <code>g_nHotasPinkyShiftMagnitude</code> in <code>Falcon BMS User.cfg</code> to at least the value the card shows. See section 5.</td></tr>
+  <tr><td><b>Shift layer overlaps device buttons</b><br><code>shift-overlap</code></td><td><span class="sev e">Error</span></td><td>The shift offset is smaller than devices x buttons per device. A shifted button of one device gets the number of an unshifted button of another. Raise <code>g_nHotasPinkyShiftMagnitude</code> in <code>Falcon BMS User.cfg</code> to at least the value the card shows. See section 6.</td></tr>
   <tr><td><b>DX lines point to a device that does not exist</b><br><code>dx-no-device</code></td><td><span class="sev e">Error</span></td><td>A button number in the key file is higher than the last device. Causes: a device is unplugged, the device order in <code>DeviceSorting.txt</code> changed, or <code>g_nButtonsPerDevice</code> changed after the key file was made. Plug the device back in, or re-map those lines. The card lists the line numbers.</td></tr>
   <tr><td><b>Unknown command(s)</b><br><code>unknown-callback</code></td><td><span class="sev e">Error</span></td><td>The command name is in no BMS list, no key file and no cockpit file. Usually a typo, or a command removed by a BMS update. Correct the name or remove the line.</td></tr>
   <tr><td><b>DX n (press/release) runs N commands at once</b><br><code>dx-duplicate</code></td><td><span class="sev r">Review</span></td><td>One button and one event (press or release) is bound to different commands. That is right for a macro. Otherwise one line is a leftover: delete it.</td></tr>
-  <tr><td><b>Switch - a position has no command</b><br><code>switch-incomplete</code></td><td><span class="sev r">Review</span></td><td>Some positions of a physical switch are mapped, others are not. If the missing position has no button of its own, map it to the <b>release</b> (<code>0x42</code>) of a neighbouring button. See section 6.</td></tr>
+  <tr><td><b>Switch - a position has no command</b><br><code>switch-incomplete</code></td><td><span class="sev r">Review</span></td><td>Some positions of a physical switch are mapped, others are not. If the missing position has no button of its own, map it to the <b>release</b> (<code>0x42</code>) of a neighbouring button. See section 7.</td></tr>
   <tr><td><b>Switch - toggle command on a button</b><br><code>switch-toggle</code></td><td><span class="sev r">Review</span></td><td>A command that flips a switch is mapped to a button. With a latching switch, the cockpit and BMS can drift apart. Use the explicit positions that the card lists (for example PRI / SEC) instead.</td></tr>
   <tr><td><b>DeviceSorting.txt not found</b><br><code>no-devicesorting</code></td><td><span class="sev r">Review</span></td><td>Without it, device names and ranges cannot be checked. Start BMS once with every device plugged in: BMS creates the file.</td></tr>
-  <tr><td><b>N devices share the GUID ...</b><br><code>same-guid</code></td><td><span class="sev r">Review</span></td><td>Two devices of the same model look identical to BMS, so their order may swap between sessions. Give each board its own USB id (Glass Forge cannot do this in alpha.2).</td></tr>
+  <tr><td><b>N devices share the GUID ...</b><br><code>same-guid</code></td><td><span class="sev r">Review</span></td><td>Two devices of the same model look identical to BMS, so their order may swap between sessions. Give each board its own USB id (Glass Forge cannot do this in alpha.3).</td></tr>
 </table>
 <div class="note"><b>Good to know.</b> Switch checks look at the unshifted layer only. A shifted button is a second function, not the switch itself. Findings about switches are checked against the BMS cockpit files, so they only appear for physical switches, knobs, levers and selectors that BMS describes.</div>
 
-<h2 id="numbering" class="pb"><span class="n">5</span>DX button numbering</h2>
+<h2 id="inputs" class="pb"><span class="n">5</span>The Inputs page</h2>
+<p>Click <b>Inputs</b> in the top bar. Flip a switch or press a button on your cockpit: Glass Forge shows at once what BMS will see. Your boards keep working in BMS and Helios at the same time; Glass Forge only listens.</p>
+<figure><img src="img/inputs.png" alt="The Inputs page"><figcaption><b>Figure.</b> The Inputs page: hardware problems at the top, the live list below, your boards on the right.</figcaption></figure>
+<h3>Live list</h3>
+<p>One line per press and release: the board, the button number (as Windows counts it, from 1), the <b>BMS number</b> (device rank in <code>DeviceSorting.txt</code> &times; <code>g_nButtonsPerDevice</code> + button) and every key file command it fires, with its line number. A press with no command is shown in amber. A release with no command is normal for a push button, but a latching switch needs one (section 7).</p>
+<h3>Your boards</h3>
+<ul>
+<li>Each board shows its BMS device rank and button range, its USB ids, and a grid of its buttons that lights up live. Buttons beyond <code>g_nButtonsPerDevice</code> are red: BMS cannot see them.</li>
+<li><b>Name your boards</b> ("Left console"). Glass Forge recognises a board again by its USB serial number, or, without one, by its model and USB port. Unplug it and plug it back: it keeps its name. Boards seen before and not plugged in are listed below.</li>
+<li>Two identical boards (same model) are marked: BMS may number them in either order.</li>
+</ul>
+<h3>Hardware problems</h3>
+<table>
+<tr><th>Problem</th><th>What it means</th></tr>
+<tr><td>Bounces</td><td>A press shorter than 20 ms: contact bounce or a worn switch. A latching switch that bounces can leave BMS in the wrong position.</td></tr>
+<tr><td>Chatters</td><td>6 changes or more in 400 ms: a loose wire, a missing ground or a faulty switch.</td></tr>
+<tr><td>Disconnected</td><td>The board left the USB bus: cable, unpowered hub, or a board that resets.</td></tr>
+<tr><td>Beyond g_nButtonsPerDevice</td><td>The board has more buttons than BMS reads per device.</td></tr>
+<tr><td>Not known to BMS</td><td>The board is not in <code>DeviceSorting.txt</code> yet: start BMS once with it plugged in.</td></tr>
+</table>
+<p><b>Clear</b> empties the list and the problems. A switch already ON when Glass Forge starts appears only when it moves, or when its board sends its first report.</p>
+<h2 id="numbering" class="pb"><span class="n">6</span>DX button numbering</h2>
 <p>BMS gives every DirectX button a single number. The number depends on the device and on two settings in <code>Falcon BMS User.cfg</code>.</p>
 <ul>
   <li><code>g_nButtonsPerDevice</code> - how many numbers each device gets. Device <i>i</i> (counting from 0, in the order of <code>DeviceSorting.txt</code>) owns <code>i x N</code> to <code>i x N + N - 1</code>.</li>
@@ -316,7 +338,7 @@ svg text{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif}
 <div class="tip"><b>How Glass Forge uses it.</b> The right-hand panel on the main page prints the range of each device, for example <code>384-511</code> for device 4. To find which physical device a DX line belongs to, divide the button number by <code>g_nButtonsPerDevice</code> (after subtracting the shift if the number is at or above it).</div>
 <p>Glass Forge reads the device order from <code>DeviceSorting.txt</code>. That file lists a <b>model</b> (a product GUID), not a single unit. Two identical boards cannot be told apart by BMS: that is the <code>same-guid</code> finding.</p>
 
-<h2 id="switches"><span class="n">6</span>Switches and the 0x42 release</h2>
+<h2 id="switches"><span class="n">7</span>Switches and the 0x42 release</h2>
 <p>A DX line has an event. Event <code>0</code> means "button pressed". Event <code>0x42</code> means "button released". A key file can run one command on press and another on release. That is how a latching switch gets its positions with few buttons.</p>
 
 <figure>
@@ -391,9 +413,9 @@ svg text{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif}
   <li><b>Run checks again.</b> The <code>switch-incomplete</code> card for that switch should be gone.</li>
 </ol>
 <div class="warn"><b>Two commands on one button is normal here.</b> A press line and a release line on the same button number are different events. Glass Forge raises <code>dx-duplicate</code> only when the <b>same event</b> of a button runs different commands.</div>
-<p>Edit the lines in the BMS key file editor (Setup, Controllers) or in a text editor. Glass Forge does not write key files in alpha.2.</p>
+<p>Edit the lines in the BMS key file editor (Setup, Controllers) or in a text editor. Glass Forge does not write key files in alpha.3.</p>
 
-<h2 id="settings"><span class="n">7</span>Settings and your profile</h2>
+<h2 id="settings"><span class="n">8</span>Settings and your profile</h2>
 <p>Click <span class="btn">Settings</span> to open the drawer on the right. <span class="btn">Close</span> hides it.</p>
 <figure>
 <img src="img/settings.png" alt="The settings drawer">
@@ -401,7 +423,7 @@ svg text{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif}
 </figure>
 
 <h3>Your profile</h3>
-<p>Your profile holds your work. In alpha.2 that is the findings you marked as intended. Later versions add your panels, learned switches and hardware. The profile is <b>saved automatically at every change</b>. There is no Save button. New versions of Glass Forge keep it.</p>
+<p>Your profile holds your work. In alpha.3 that is the findings you marked as intended. Later versions add your panels, learned switches and hardware. The profile is <b>saved automatically at every change</b>. There is no Save button. New versions of Glass Forge keep it.</p>
 <table>
   <tr><th style="width:30%">Item</th><th>What it does</th></tr>
   <tr><td><b>Folder</b></td><td>Shows where the profile is. By default it is local: <code>%APPDATA%\GlassForge\profile</code>. A note "(local)" is added.</td></tr>
@@ -416,7 +438,7 @@ svg text{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif}
 <div class="note"><b>Several PCs.</b> If another PC changed the profile file while this one was running, the file is not overwritten blindly. The changed copy is kept as a <code>conflict-...</code> file in the history. You can restore it from <b>Previous versions</b>.</div>
 <div class="note"><b>New versions.</b> When a new Glass Forge needs a newer profile format, it upgrades your profile by itself. A copy of the old one is kept in the history (<code>before-schema-N</code>) and the page shows a notice.</div>
 
-<h2 id="data"><span class="n">8</span>Where your data lives</h2>
+<h2 id="data"><span class="n">9</span>Where your data lives</h2>
 <p>Glass Forge keeps three kinds of data: settings that belong to this PC, your profile, and logs. Nothing goes to the Internet except the update check.</p>
 <figure>
 <svg viewBox="0 0 740 420" role="img" aria-label="Where data is stored: settings.json, profile and history, synced folder, logs, debug report">
@@ -492,7 +514,7 @@ svg text{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif}
   <li>Deleting <code>%APPDATA%\GlassForge</code> resets Glass Forge on this PC. Export the profile first if you want to keep it.</li>
 </ul>
 
-<h2 id="updates"><span class="n">9</span>Updates</h2>
+<h2 id="updates"><span class="n">10</span>Updates</h2>
 <p>In the drawer, section <b>Updates</b>:</p>
 <ul>
   <li><b>Check for updates when Glass Forge starts</b> - on by default. The result appears a few seconds after the page opens.</li>
@@ -552,9 +574,9 @@ svg text{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif}
   <li>The file is checked. If the check fails, the banner turns red: "The update failed: ...", with <span class="btn">Download it by hand</span> when a link exists. Your current version keeps working.</li>
   <li>When all is well, the banner says the new version is installed and starting. The page waits, then reloads on the <b>same address</b>. Do not close the tab.</li>
 </ol>
-<p>Your profile and settings are not touched. If the new version needs a newer profile format, the profile is upgraded and a copy of the old one is kept (section 7).</p>
+<p>Your profile and settings are not touched. If the new version needs a newer profile format, the profile is upgraded and a copy of the old one is kept (section 8).</p>
 
-<h2 id="debug"><span class="n">10</span>Debug and bug reports</h2>
+<h2 id="debug"><span class="n">11</span>Debug and bug reports</h2>
 <p>Section <b>Debug</b> of the drawer:</p>
 <ul>
   <li><b>Detailed log (turn on when you report a bug)</b> - adds every request and step to the log. Turn it on, reproduce the problem, then make the report.</li>
@@ -575,10 +597,17 @@ svg text{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif}
 </table>
 <div class="note"><b>Nothing is sent.</b> Glass Forge only creates the file. Look at it if you wish, then attach it to your message yourself. No other file of your BMS install is included.</div>
 
-<h2 id="limits"><span class="n">11</span>Limits of alpha.2 and credits</h2>
+<h2 id="limits"><span class="n">12</span>Your setup stays safe, limits and credits</h2>
+<p><b>Glass Forge never gets in the way of your current setup.</b> You can test it and keep flying with your key file, Helios or any other tool.</p>
 <ul>
-  <li><b>Nothing is written to your BMS folder.</b> Glass Forge reads, reports, and leaves the fixes to you.</li>
-  <li>This is an alpha. Only the Troubleshoot page and the settings drawer exist. Panels, switch learning, screens and outputs are planned for later versions.</li>
+  <li><b>Nothing is written to your BMS folder or to Helios in this version.</b> Glass Forge writes only in <code>%APPDATA%\GlassForge</code> and next to its exe (during an update).</li>
+  <li>It reads your boards without taking them: BMS, Helios and the rest still get every input.</li>
+  <li>No installer, no administrator rights, no driver, no service. To remove it, delete the exe and <code>%APPDATA%\GlassForge</code>.</li>
+  <li>Later versions that write files follow three rules: nothing is written without an <b>Apply</b> button that shows the change first; your own key file is never changed (Glass Forge writes its own <code>Glass Forge.key</code>, which BMS uses only if you pick it); every other file is copied before the change, with <b>Restore</b> and <b>Undo everything Glass Forge did</b>.</li>
+</ul>
+<h3>Limits of alpha.3</h3>
+<ul>
+  <li>This is an alpha. The Troubleshoot page, the Inputs page and the settings drawer exist. Panels, switch learning, screens and outputs are planned for later versions.</li>
   <li>The Linux build used for the screenshots in this manual is a test build. The release is a Windows app.</li>
   <li>The interface is in English for now.</li>
 </ul>
@@ -588,7 +617,7 @@ svg text{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif}
   <li>Falcon BMS is made by Benchmark Sims. Glass Forge is an independent tool and is not part of Falcon BMS.</li>
   <li>Glass Forge is part of the BMS Glass family, by Fuchs-Be.</li>
 </ul>
-<footer class="end">Glass Forge 0.1.0-alpha.2 - user manual. This page is served by the app at <code>/manual/</code>.</footer>
+<footer class="end">Glass Forge 0.1.0-alpha.3 - user manual. This page is served by the app at <code>/manual/</code>.</footer>
 
 </div>
 </body>

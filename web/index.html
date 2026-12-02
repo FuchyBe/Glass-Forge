@@ -61,11 +61,32 @@ label.tog{display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer}
 #hist{max-height:180px;overflow:auto;font:12px var(--mono)}
 #hist div{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #1d242b}
 footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
+.tabs{display:flex;gap:4px}
+.tab{background:none;border:1px solid transparent;color:var(--dim)}
+.tab.on{background:#1a2129;border-color:#2d3842;color:#fff}
+[hidden]{display:none!important}
+.board{padding:12px;border-radius:10px;background:#141b20;border:1px solid var(--line)}
+.board.off{opacity:.55}
+.board input{width:100%;padding:5px 8px;font-size:13px;margin:4px 0}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}
+.off .dot{background:#555}
+.grid{display:grid;grid-template-columns:repeat(16,1fr);gap:2px;margin-top:8px}
+.grid i{height:9px;border-radius:2px;background:#222a31}
+.grid i.on{background:var(--ok)}
+.grid i.out{background:#3a1717}
+#hits{display:flex;flex-direction:column;gap:4px;max-height:60vh;overflow:auto}
+.hit{display:grid;grid-template-columns:70px 1fr;gap:10px;padding:8px 10px;border-radius:8px;background:#141b20;border:1px solid var(--line);font-size:13px}
+.hit .t{font:12px var(--mono);color:var(--dim)}
+.hit code{font:12px var(--mono);color:#cfe6ff}
+.hit .none{color:var(--warn)}
+.flash{animation:fl .8s}
+@keyframes fl{from{background:#1d3a2a}to{background:#141b20}}
 </style>
 </head>
 <body>
 <header>
-  <h1>GLASS FORGE <span>· Troubleshoot</span></h1>
+  <h1>GLASS FORGE</h1>
+  <nav class="tabs"><button class="tab on" data-tab="check">Troubleshoot</button><button class="tab" data-tab="inputs">Inputs</button></nav>
   <label class="label" for="key">Key file</label>
   <select id="key"></select>
   <button class="primary" id="run">Run checks again</button>
@@ -76,7 +97,7 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
   <button id="quit" title="Close Glass Forge">Quit</button>
 </header>
 <div id="banner"></div>
-<main>
+<main id="tab-check">
   <div class="col">
     <div class="setup">
       <label class="label" for="dir">BMS folder</label>
@@ -92,6 +113,20 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
     <div id="devices"></div>
     <div class="label">Settings read from BMS</div>
     <div id="settings" style="font:13px var(--mono);color:#aab6c0"></div>
+  </aside>
+</main>
+<main id="tab-inputs" hidden>
+  <div class="col">
+    <div id="inmsg"></div>
+    <div class="row"><span class="kv">Flip a switch or press a button on your cockpit: Glass Forge shows what BMS will see. Your boards keep working in BMS and Helios meanwhile.</span><span class="grow"></span><button class="small" id="inclear">Clear</button></div>
+    <div id="issues" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="label">Live</div>
+    <div id="hits"></div>
+  </div>
+  <aside>
+    <div class="label">Your boards</div>
+    <div id="boards" style="display:flex;flex-direction:column;gap:12px"></div>
+    <div id="away"></div>
   </aside>
 </main>
 <footer id="foot"></footer>
@@ -247,6 +282,71 @@ async function loadHistory() {
 async function apiErr(r) { try { return (await r.json()).error; } catch (e) { return 'HTTP ' + r.status; } }
 
 $('run').onclick = () => load($('key').value);
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+  $('tab-check').hidden = t.dataset.tab !== 'check';
+  $('tab-inputs').hidden = t.dataset.tab !== 'inputs';
+  if (t.dataset.tab === 'inputs') loadInputs();
+});
+let inState = null, es = null;
+async function loadInputs() {
+  inState = await (await fetch('/api/input/state')).json();
+  $('inmsg').innerHTML = inState.error ? '<div class="msg">Controllers cannot be read: ' + esc(inState.error) + '</div>' :
+    (inState.sim ? '<div class="msg">Demo mode: simulated boards.</div>' : '');
+  drawBoards(); drawIssues();
+  $('hits').innerHTML = '';
+  (inState.recent || []).forEach(addHit);
+  if (!es) {
+    es = new EventSource('/api/input/stream');
+    es.onmessage = ev => { const h = JSON.parse(ev.data); addHit(h); onHit(h); };
+  }
+}
+function drawBoards() {
+  const bpd = inState.buttonsPerDevice;
+  $('boards').innerHTML = (inState.devices || []).map(d => {
+    const n = Math.max(d.buttons, 16), cells = [];
+    for (let i = 0; i < n; i++) cells.push('<i data-b="' + i + '" class="' + (d.pressed.includes(i) ? 'on ' : '') + (i >= bpd ? 'out' : '') + '"></i>');
+    const where = d.slot.index < 0 ? 'Not in DeviceSorting.txt: start BMS once with it plugged in' :
+      'BMS device ' + (d.slot.index + 1) + ' · buttons ' + d.first + '–' + (d.first + bpd - 1) + (d.slot.ambiguous ? ' · identical boards: order not guaranteed' : '');
+    return '<div class="board' + (d.connected ? '' : ' off') + '" id="b-' + esc(d.id) + '"><b><span class="dot"></span>' + esc(d.product || 'Unnamed board') + '</b>' +
+      '<input value="' + esc(d.label) + '" placeholder="Name this board (e.g. Left console)" data-id="' + esc(d.identity) + '">' +
+      '<div class="kv">' + esc(where) + '</div><div class="kv">' + d.vid.toString(16).toUpperCase().padStart(4, '0') + ':' + d.pid.toString(16).toUpperCase().padStart(4, '0') +
+      ' · ' + (d.serial ? 'serial ' + esc(d.serial) : 'no serial number (recognised by its USB port)') + ' · ' + d.buttons + ' buttons' + (d.hats ? ', ' + d.hats + ' hat(s)' : '') + '</div>' +
+      '<div class="grid">' + cells.join('') + '</div></div>';
+  }).join('') || '<div class="kv">No controller found.</div>';
+  $('boards').querySelectorAll('input').forEach(i => i.onchange = () => post('/api/input/label', {identity: i.dataset.id, label: i.value}));
+  $('away').innerHTML = (inState.away || []).length ? '<details><summary>' + inState.away.length + ' board(s) known but not plugged in</summary>' +
+    inState.away.map(b => '<div class="kv">' + esc(b.label || b.product) + ' — last seen ' + new Date(b.lastSeen).toLocaleString() + '</div>').join('') + '</details>' : '';
+}
+function drawIssues() {
+  $('issues').innerHTML = (inState.issues || []).map(i => '<div class="card warning"><div class="bar"></div><div><b>' + esc(i.title) + (i.count > 1 ? ' (' + i.count + '×)' : '') + '</b><p>' + esc(i.detail) + '</p></div></div>').join('');
+}
+function addHit(h) {
+  if (h.kind !== 'button' && h.kind !== 'hat') { return; }
+  const what = h.kind === 'hat' ? 'hat ' + (h.index + 1) + ' → ' + (h.value < 0 ? 'centre' : Math.round(h.value / 100) + '°') :
+    'button ' + (h.index + 1) + (h.value ? ' pressed' : ' released');
+  const cmds = h.commands.length ? h.commands.map(c => '<code>' + esc(c.callback) + '</code>' + (c.shifted ? ' (shifted)' : '') + (c.desc ? ' — ' + esc(c.desc) : '') + ' <span class="t">line ' + c.line + '</span>').join('<br>') :
+    (h.bms < 0 ? '' : h.value ? '<span class="none">No command in the key file for this press.</span>' : '<span class="kv">Nothing on release (normal for a push button; a latching switch needs a release command).</span>');
+  const el = document.createElement('div');
+  el.className = 'hit flash';
+  el.innerHTML = '<span class="t">' + new Date(h.time).toLocaleTimeString() + '</span><div><b>' + esc(h.deviceName) + '</b> · ' + what +
+    (h.bms >= 0 ? ' · <b>BMS ' + h.bms + '</b>' : '') + '<br>' + cmds + (h.note ? '<div class="kv">' + esc(h.note) + '</div>' : '') + '</div>';
+  $('hits').prepend(el);
+  while ($('hits').children.length > 200) $('hits').lastChild.remove();
+}
+let issueTimer = null;
+function onHit(h) {
+  const cell = document.querySelector('#b-' + CSS.escape(h.device) + ' i[data-b="' + h.index + '"]');
+  if (h.kind === 'button' && cell) cell.classList.toggle('on', h.value === 1);
+  if (h.kind === 'connect' || h.kind === 'disconnect' || h.note) { clearTimeout(issueTimer); issueTimer = setTimeout(loadInputsQuiet, 300); }
+  else { clearTimeout(issueTimer); issueTimer = setTimeout(loadInputsQuiet, 1500); }
+}
+async function loadInputsQuiet() {
+  inState = await (await fetch('/api/input/state')).json();
+  if (!(document.activeElement && document.activeElement.closest('#boards'))) drawBoards();
+  drawIssues();
+}
+$('inclear').onclick = async () => { await post('/api/input/clear'); $('hits').innerHTML = ''; loadInputsQuiet(); };
 $('key').onchange = () => load($('key').value);
 $('setdir').onclick = async () => { await post('/api/bmsdir', {dir: $('dir').value}); load(''); };
 $('help').onclick = () => window.open('/manual/', '_blank');

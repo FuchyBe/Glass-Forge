@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestNewSaveReload(t *testing.T) {
@@ -151,5 +152,24 @@ func TestPreviousVersionsOpen(t *testing.T) {
 		if len(p.Ignored) == 0 || !p.IsIgnored("BMS - Auto.key", "switch-toggle", "Safety Lever — toggle command on a button") {
 			t.Errorf("%s: reviewed findings lost: %+v", f, p.Ignored)
 		}
+	}
+}
+
+func TestBoards(t *testing.T) {
+	d := t.TempDir()
+	s, _ := Open(d, "a3")
+	now := time.Now()
+	s.Update(func(p *Profile) bool {
+		return p.SeeBoard(Board{Identity: "231D:0200/sn/X", Product: "ICP", Buttons: 128}, now)
+	})
+	s.Update(func(p *Profile) bool { return p.SetBoardLabel("231D:0200/sn/X", "Left console") })
+	s2, _ := Open(d, "a3")
+	if b, ok := s2.Get().Board("231D:0200/sn/X"); !ok || b.Label != "Left console" {
+		t.Fatalf("%+v", b)
+	}
+	// an alpha.2 copy keeps the boards it does not know
+	b, _ := os.ReadFile(filepath.Join(d, "profile.json"))
+	if !strings.Contains(string(b), `"boards"`) {
+		t.Error("boards not written")
 	}
 }

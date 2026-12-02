@@ -53,6 +53,7 @@ func main() {
 	port := flag.Int("port", 0, "local port (0 = 8722, else any free port)")
 	noBrowser := flag.Bool("no-browser", false, "do not open the browser")
 	manifest := flag.String("manifest", ManifestURL, "update manifest URL")
+	sim := flag.Bool("sim", false, "simulated controllers (demo and tests)")
 	flag.Parse()
 
 	dd := dataDir()
@@ -90,6 +91,8 @@ func main() {
 	if st.Notice != "" {
 		s.notice = st.Notice
 	}
+	s.in = newInputs(st, *sim)
+	s.in.configure(s.set.BMSDir, s.set.KeyFile)
 
 	ln, err := listen(*port)
 	if err != nil {

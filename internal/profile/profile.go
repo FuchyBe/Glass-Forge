@@ -51,6 +51,21 @@ type Ignored struct {
 	At      time.Time `json:"at"`
 }
 
+// Board is a physical board Glass Forge has met, recognised by Identity
+// (USB serial number, else VID:PID and USB port), so that it keeps its name
+// and settings when it is unplugged and plugged again.
+type Board struct {
+	Identity  string    `json:"identity"`
+	Label     string    `json:"label,omitempty"` // the user's name ("Left console")
+	VID       uint16    `json:"vid"`
+	PID       uint16    `json:"pid"`
+	Product   string    `json:"product"`
+	Serial    string    `json:"serial,omitempty"`
+	Buttons   int       `json:"buttons"`
+	FirstSeen time.Time `json:"firstSeen"`
+	LastSeen  time.Time `json:"lastSeen"`
+}
+
 // Profile is the user's work.
 type Profile struct {
 	Schema  int       `json:"schema"`
@@ -58,13 +73,14 @@ type Profile struct {
 	SavedOn string    `json:"savedOn"` // computer name
 	SavedAt time.Time `json:"savedAt"`
 	Ignored []Ignored `json:"ignored"`
+	Boards  []Board   `json:"boards,omitempty"`
 
 	// Extra holds the top-level fields this version does not know (written
 	// by a newer version): kept and written back unchanged.
 	Extra map[string]json.RawMessage `json:"-"`
 }
 
-var known = map[string]bool{"schema": true, "savedBy": true, "savedOn": true, "savedAt": true, "ignored": true}
+var known = map[string]bool{"schema": true, "savedBy": true, "savedOn": true, "savedAt": true, "ignored": true, "boards": true}
 
 // MarshalJSON writes the known fields and Extra.
 func (p Profile) MarshalJSON() ([]byte, error) {
@@ -133,6 +149,43 @@ func (p *Profile) SetIgnored(keyFile, code, title string, on bool) bool {
 	}
 	p.Ignored = append(p.Ignored, Ignored{KeyFile: keyFile, Code: code, Title: title, At: time.Now().UTC()})
 	return true
+}
+
+// Board returns the board with identity id.
+func (p Profile) Board(id string) (Board, bool) {
+	for _, b := range p.Boards {
+		if b.Identity == id {
+			return b, true
+		}
+	}
+	return Board{}, false
+}
+
+// SeeBoard records a board seen now (new, or LastSeen updated); it reports
+// whether something worth saving changed (a new board, or a day later).
+func (p *Profile) SeeBoard(b Board, now time.Time) bool {
+	for i := range p.Boards {
+		o := &p.Boards[i]
+		if o.Identity == b.Identity {
+			changed := now.Sub(o.LastSeen) > 24*time.Hour || o.Buttons != b.Buttons || o.Product != b.Product
+			o.LastSeen, o.Buttons, o.Product = now, b.Buttons, b.Product
+			return changed
+		}
+	}
+	b.FirstSeen, b.LastSeen = now, now
+	p.Boards = append(p.Boards, b)
+	return true
+}
+
+// SetBoardLabel names a board; it reports whether it changed.
+func (p *Profile) SetBoardLabel(id, label string) bool {
+	for i := range p.Boards {
+		if p.Boards[i].Identity == id && p.Boards[i].Label != label {
+			p.Boards[i].Label = label
+			return true
+		}
+	}
+	return false
 }
 
 // migrations[n] upgrades a schema-n document to schema n+1. The document is
@@ -259,6 +312,7 @@ func (s *Store) Get() Profile {
 	defer s.mu.Unlock()
 	p := s.prof
 	p.Ignored = append([]Ignored(nil), s.prof.Ignored...)
+	p.Boards = append([]Board(nil), s.prof.Boards...)
 	return p
 }
 

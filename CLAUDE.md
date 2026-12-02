@@ -33,6 +33,18 @@ Même famille que BMS Glass (`FuchyBe/BMS-CPD`) : Go + page web locale.
 - Glass Forge n'écrit dans `Falcon BMS User.cfg` qu'au-dessus de la ligne
   `LAUNCHER OVERRIDES BEGIN HERE`, comme Glass.
 
+## Promesse aux testeurs (décision de Fabian, 02/12/2026)
+
+Un testeur garde toujours sa solution actuelle (son .key, Helios…) :
+- lecture seule par défaut ; rien n'est écrit sans un bouton **Apply** qui
+  montre le changement ;
+- le .key de l'utilisateur n'est jamais modifié : Glass Forge écrit
+  `Glass Forge.key`, que BMS n'utilise que si l'utilisateur le choisit ;
+- tout autre fichier hors de `%APPDATA%\GlassForge` passe par
+  `internal/safewrite` (copie datée, Restore, Undo everything) ;
+- lecture des cartes jamais exclusive (`internal/hwinput`, RIDEV_INPUTSINK) ;
+- rien chez Helios ni chez les autres outils.
+
 ## Versions, profil, logs (depuis l'alpha.2)
 
 - **Profil** (`internal/profile`) : le travail de l'utilisateur, format

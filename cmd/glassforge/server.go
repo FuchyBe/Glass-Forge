@@ -62,6 +62,7 @@ type server struct {
 	upd      updateState
 	updM     *update.Manifest
 	last     *app.Result // last report, for the debug report
+	in       *inputs
 }
 
 func newServer(data, manifest string) *server {
@@ -141,6 +142,19 @@ func (s *server) routes() http.Handler {
 	h("/api/update/install", s.apiUpdateInstall)
 	h("/api/debug/report", s.apiDebugReport)
 	h("/api/debug/open", s.apiDebugOpen)
+	h("/api/input/state", func(w http.ResponseWriter, r *http.Request) {
+		bpd := 32
+		s.mu.Lock()
+		if s.last != nil && s.last.Report != nil {
+			bpd = s.last.Report.ButtonsPerDev
+		}
+		s.mu.Unlock()
+		s.in.apiState(w, r, bpd)
+	})
+	mux.HandleFunc("/api/input/stream", s.in.apiStream) // long-lived: no crash wrapper log per call
+	h("/api/input/label", s.in.apiLabel)
+	h("/api/input/clear", s.in.apiClear)
+	h("/api/sim", s.in.apiSim)
 	h("/api/ping", func(w http.ResponseWriter, r *http.Request) {
 		s.mu.Lock()
 		s.lastPing = time.Now()
@@ -209,6 +223,9 @@ func (s *server) apiReport(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	s.last = res
 	s.mu.Unlock()
+	if res.Report != nil {
+		s.in.configure(dir, res.Report.KeyFile)
+	}
 	writeJSON(w, res)
 }
 
