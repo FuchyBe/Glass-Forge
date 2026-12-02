@@ -1,7 +1,7 @@
 {
   "version": "0.1.0-alpha.6",
   "url": "https://github.com/FuchyBe/Glass-Forge/releases/download/v0.1.0-alpha.6/Glass-Forge.exe",
-  "sha256": "e4eae190b390fcb696b4a9e91fd34735bcce8aed9bebd9f58c3e25afd299f5c9",
+  "sha256": "9c354e67b737cc9f171398eb08ef9adfdbeaa2e8c1cb2059ea392311c2d6b0ae",
   "notes": "Inputs: live axis bars named as BMS uses them; detects noisy pots, incomplete travel, sudden jumps and reversed axes. Read only.",
   "date": "2026-12-02",
   "changelog": [
