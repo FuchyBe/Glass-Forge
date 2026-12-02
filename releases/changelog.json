@@ -1,5 +1,10 @@
 [
   {
+    "version": "0.1.0-alpha.3",
+    "date": "2026-12-02",
+    "notes": "New Inputs page: press a button or flip a switch on your cockpit and see its BMS number and the key file commands it fires. Detects bouncing and chattering switches, boards that drop out, buttons BMS cannot see. Name your boards: Glass Forge recognises them when they come back. Nothing is written to your BMS folder."
+  },
+  {
     "version": "0.1.0-alpha.2",
     "date": "2026-12-02",
     "notes": "First release with built-in updates. Your work is saved in a profile kept by every new version (synced folder, export/import, 30 previous versions). Mark findings as intended. Debug log and debug report. User manual (Help button and PDF)."
