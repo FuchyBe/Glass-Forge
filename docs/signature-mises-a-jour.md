@@ -29,9 +29,13 @@ acceptent.
 
 ## Publier une version (toujours avec l'accord explicite de Fabian)
 
-1. `VERSION=0.1.0-alpha.2 NOTES="…" tools/release.sh` : build et tests,
-   exe + manuel PDF + `beta.json` signé dans `dist/release/v<version>/`,
-   `releases/changelog.json` mis à jour (à commiter).
-2. Pousser le commit, puis `TAG=v0.1.0-alpha.2 tools/publish.sh` : release
-   GitHub normale (pas « pre-release », sinon `latest` ne la voit pas) avec
-   les fichiers en pièces jointes.
+1. `VERSION=… NOTES="…" tools/release.sh` : build et tests, puis dans
+   `releases/v<version>/` le `beta.json` signé ici (clé Glass Forge), sa
+   signature et le manuel PDF ; `releases/changelog.json` mis à jour.
+   Commit et push de la branche.
+2. Après le « go » de Fabian : `git tag v<version>` puis `git push origin v<version>`.
+3. Le workflow `.github/workflows/release.yml` reconstruit l'exe depuis les
+   sources de l'étiquette (Go 1.24.7, `-trimpath -buildvcs=false`, build
+   reproductible à l'octet), refuse de publier si son SHA-256 diffère du
+   manifeste signé, vérifie la signature, puis crée la release (exe, manuel,
+   beta.json, beta.json.sig, zip testeurs). Aucune clé privée sur GitHub.

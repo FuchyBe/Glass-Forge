@@ -1,0 +1,49 @@
+# Publishes a Glass Forge release when a version tag (v*) is pushed.
+#
+# Nothing is signed here: releases/<tag>/ holds beta.json and its signature
+# (made with the Glass Forge key, off GitHub, by tools/release.sh) and the
+# PDF manual. This job rebuilds the exe from the tagged sources with the same
+# Go version and flags (the build is reproducible), refuses to publish if its
+# SHA-256 differs from the signed manifest, then creates the release with the
+# exe, the manual, the manifest, its signature and the testers' zip.
+# A tag is pushed only with Fabian's approval (CLAUDE.md).
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.7'
+      - name: Build and check against the signed manifest
+        run: |
+          set -euo pipefail
+          TAG="$GITHUB_REF_NAME"; V="${TAG#v}"; D="releases/$TAG"
+          for f in beta.json beta.json.sig Glass-Forge-Manual.pdf; do test -f "$D/$f" || { echo "missing $D/$f"; exit 1; }; done
+          test "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["version"])' "$D/beta.json")" = "$V"
+          go test ./internal/... ./cmd/...
+          mkdir -p out
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -ldflags "-s -w -H windowsgui -X main.version=$V" -o out/Glass-Forge.exe ./cmd/glassforge
+          want=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["sha256"])' "$D/beta.json")
+          got=$(sha256sum out/Glass-Forge.exe | cut -d' ' -f1)
+          echo "manifest $want / built $got"
+          test "$want" = "$got" || { echo "the exe built here differs from the signed manifest: not published"; exit 1; }
+          go run ./tools/signkey -verify "$D/beta.json"
+          cp "$D/beta.json" "$D/beta.json.sig" "$D/Glass-Forge-Manual.pdf" out/
+          Z="Glass-Forge-$V"; mkdir -p "zip/$Z"
+          cp out/Glass-Forge.exe out/Glass-Forge-Manual.pdf assets/testers/Glass-Forge-Mockups.pdf "zip/$Z/"
+          sed "s/{VERSION}/$V/" assets/testers/README.txt > "zip/$Z/README.txt"
+          (cd zip && zip -qr "../out/Glass-Forge-$V.zip" "$Z")
+          python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["notes"])' "$D/beta.json" > notes.txt
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" out/* --title "Glass Forge $V" --notes-file notes.txt --latest

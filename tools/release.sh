@@ -46,7 +46,11 @@ EOF
 # Signature of the exact bytes above: never re-format beta.json after this.
 go run ./tools/signkey -sign "$OUT/beta.json" -key "$KEY"
 go run ./tools/signkey -verify "$OUT/beta.json"
+# what the GitHub workflow publishes (.github/workflows/release.yml)
+mkdir -p "releases/$TAG"
+cp "$OUT/beta.json" "$OUT/beta.json.sig" "releases/$TAG/"
+[ -f "$OUT/Glass-Forge-Manual.pdf" ] && cp "$OUT/Glass-Forge-Manual.pdf" "releases/$TAG/"
 echo
-echo "Ready in $OUT (not published):"
+echo "Ready in $OUT and releases/$TAG (not published):"
 ls -la "$OUT"
-echo "Publish only with Fabian's approval: TAG=$TAG tools/publish.sh"
+echo "Publish only with Fabian's approval: commit releases/$TAG, push, then git tag $TAG && git push origin $TAG"
