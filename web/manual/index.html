@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glass Forge 0.1.0-alpha.2 - User manual</title>
+<style>
+:root{--navy:#12202e;--ink:#1d2730;--dim:#5b6770;--line:#d5dce2;--soft:#f3f6f8;--blue:#2e7dd1;--amber:#c97f0a;--red:#cc3b3b;--green:#1c8a58}
+@page{size:A4;margin:16mm 15mm 18mm}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#e9edf0;color:var(--ink);font:10.5pt/1.5 "Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif}
+.page{max-width:800px;margin:24px auto;background:#fff;padding:36px 44px 48px;box-shadow:0 2px 14px rgba(0,0,0,.12)}
+h1,h2,h3{color:var(--navy);line-height:1.25}
+h2{font-size:17pt;margin:34px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--navy)}
+h2 .n{color:var(--blue);margin-right:8px}
+h3{font-size:12pt;margin:20px 0 6px}
+p{margin:6px 0 9px}
+ul,ol{margin:6px 0 10px;padding-left:22px}
+li{margin:3px 0}
+code,.mono{font:9.5pt Consolas,"JetBrains Mono","DejaVu Sans Mono",monospace;background:var(--soft);border:1px solid var(--line);border-radius:3px;padding:0 4px;word-break:break-word}
+kbd,.btn{display:inline-block;font:600 9pt "Segoe UI",Inter,Arial,sans-serif;background:#1a2129;color:#fff;border-radius:5px;padding:0 7px;line-height:1.55}
+.btn.p{background:var(--blue)}
+.cover{background:var(--navy);color:#fff;margin:-36px -44px 28px;padding:44px 44px 34px}
+.cover h1{color:#fff;font-size:30pt;margin:0 0 4px;letter-spacing:.5px}
+.cover p{color:#b9c6d2;margin:3px 0;font-size:11pt}
+.cover .tag{display:inline-block;margin-top:14px;border:1px solid #4a5d6e;border-radius:20px;padding:2px 12px;font-size:9.5pt;color:#9fd0ff}
+.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 20px 12px 20px;margin:0 0 6px}
+.toc b{color:var(--navy)}
+.toc ol{columns:2;margin:6px 0 0;padding-left:20px}
+.toc a{color:var(--ink);text-decoration:none}
+.note,.warn,.tip{border-left:5px solid var(--blue);background:#eef5fc;border-radius:0 6px 6px 0;padding:8px 14px;margin:12px 0;break-inside:avoid}
+.warn{border-color:var(--amber);background:#fdf5e6}
+.tip{border-color:var(--green);background:#ebf7f1}
+.note b:first-child,.warn b:first-child,.tip b:first-child{color:var(--navy)}
+figure{margin:14px 0;break-inside:avoid;page-break-inside:avoid}
+figure svg,figure img{display:block;width:100%;height:auto}
+figure img{border:1px solid var(--line);border-radius:6px}
+figcaption{font-size:9pt;color:var(--dim);margin-top:5px}
+figcaption b{color:var(--navy)}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:9.5pt}
+th,td{border:1px solid var(--line);padding:5px 8px;vertical-align:top;text-align:left}
+th{background:var(--navy);color:#fff;font-weight:600}
+tr{break-inside:avoid}
+.sev{display:inline-block;border-radius:10px;padding:0 9px;font-size:8.5pt;font-weight:700;color:#fff}
+.sev.e{background:var(--red)}.sev.r{background:var(--amber)}
+.card{display:flex;gap:12px;padding:10px 14px;border-radius:8px;border:1px solid #e3c9c9;background:#fbf1f1;margin:8px 0;break-inside:avoid}
+.card.r{border-color:#ead8b5;background:#fcf7ec}
+.card .bar{flex:0 0 5px;border-radius:3px;background:var(--red)}
+.card.r .bar{background:var(--amber)}
+.card b{display:block}
+.card p{margin:3px 0 0;font-size:9.5pt;color:#46525b}
+.card .ft{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font:8.5pt Consolas,monospace;color:var(--dim)}
+.card .ft span.btn{font:600 8.5pt "Segoe UI",Arial,sans-serif;background:#e4e9ed;color:#1d2730}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding-left:34px;margin:8px 0;break-inside:avoid}
+.steps li:before{content:counter(s);position:absolute;left:0;top:1px;width:23px;height:23px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;font-size:10pt;text-align:center;line-height:23px}
+.callouts{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:10pt;margin:8px 0}
+.callouts i{font-style:normal;background:var(--blue);color:#fff;border-radius:50%;width:20px;height:20px;text-align:center;font-weight:700;font-size:9pt;line-height:20px}
+.pb{break-before:page}
+footer.end{margin-top:30px;border-top:1px solid var(--line);padding-top:10px;font-size:9pt;color:var(--dim)}
+svg text{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif}
+@media print{
+  body{background:#fff;font-size:10pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .cover{margin:-1px 0 24px;padding:34px 30px 26px;border-radius:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  h2{break-after:avoid;margin-top:24px}
+  h3{break-after:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="cover">
+  <h1>GLASS FORGE</h1>
+  <p>User manual - version 0.1.0-alpha.2</p>
+  <p>Troubleshoot your Falcon BMS key file, find the mistakes before they cost you a flight.</p>
+  <span class="tag">BMS Glass family - Fuchs-Be - free, Windows</span>
+</div>
+
+<nav class="toc" aria-label="Contents">
+  <b>Contents</b>
+  <ol>
+    <li><a href="#start">Start and quit</a></li>
+    <li><a href="#how">How Glass Forge works</a></li>
+    <li><a href="#page">The Troubleshoot page</a></li>
+    <li><a href="#findings">Findings and how to fix them</a></li>
+    <li><a href="#numbering">DX button numbering</a></li>
+    <li><a href="#switches">Switches and the 0x42 release</a></li>
+    <li><a href="#settings">Settings and your profile</a></li>
+    <li><a href="#data">Where your data lives</a></li>
+    <li><a href="#updates">Updates</a></li>
+    <li><a href="#debug">Debug and bug reports</a></li>
+    <li><a href="#limits">Limits of alpha.2 and credits</a></li>
+  </ol>
+</nav>
+
+<h2 id="start"><span class="n">1</span>Start and quit</h2>
+<p>Glass Forge is one file: <code>Glass-Forge.exe</code>. There is no installer. Put it in any folder and double-click it.</p>
+<ol class="steps">
+  <li><b>Run the exe.</b> It starts a small web server on your own PC and opens your browser at <code>http://127.0.0.1:8722</code>. Nothing is reachable from outside your PC.</li>
+  <li><b>Windows SmartScreen may warn you.</b> The app is new and not yet widely downloaded. Click <b>More info</b>, then <b>Run anyway</b>. You do this once per downloaded file.</li>
+  <li><b>Check the BMS folder.</b> Glass Forge looks for Falcon BMS by itself. If it does not find it, type the folder in the <b>BMS folder</b> field (for example <code>F:\Falcon BMS 4.38</code>) and click <span class="btn">Use this folder</span>.</li>
+</ol>
+<h3>Second launch, Quit, automatic stop</h3>
+<ul>
+  <li>If you start the exe a second time, it does not start another copy. It opens the page of the copy that already runs.</li>
+  <li>Click <span class="btn">Quit</span> (top right) to stop Glass Forge. The tab then says you can close it.</li>
+  <li>If you simply close the tab, Glass Forge stops by itself <b>90 seconds</b> later. The page sends a small signal every 5 seconds; when it stops, the 90 s countdown starts.</li>
+</ul>
+<div class="note"><b>Help.</b> The <span class="btn">Help</span> button opens this manual in a new tab (<code>/manual/</code> on the same address). It works offline.</div>
+
+<h2 id="how"><span class="n">2</span>How Glass Forge works</h2>
+<p>Glass Forge reads files from your BMS installation, compares them, and shows a report. It does not change anything in BMS. You make the fixes yourself in BMS, then click <span class="btn p">Run checks again</span>.</p>
+
+<figure>
+<svg viewBox="0 0 740 250" role="img" aria-label="Flow: BMS install files, Glass Forge, report, you fix in BMS">
+  <defs>
+    <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#12202e"/></marker>
+  </defs>
+  <!-- box 1 -->
+  <rect x="6" y="20" width="170" height="170" rx="10" fill="#f3f6f8" stroke="#12202e" stroke-width="1.5"/>
+  <text x="91" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#12202e">1. Your BMS install</text>
+  <text x="91" y="61" text-anchor="middle" font-size="10" fill="#5b6770">read only</text>
+  <g font-size="10.5" fill="#1d2730">
+    <rect x="18" y="72" width="146" height="20" rx="4" fill="#fff" stroke="#d5dce2"/><text x="26" y="86">Key file (.key)</text>
+    <rect x="18" y="96" width="146" height="20" rx="4" fill="#fff" stroke="#d5dce2"/><text x="26" y="110">DeviceSorting.txt</text>
+    <rect x="18" y="120" width="146" height="20" rx="4" fill="#fff" stroke="#d5dce2"/><text x="26" y="134">Falcon BMS User.cfg</text>
+    <rect x="18" y="144" width="146" height="20" rx="4" fill="#fff" stroke="#d5dce2"/><text x="26" y="158">Command lists</text>
+    <rect x="18" y="168" width="146" height="16" rx="4" fill="#fff" stroke="#d5dce2"/><text x="26" y="180" font-size="9.5">Cockpit files</text>
+  </g>
+  <line x1="178" y1="105" x2="212" y2="105" stroke="#12202e" stroke-width="2" marker-end="url(#a1)"/>
+  <!-- box 2 -->
+  <rect x="214" y="20" width="150" height="170" rx="10" fill="#12202e"/>
+  <text x="289" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">2. Glass Forge</text>
+  <text x="289" y="61" text-anchor="middle" font-size="10" fill="#9fb3c4">on your PC</text>
+  <g font-size="10.5" fill="#dfe8ef">
+    <text x="289" y="92" text-anchor="middle">Reads the key file</text>
+    <text x="289" y="110" text-anchor="middle">Numbers the devices</text>
+    <text x="289" y="128" text-anchor="middle">Matches every command</text>
+    <text x="289" y="146" text-anchor="middle">Runs the checks</text>
+  </g>
+  <text x="289" y="176" text-anchor="middle" font-size="9.5" fill="#9fd0ff">127.0.0.1:8722</text>
+  <line x1="366" y1="105" x2="400" y2="105" stroke="#12202e" stroke-width="2" marker-end="url(#a1)"/>
+  <!-- box 3 -->
+  <rect x="402" y="20" width="150" height="170" rx="10" fill="#f3f6f8" stroke="#12202e" stroke-width="1.5"/>
+  <text x="477" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#12202e">3. Report</text>
+  <text x="477" y="61" text-anchor="middle" font-size="10" fill="#5b6770">in your browser</text>
+  <rect x="418" y="74" width="118" height="24" rx="12" fill="#f9dede"/><text x="477" y="90" text-anchor="middle" font-size="10.5" font-weight="700" fill="#a82a2a">Errors</text>
+  <rect x="418" y="104" width="118" height="24" rx="12" fill="#fbe9c8"/><text x="477" y="120" text-anchor="middle" font-size="10.5" font-weight="700" fill="#946006">To review</text>
+  <rect x="418" y="134" width="118" height="24" rx="12" fill="#d9f0e5"/><text x="477" y="150" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14704a">Checks passed</text>
+  <text x="477" y="178" text-anchor="middle" font-size="9.5" fill="#5b6770">with key file line numbers</text>
+  <line x1="554" y1="105" x2="588" y2="105" stroke="#12202e" stroke-width="2" marker-end="url(#a1)"/>
+  <!-- box 4 -->
+  <rect x="590" y="20" width="144" height="170" rx="10" fill="#eef5fc" stroke="#2e7dd1" stroke-width="1.5"/>
+  <text x="662" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#12202e">4. You fix it</text>
+  <text x="662" y="61" text-anchor="middle" font-size="10" fill="#5b6770">in BMS</text>
+  <g font-size="10.5" fill="#1d2730" text-anchor="middle">
+    <text x="662" y="94">Edit the key file</text>
+    <text x="662" y="112">Fix the .cfg values</text>
+    <text x="662" y="130">Plug in the device</text>
+  </g>
+  <text x="662" y="170" text-anchor="middle" font-size="9.5" fill="#2e7dd1">Glass Forge writes nothing</text>
+  <!-- loop -->
+  <path d="M662 192 V228 H289 V192" fill="none" stroke="#2e7dd1" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a1)"/>
+  <text x="476" y="222" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7dd1">Run checks again</text>
+</svg>
+<figcaption><b>Figure 1.</b> The whole loop. In alpha.2 Glass Forge only reads from your BMS folder.</figcaption>
+</figure>
+
+<h2 id="page"><span class="n">3</span>The Troubleshoot page</h2>
+<figure>
+<img src="img/main.png" alt="Glass Forge main page">
+<figcaption><b>Figure 2.</b> The main page with the key file <code>BMS - Auto.key</code> from a test install (1400 x 900 window).</figcaption>
+</figure>
+<h3>Top bar</h3>
+<ul>
+  <li><b>Key file</b> - a list of every <code>.key</code> file found in your BMS <code>User\Config</code> folder. Glass Forge remembers your choice.</li>
+  <li><span class="btn p">Run checks again</span> - reads the files again and rebuilds the report. Use it after every change you make in BMS.</li>
+  <li>The version number, then <span class="btn">Help</span> (this manual), <span class="btn">Settings</span> (the drawer, see section 7) and <span class="btn">Quit</span>.</li>
+</ul>
+<h3>BMS folder</h3>
+<p>The field under the top bar shows the folder in use. Change it and click <span class="btn">Use this folder</span> to point Glass Forge at another BMS install. The key file choice is reset to the default one.</p>
+<h3>Summary chips</h3>
+<table>
+  <tr><th style="width:26%">Chip</th><th>Meaning</th></tr>
+  <tr><td><b>N error(s)</b></td><td>Things that will not work as intended. Fix these first.</td></tr>
+  <tr><td><b>N to review</b></td><td>Things that work, but are probably not what a pit needs. Look at each one.</td></tr>
+  <tr><td><b>N check(s) passed</b></td><td>Checks with nothing to report.</td></tr>
+  <tr><td><b>N marked as intended</b></td><td>Findings you chose to silence (shown only when there are some).</td></tr>
+  <tr><td><b>N DX lines</b></td><td>Number of DirectX button lines found in the key file.</td></tr>
+</table>
+<h3>Finding cards</h3>
+<p>Each finding is a card. A red bar means error. An amber bar means review. A card has a title, a short explanation, and the <b>key file name and line numbers</b> where the problem is. Open the key file at those lines to fix it.</p>
+<figure>
+<img src="img/card.png" alt="A finding card with the Mark as intended button" style="max-width:640px">
+<figcaption><b>Figure 3.</b> A review card. The button on the right is <span class="btn">Mark as intended</span>.</figcaption>
+</figure>
+<p><b>Mark as intended.</b> Sometimes the finding is what you want (a macro, for example). Click <span class="btn">Mark as intended</span> on its card. The card moves to a folded list called "N finding(s) marked as intended" and fades. The mark is stored in your profile, for this key file. Open the folded list and click <span class="btn">Show again</span> to bring the card back.</p>
+<h3>Checks passed</h3>
+<p>A green box at the bottom lists the checks that passed, each with a tick. When there is nothing to review, the page says <b>Nothing to review in this key file.</b></p>
+<h3>Right-hand panel</h3>
+<ul>
+  <li><b>DirectX devices (DeviceSorting.txt)</b> - your devices in the order BMS numbers them. For each device you see its position, its name, its BMS button range (for example <code>128-255</code>) and the number of DX lines <b>mapped</b> to it, plus <b>shifted</b> lines on the shift layer when there are some.</li>
+  <li><b>Settings read from BMS</b> - the two values the numbering depends on: <code>g_nButtonsPerDevice</code> and <code>g_nHotasPinkyShiftMagnitude</code>. See section 5.</li>
+</ul>
+<p>At the bottom of the page a grey line shows how many BMS commands are known, how many cockpits were read, and the BMS folder.</p>
+
+<h2 id="findings"><span class="n">4</span>Findings and how to fix them</h2>
+<p>Glass Forge raises eight kinds of finding. Three are errors, five are "to review".</p>
+
+<div class="card"><div class="bar"></div><div style="flex:1"><b>Shift layer overlaps device buttons (+256 for 6 devices x 128 buttons)</b><p>Shifted buttons of the first devices land on the buttons of device #3 and beyond. Set g_nHotasPinkyShiftMagnitude to at least 768.</p><div class="ft"><span>Example of an error card (not from a real file)</span><span class="btn">Mark as intended</span></div></div></div>
+<div class="card r"><div class="bar"></div><div style="flex:1"><b>DX 130 (press) runs 2 commands at once</b><p>SimDoNothing, SimMasterCaution. Intended for a macro, otherwise one of them is a leftover.</p><div class="ft"><span>BMS - Auto.key - line 412, 877</span><span class="btn">Mark as intended</span></div></div></div>
+
+<table>
+  <tr><th style="width:24%">Finding (code)</th><th style="width:9%">Level</th><th>What it means and what to do</th></tr>
+  <tr><td><b>Shift layer overlaps device buttons</b><br><code>shift-overlap</code></td><td><span class="sev e">Error</span></td><td>The shift offset is smaller than devices x buttons per device. A shifted button of one device gets the number of an unshifted button of another. Raise <code>g_nHotasPinkyShiftMagnitude</code> in <code>Falcon BMS User.cfg</code> to at least the value the card shows. See section 5.</td></tr>
+  <tr><td><b>DX lines point to a device that does not exist</b><br><code>dx-no-device</code></td><td><span class="sev e">Error</span></td><td>A button number in the key file is higher than the last device. Causes: a device is unplugged, the device order in <code>DeviceSorting.txt</code> changed, or <code>g_nButtonsPerDevice</code> changed after the key file was made. Plug the device back in, or re-map those lines. The card lists the line numbers.</td></tr>
+  <tr><td><b>Unknown command(s)</b><br><code>unknown-callback</code></td><td><span class="sev e">Error</span></td><td>The command name is in no BMS list, no key file and no cockpit file. Usually a typo, or a command removed by a BMS update. Correct the name or remove the line.</td></tr>
+  <tr><td><b>DX n (press/release) runs N commands at once</b><br><code>dx-duplicate</code></td><td><span class="sev r">Review</span></td><td>One button and one event (press or release) is bound to different commands. That is right for a macro. Otherwise one line is a leftover: delete it.</td></tr>
+  <tr><td><b>Switch - a position has no command</b><br><code>switch-incomplete</code></td><td><span class="sev r">Review</span></td><td>Some positions of a physical switch are mapped, others are not. If the missing position has no button of its own, map it to the <b>release</b> (<code>0x42</code>) of a neighbouring button. See section 6.</td></tr>
+  <tr><td><b>Switch - toggle command on a button</b><br><code>switch-toggle</code></td><td><span class="sev r">Review</span></td><td>A command that flips a switch is mapped to a button. With a latching switch, the cockpit and BMS can drift apart. Use the explicit positions that the card lists (for example PRI / SEC) instead.</td></tr>
+  <tr><td><b>DeviceSorting.txt not found</b><br><code>no-devicesorting</code></td><td><span class="sev r">Review</span></td><td>Without it, device names and ranges cannot be checked. Start BMS once with every device plugged in: BMS creates the file.</td></tr>
+  <tr><td><b>N devices share the GUID ...</b><br><code>same-guid</code></td><td><span class="sev r">Review</span></td><td>Two devices of the same model look identical to BMS, so their order may swap between sessions. Give each board its own USB id (Glass Forge cannot do this in alpha.2).</td></tr>
+</table>
+<div class="note"><b>Good to know.</b> Switch checks look at the unshifted layer only. A shifted button is a second function, not the switch itself. Findings about switches are checked against the BMS cockpit files, so they only appear for physical switches, knobs, levers and selectors that BMS describes.</div>
+
+<h2 id="numbering" class="pb"><span class="n">5</span>DX button numbering</h2>
+<p>BMS gives every DirectX button a single number. The number depends on the device and on two settings in <code>Falcon BMS User.cfg</code>.</p>
+<ul>
+  <li><code>g_nButtonsPerDevice</code> - how many numbers each device gets. Device <i>i</i> (counting from 0, in the order of <code>DeviceSorting.txt</code>) owns <code>i x N</code> to <code>i x N + N - 1</code>.</li>
+  <li><code>g_nHotasPinkyShiftMagnitude</code> - the offset added when the pinky shift is held. It must be at least <b>devices x N</b>.</li>
+</ul>
+<p>The figure uses <b>6 devices x 128 buttons</b> and a shift of <b>768</b>. If you leave the two values unset, BMS uses 32 and 256, and Glass Forge assumes the same.</p>
+
+<figure>
+<svg viewBox="0 0 740 330" role="img" aria-label="DX numbering with six devices of 128 buttons and a shift layer of 768, plus an overlap example">
+  <g font-size="10">
+    <!-- scale: 0..1536 -> x 40..720 => 0.4427 px/unit -->
+    <text x="0" y="18" font-size="12" font-weight="700" fill="#12202e">Correct: shift 768 = 6 x 128</text>
+    <text x="0" y="52" fill="#5b6770" font-size="10">Base</text>
+    <!-- base row y=36..66 -->
+    <g stroke="#fff" stroke-width="1.5">
+      <rect x="40" y="36" width="56.7" height="30" fill="#2e7dd1"/>
+      <rect x="96.7" y="36" width="56.7" height="30" fill="#12202e"/>
+      <rect x="153.4" y="36" width="56.7" height="30" fill="#2e7dd1"/>
+      <rect x="210.1" y="36" width="56.7" height="30" fill="#12202e"/>
+      <rect x="266.8" y="36" width="56.7" height="30" fill="#2e7dd1"/>
+      <rect x="323.5" y="36" width="56.7" height="30" fill="#12202e"/>
+    </g>
+    <g fill="#fff" font-size="10" text-anchor="middle" font-weight="600">
+      <text x="68.3" y="55">Dev 1</text><text x="125" y="55">Dev 2</text><text x="181.7" y="55">Dev 3</text><text x="238.4" y="55">Dev 4</text><text x="295.1" y="55">Dev 5</text><text x="351.8" y="55">Dev 6</text>
+    </g>
+    <text x="0" y="96" fill="#5b6770">+768</text>
+    <g stroke="#fff" stroke-width="1.5">
+      <rect x="380.2" y="80" width="56.7" height="30" fill="#8db9e6"/>
+      <rect x="436.9" y="80" width="56.7" height="30" fill="#7a8b99"/>
+      <rect x="493.6" y="80" width="56.7" height="30" fill="#8db9e6"/>
+      <rect x="550.3" y="80" width="56.7" height="30" fill="#7a8b99"/>
+      <rect x="607" y="80" width="56.7" height="30" fill="#8db9e6"/>
+      <rect x="663.7" y="80" width="56.7" height="30" fill="#7a8b99"/>
+    </g>
+    <g fill="#fff" font-size="10" text-anchor="middle" font-weight="600">
+      <text x="408.5" y="99">Dev 1+</text><text x="465.2" y="99">Dev 2+</text><text x="521.9" y="99">Dev 3+</text><text x="578.6" y="99">Dev 4+</text><text x="635.3" y="99">Dev 5+</text><text x="692" y="99">Dev 6+</text>
+    </g>
+    <!-- axis -->
+    <line x1="40" y1="122" x2="720" y2="122" stroke="#5b6770"/>
+    <g fill="#1d2730" text-anchor="middle" font-size="9.5">
+      <line x1="40" y1="118" x2="40" y2="126" stroke="#5b6770"/><text x="40" y="138">0</text>
+      <line x1="153.4" y1="118" x2="153.4" y2="126" stroke="#5b6770"/><text x="153.4" y="138">256</text>
+      <line x1="266.8" y1="118" x2="266.8" y2="126" stroke="#5b6770"/><text x="266.8" y="138">512</text>
+      <line x1="380.2" y1="118" x2="380.2" y2="126" stroke="#5b6770"/><text x="380.2" y="138" font-weight="700" fill="#2e7dd1">768</text>
+      <line x1="493.6" y1="118" x2="493.6" y2="126" stroke="#5b6770"/><text x="493.6" y="138">1024</text>
+      <line x1="607" y1="118" x2="607" y2="126" stroke="#5b6770"/><text x="607" y="138">1280</text>
+      <line x1="720" y1="118" x2="720" y2="126" stroke="#5b6770"/><text x="716" y="138">1535</text>
+    </g>
+    <text x="210" y="154" text-anchor="middle" fill="#1d2730" font-size="10.5">Unshifted: 0 to 767</text>
+    <text x="550" y="154" text-anchor="middle" fill="#1d2730" font-size="10.5">Shifted: 768 to 1535 (button + 768)</text>
+
+    <!-- bad example -->
+    <text x="0" y="190" font-size="12" font-weight="700" fill="#a82a2a">Wrong: shift 256 with 6 x 128 = 768 numbers</text>
+    <text x="0" y="222" fill="#5b6770">Base</text>
+    <g stroke="#fff" stroke-width="1.5">
+      <rect x="40" y="206" width="56.7" height="30" fill="#2e7dd1"/>
+      <rect x="96.7" y="206" width="56.7" height="30" fill="#12202e"/>
+      <rect x="153.4" y="206" width="56.7" height="30" fill="#2e7dd1"/>
+      <rect x="210.1" y="206" width="56.7" height="30" fill="#12202e"/>
+      <rect x="266.8" y="206" width="56.7" height="30" fill="#2e7dd1"/>
+      <rect x="323.5" y="206" width="56.7" height="30" fill="#12202e"/>
+    </g>
+    <g fill="#fff" font-size="10" text-anchor="middle" font-weight="600">
+      <text x="68.3" y="225">Dev 1</text><text x="125" y="225">Dev 2</text><text x="181.7" y="225">Dev 3</text><text x="238.4" y="225">Dev 4</text><text x="295.1" y="225">Dev 5</text><text x="351.8" y="225">Dev 6</text>
+    </g>
+    <text x="0" y="266" fill="#5b6770">+256</text>
+    <g stroke="#fff" stroke-width="1.5">
+      <rect x="153.4" y="250" width="56.7" height="30" fill="#e07a7a"/>
+      <rect x="210.1" y="250" width="56.7" height="30" fill="#c95b5b"/>
+      <rect x="266.8" y="250" width="56.7" height="30" fill="#e07a7a"/>
+      <rect x="323.5" y="250" width="56.7" height="30" fill="#c95b5b"/>
+      <rect x="380.2" y="250" width="56.7" height="30" fill="#e07a7a"/>
+      <rect x="436.9" y="250" width="56.7" height="30" fill="#c95b5b"/>
+    </g>
+    <g fill="#fff" font-size="10" text-anchor="middle" font-weight="600">
+      <text x="181.7" y="269">Dev 1+</text><text x="238.4" y="269">Dev 2+</text><text x="295.1" y="269">Dev 3+</text><text x="352" y="269">Dev 4+</text><text x="408.5" y="269">Dev 5+</text><text x="465" y="269">Dev 6+</text>
+    </g>
+    <rect x="153.4" y="202" width="226.8" height="82" rx="4" fill="none" stroke="#cc3b3b" stroke-width="2" stroke-dasharray="5 3"/>
+    <text x="266" y="302" text-anchor="middle" fill="#a82a2a" font-size="10.5" font-weight="700">Shifted Dev 1 (256-383) = unshifted Dev 3. BMS cannot tell them apart.</text>
+    <text x="266" y="318" text-anchor="middle" fill="#a82a2a" font-size="10.5">Rule: shift must be at least devices x buttons per device (here 768).</text>
+  </g>
+</svg>
+<figcaption><b>Figure 4.</b> Each rectangle is one device's block of 128 numbers. The shifted layer repeats the blocks, moved up by the shift value. Overlap means two meanings for one number.</figcaption>
+</figure>
+<div class="tip"><b>How Glass Forge uses it.</b> The right-hand panel on the main page prints the range of each device, for example <code>384-511</code> for device 4. To find which physical device a DX line belongs to, divide the button number by <code>g_nButtonsPerDevice</code> (after subtracting the shift if the number is at or above it).</div>
+<p>Glass Forge reads the device order from <code>DeviceSorting.txt</code>. That file lists a <b>model</b> (a product GUID), not a single unit. Two identical boards cannot be told apart by BMS: that is the <code>same-guid</code> finding.</p>
+
+<h2 id="switches"><span class="n">6</span>Switches and the 0x42 release</h2>
+<p>A DX line has an event. Event <code>0</code> means "button pressed". Event <code>0x42</code> means "button released". A key file can run one command on press and another on release. That is how a latching switch gets its positions with few buttons.</p>
+
+<figure>
+<svg viewBox="0 0 740 400" role="img" aria-label="A 2-position switch on one button and a 3-position switch on two buttons, using press and release events">
+  <defs>
+    <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#12202e"/></marker>
+  </defs>
+  <!-- Panel A -->
+  <rect x="2" y="2" width="736" height="176" rx="10" fill="#f8fafb" stroke="#d5dce2"/>
+  <text x="16" y="26" font-size="13" font-weight="700" fill="#12202e">A. Two positions on ONE button</text>
+  <text x="16" y="44" font-size="10.5" fill="#5b6770">The switch is wired so the button is held down while the switch is ON.</text>
+  <text x="16" y="84" font-size="10.5" fill="#1d2730" font-weight="600">Button state</text>
+  <polyline points="120,110 120,110 230,110 230,70 400,70 400,110 560,110" fill="none" stroke="#2e7dd1" stroke-width="3"/>
+  <text x="124" y="126" font-size="10" fill="#5b6770">released</text>
+  <text x="270" y="64" font-size="10" fill="#5b6770">pressed (held)</text>
+  <line x1="230" y1="52" x2="230" y2="150" stroke="#1c8a58" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="400" y1="52" x2="400" y2="150" stroke="#cc3b3b" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <rect x="150" y="136" width="160" height="34" rx="6" fill="#d9f0e5"/>
+  <text x="230" y="150" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14704a">Press, event 0</text>
+  <text x="230" y="164" text-anchor="middle" font-size="10" fill="#14704a">runs the ON command</text>
+  <rect x="320" y="136" width="160" height="34" rx="6" fill="#f9dede"/>
+  <text x="400" y="150" text-anchor="middle" font-size="10.5" font-weight="700" fill="#a82a2a">Release, event 0x42</text>
+  <text x="400" y="164" text-anchor="middle" font-size="10" fill="#a82a2a">runs the OFF command</text>
+  <!-- toggle icon -->
+  <g transform="translate(610,52)">
+    <rect x="0" y="0" width="100" height="100" rx="8" fill="#fff" stroke="#12202e" stroke-width="1.5"/>
+    <text x="50" y="18" text-anchor="middle" font-size="10" font-weight="700" fill="#12202e">Key file lines</text>
+    <text x="8" y="44" font-size="9" font-family="Consolas,monospace" fill="#14704a">ON  btn  event 0</text>
+    <text x="8" y="62" font-size="9" font-family="Consolas,monospace" fill="#a82a2a">OFF btn  event 0x42</text>
+    <text x="50" y="90" text-anchor="middle" font-size="9" fill="#5b6770">same button number</text>
+  </g>
+
+  <!-- Panel B -->
+  <rect x="2" y="190" width="736" height="206" rx="10" fill="#f8fafb" stroke="#d5dce2"/>
+  <text x="16" y="214" font-size="13" font-weight="700" fill="#12202e">B. Three positions on TWO buttons (ON-OFF-ON)</text>
+  <text x="16" y="232" font-size="10.5" fill="#5b6770">Up holds button A. Down holds button B. In the centre both are free.</text>
+  <!-- three columns -->
+  <g font-size="10.5" text-anchor="middle">
+    <!-- UP -->
+    <rect x="20" y="246" width="210" height="140" rx="8" fill="#fff" stroke="#d5dce2"/>
+    <text x="125" y="266" font-weight="700" fill="#12202e" font-size="12">Switch UP</text>
+    <rect x="45" y="278" width="70" height="24" rx="5" fill="#2e7dd1"/><text x="80" y="294" fill="#fff" font-weight="700">A held</text>
+    <rect x="135" y="278" width="70" height="24" rx="5" fill="#e4e9ed"/><text x="170" y="294" fill="#5b6770">B free</text>
+    <line x1="80" y1="304" x2="80" y2="326" stroke="#12202e" stroke-width="1.5" marker-end="url(#a3)"/>
+    <text x="125" y="346" fill="#1d2730">Press of A</text>
+    <text x="125" y="364" font-weight="700" fill="#14704a">runs the UP command</text>
+    <!-- CENTER -->
+    <rect x="260" y="246" width="210" height="140" rx="8" fill="#fff" stroke="#d5dce2"/>
+    <text x="365" y="266" font-weight="700" fill="#12202e" font-size="12">Switch CENTRE</text>
+    <rect x="285" y="278" width="70" height="24" rx="5" fill="#e4e9ed"/><text x="320" y="294" fill="#5b6770">A free</text>
+    <rect x="375" y="278" width="70" height="24" rx="5" fill="#e4e9ed"/><text x="410" y="294" fill="#5b6770">B free</text>
+    <line x1="365" y1="304" x2="365" y2="326" stroke="#12202e" stroke-width="1.5" marker-end="url(#a3)"/>
+    <text x="365" y="346" fill="#1d2730">Release (0x42) of A or of B</text>
+    <text x="365" y="364" font-weight="700" fill="#946006">runs the CENTRE command</text>
+    <!-- DOWN -->
+    <rect x="500" y="246" width="210" height="140" rx="8" fill="#fff" stroke="#d5dce2"/>
+    <text x="605" y="266" font-weight="700" fill="#12202e" font-size="12">Switch DOWN</text>
+    <rect x="525" y="278" width="70" height="24" rx="5" fill="#e4e9ed"/><text x="560" y="294" fill="#5b6770">A free</text>
+    <rect x="615" y="278" width="70" height="24" rx="5" fill="#2e7dd1"/><text x="650" y="294" fill="#fff" font-weight="700">B held</text>
+    <line x1="650" y1="304" x2="650" y2="326" stroke="#12202e" stroke-width="1.5" marker-end="url(#a3)"/>
+    <text x="605" y="346" fill="#1d2730">Press of B</text>
+    <text x="605" y="364" font-weight="700" fill="#14704a">runs the DOWN command</text>
+  </g>
+</svg>
+<figcaption><b>Figure 5.</b> Press runs one command, release (<code>0x42</code>) runs another. The numbers of the buttons depend on your device.</figcaption>
+</figure>
+
+<h3>In practice</h3>
+<ol class="steps">
+  <li><b>Two positions, one button.</b> Map the ON command to the button press (event 0). Map the OFF command to the <b>same</b> button number with event <code>0x42</code>. In a key file, the two lines differ only in the callback and in the event field.</li>
+  <li><b>Three positions, two buttons.</b> Map UP to the press of button A. Map DOWN to the press of button B. Map CENTRE to the release (<code>0x42</code>) of A, and the same command to the release of B.</li>
+  <li><b>Run checks again.</b> The <code>switch-incomplete</code> card for that switch should be gone.</li>
+</ol>
+<div class="warn"><b>Two commands on one button is normal here.</b> A press line and a release line on the same button number are different events. Glass Forge raises <code>dx-duplicate</code> only when the <b>same event</b> of a button runs different commands.</div>
+<p>Edit the lines in the BMS key file editor (Setup, Controllers) or in a text editor. Glass Forge does not write key files in alpha.2.</p>
+
+<h2 id="settings"><span class="n">7</span>Settings and your profile</h2>
+<p>Click <span class="btn">Settings</span> to open the drawer on the right. <span class="btn">Close</span> hides it.</p>
+<figure>
+<img src="img/settings.png" alt="The settings drawer">
+<figcaption><b>Figure 6.</b> The settings drawer with its three sections: Your profile, Updates, Debug.</figcaption>
+</figure>
+
+<h3>Your profile</h3>
+<p>Your profile holds your work. In alpha.2 that is the findings you marked as intended. Later versions add your panels, learned switches and hardware. The profile is <b>saved automatically at every change</b>. There is no Save button. New versions of Glass Forge keep it.</p>
+<table>
+  <tr><th style="width:30%">Item</th><th>What it does</th></tr>
+  <tr><td><b>Folder</b></td><td>Shows where the profile is. By default it is local: <code>%APPDATA%\GlassForge\profile</code>. A note "(local)" is added.</td></tr>
+  <tr><td><b>Last saved ...</b></td><td>Time, version and PC name of the last save, how many findings are marked as intended, and how many previous versions exist.</td></tr>
+  <tr><td>Folder field + <span class="btn">Use this folder</span></td><td>Move the profile to a folder synced by OneDrive, Google Drive, Dropbox or a NAS. Type the full path, for example <code>C:\Users\you\OneDrive\Glass Forge</code>. The profile and its history are copied there. Use this to share your work between PCs or to keep a cloud copy.</td></tr>
+  <tr><td><span class="btn">Back to the local folder</span></td><td>Returns to <code>%APPDATA%\GlassForge\profile</code>.</td></tr>
+  <tr><td><span class="btn">Export (.zip)</span></td><td>Downloads the profile as <code>Glass-Forge-profile-DATE.zip</code>.</td></tr>
+  <tr><td><span class="btn">Import...</span></td><td>Loads a profile from a .zip (or .json) file.</td></tr>
+  <tr><td><b>Previous versions</b></td><td>Fold-out list of the <b>30</b> most recent saved versions. Click <b>Restore</b> next to one and confirm. Your current profile goes to the history first, so a restore can be undone.</td></tr>
+</table>
+<div class="note"><b>A folder that already has a profile.</b> If you point Glass Forge at a synced folder that already holds a profile (made on another PC), that profile is <b>adopted</b>. Your current profile is not lost: it goes to the history of the new folder. A message tells you this happened.</div>
+<div class="note"><b>Several PCs.</b> If another PC changed the profile file while this one was running, the file is not overwritten blindly. The changed copy is kept as a <code>conflict-...</code> file in the history. You can restore it from <b>Previous versions</b>.</div>
+<div class="note"><b>New versions.</b> When a new Glass Forge needs a newer profile format, it upgrades your profile by itself. A copy of the old one is kept in the history (<code>before-schema-N</code>) and the page shows a notice.</div>
+
+<h2 id="data"><span class="n">8</span>Where your data lives</h2>
+<p>Glass Forge keeps three kinds of data: settings that belong to this PC, your profile, and logs. Nothing goes to the Internet except the update check.</p>
+<figure>
+<svg viewBox="0 0 740 420" role="img" aria-label="Where data is stored: settings.json, profile and history, synced folder, logs, debug report">
+  <defs>
+    <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#12202e"/></marker>
+  </defs>
+  <!-- Local box -->
+  <rect x="4" y="4" width="440" height="296" rx="10" fill="#f3f6f8" stroke="#12202e" stroke-width="1.5"/>
+  <text x="18" y="28" font-size="13" font-weight="700" fill="#12202e">This PC: %APPDATA%\GlassForge</text>
+  <rect x="20" y="42" width="408" height="48" rx="6" fill="#fff" stroke="#d5dce2"/>
+  <text x="32" y="62" font-size="12" font-weight="700" fill="#2e7dd1" font-family="Consolas,monospace">settings.json</text>
+  <text x="32" y="79" font-size="10.5" fill="#1d2730">BMS folder, key file, profile folder, debug log on/off, auto-update on/off. Stays on this PC.</text>
+
+  <rect x="20" y="100" width="408" height="108" rx="6" fill="#fff" stroke="#2e7dd1" stroke-width="1.5"/>
+  <text x="32" y="120" font-size="12" font-weight="700" fill="#2e7dd1" font-family="Consolas,monospace">profile\</text>
+  <text x="95" y="120" font-size="10.5" fill="#5b6770">your work, saved at every change</text>
+  <rect x="34" y="130" width="380" height="24" rx="4" fill="#eef5fc"/>
+  <text x="44" y="146" font-size="11" font-family="Consolas,monospace" fill="#1d2730">profile.json</text>
+  <text x="150" y="146" font-size="10.5" fill="#5b6770">current profile</text>
+  <rect x="34" y="160" width="380" height="40" rx="4" fill="#eef5fc"/>
+  <text x="44" y="175" font-size="11" font-family="Consolas,monospace" fill="#1d2730">history\</text>
+  <text x="104" y="175" font-size="10.5" fill="#5b6770">30 previous versions (profile-...)</text>
+  <text x="104" y="191" font-size="10.5" fill="#5b6770">before-schema-N (kept) and conflict-... copies</text>
+
+  <rect x="20" y="218" width="408" height="68" rx="6" fill="#fff" stroke="#d5dce2"/>
+  <text x="32" y="238" font-size="12" font-weight="700" fill="#2e7dd1" font-family="Consolas,monospace">logs\</text>
+  <text x="32" y="256" font-size="10.5" fill="#1d2730">One log per session: the last 10 are kept.</text>
+  <text x="32" y="273" font-size="10.5" fill="#1d2730">crash-... .txt reports when something goes wrong.</text>
+
+  <!-- Synced folder -->
+  <rect x="496" y="4" width="240" height="190" rx="10" fill="#eef5fc" stroke="#2e7dd1" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="616" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="#12202e">Synced folder (optional)</text>
+  <text x="616" y="45" text-anchor="middle" font-size="10" fill="#5b6770">OneDrive, Google Drive, Dropbox, NAS</text>
+  <rect x="514" y="58" width="204" height="24" rx="4" fill="#fff" stroke="#d5dce2"/>
+  <text x="524" y="74" font-size="11" font-family="Consolas,monospace" fill="#1d2730">profile.json</text>
+  <rect x="514" y="88" width="204" height="24" rx="4" fill="#fff" stroke="#d5dce2"/>
+  <text x="524" y="104" font-size="11" font-family="Consolas,monospace" fill="#1d2730">history\</text>
+  <text x="616" y="140" text-anchor="middle" font-size="10.5" fill="#1d2730">Same PC or another PC:</text>
+  <text x="616" y="156" text-anchor="middle" font-size="10.5" fill="#1d2730">the profile follows you.</text>
+  <text x="616" y="176" text-anchor="middle" font-size="10" fill="#946006">A profile already there is adopted.</text>
+  <line x1="430" y1="150" x2="494" y2="110" stroke="#12202e" stroke-width="2" marker-end="url(#a4)"/>
+  <text x="458" y="118" text-anchor="middle" font-size="9.5" fill="#12202e" transform="rotate(-27 458 118)">Use this folder</text>
+
+  <!-- Debug report -->
+  <rect x="496" y="214" width="240" height="86" rx="10" fill="#fdf5e6" stroke="#c97f0a" stroke-width="1.5"/>
+  <text x="616" y="238" text-anchor="middle" font-size="13" font-weight="700" fill="#12202e">Debug report (.zip)</text>
+  <text x="616" y="256" text-anchor="middle" font-size="10.5" fill="#1d2730">You make it. You attach it.</text>
+  <text x="616" y="272" text-anchor="middle" font-size="10.5" fill="#1d2730">Nothing is sent by Glass Forge.</text>
+  <line x1="430" y1="250" x2="494" y2="257" stroke="#12202e" stroke-width="2" marker-end="url(#a4)"/>
+
+  <!-- BMS read only -->
+  <rect x="4" y="320" width="440" height="92" rx="10" fill="#fff" stroke="#5b6770" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="18" y="344" font-size="13" font-weight="700" fill="#12202e">Your BMS folder (read only)</text>
+  <text x="18" y="364" font-size="10.5" fill="#1d2730">Key files, DeviceSorting.txt, Falcon BMS User.cfg, command lists and cockpit</text>
+  <text x="18" y="380" font-size="10.5" fill="#1d2730">files are read when you run the checks. Nothing is copied or changed.</text>
+  <text x="18" y="401" font-size="10.5" fill="#946006">Debug report: only DeviceSorting.txt, Falcon BMS User.cfg and the checked key file.</text>
+  <line x1="444" y1="366" x2="496" y2="290" stroke="#5b6770" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a4)"/>
+
+  <rect x="496" y="320" width="240" height="92" rx="10" fill="#f3f6f8" stroke="#d5dce2"/>
+  <text x="616" y="344" text-anchor="middle" font-size="12" font-weight="700" fill="#12202e">Debug report holds</text>
+  <g font-size="10" fill="#1d2730" font-family="Consolas,monospace">
+    <text x="508" y="360">info.json  report.json</text>
+    <text x="508" y="374">profile.json  logs\ (last 3)</text>
+    <text x="508" y="388">bms\DeviceSorting.txt</text>
+    <text x="508" y="402">bms\Falcon BMS User.cfg, key file</text>
+  </g>
+</svg>
+<figcaption><b>Figure 7.</b> Local settings, profile with history, optional synced folder, logs and the debug report.</figcaption>
+</figure>
+<ul>
+  <li><b>settings.json</b> is local on purpose. Each PC has its own BMS folder.</li>
+  <li><b>The profile</b> can live anywhere you choose. Glass Forge writes it with a safe save, so a crash in the middle of a save does not damage it.</li>
+  <li>Deleting <code>%APPDATA%\GlassForge</code> resets Glass Forge on this PC. Export the profile first if you want to keep it.</li>
+</ul>
+
+<h2 id="updates"><span class="n">9</span>Updates</h2>
+<p>In the drawer, section <b>Updates</b>:</p>
+<ul>
+  <li><b>Check for updates when Glass Forge starts</b> - on by default. The result appears a few seconds after the page opens.</li>
+  <li><span class="btn">Check now</span> - checks at once. The line next to it says "Checking...", "Up to date (checked HH:MM)", "Version X is available." or "Check failed: ..." (for example when you have no Internet), or "No release published yet".</li>
+</ul>
+<p>When a new version exists, a blue banner appears at the top of the page. It says <b>Glass Forge X is available.</b>, tells you that your profile and settings are kept, and lists the changes (changelog). Click <span class="btn p">Update now</span>.</p>
+
+<figure>
+<svg viewBox="0 0 740 190" role="img" aria-label="Update path: check, signature, download with SHA-256, swap, restart">
+  <defs>
+    <marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#12202e"/></marker>
+  </defs>
+  <g font-size="11" text-anchor="middle">
+    <g>
+      <rect x="2" y="10" width="128" height="104" rx="9" fill="#12202e"/>
+      <circle cx="66" cy="32" r="12" fill="#2e7dd1"/><text x="66" y="36.5" fill="#fff" font-weight="700" font-size="12">1</text>
+      <text x="66" y="62" fill="#fff" font-weight="700" font-size="12">Check</text>
+      <text x="66" y="80" fill="#c5d3df">At start or</text><text x="66" y="95" fill="#c5d3df">Check now</text>
+    </g>
+    <line x1="132" y1="62" x2="152" y2="62" stroke="#12202e" stroke-width="2" marker-end="url(#a5)"/>
+    <g>
+      <rect x="154" y="10" width="128" height="104" rx="9" fill="#12202e"/>
+      <circle cx="218" cy="32" r="12" fill="#2e7dd1"/><text x="218" y="36.5" fill="#fff" font-weight="700" font-size="12">2</text>
+      <text x="218" y="62" fill="#fff" font-weight="700" font-size="12">Signature</text>
+      <text x="218" y="80" fill="#c5d3df">The release list is</text><text x="218" y="95" fill="#c5d3df">signed and verified</text>
+    </g>
+    <line x1="284" y1="62" x2="304" y2="62" stroke="#12202e" stroke-width="2" marker-end="url(#a5)"/>
+    <g>
+      <rect x="306" y="10" width="128" height="104" rx="9" fill="#12202e"/>
+      <circle cx="370" cy="32" r="12" fill="#2e7dd1"/><text x="370" y="36.5" fill="#fff" font-weight="700" font-size="12">3</text>
+      <text x="370" y="62" fill="#fff" font-weight="700" font-size="12">Download</text>
+      <text x="370" y="80" fill="#c5d3df">Progress bar, then</text><text x="370" y="95" fill="#c5d3df">SHA-256 check</text>
+    </g>
+    <line x1="436" y1="62" x2="456" y2="62" stroke="#12202e" stroke-width="2" marker-end="url(#a5)"/>
+    <g>
+      <rect x="458" y="10" width="128" height="104" rx="9" fill="#12202e"/>
+      <circle cx="522" cy="32" r="12" fill="#2e7dd1"/><text x="522" y="36.5" fill="#fff" font-weight="700" font-size="12">4</text>
+      <text x="522" y="62" fill="#fff" font-weight="700" font-size="12">Swap</text>
+      <text x="522" y="80" fill="#c5d3df">New exe replaces</text><text x="522" y="95" fill="#c5d3df">the running one</text>
+    </g>
+    <line x1="588" y1="62" x2="608" y2="62" stroke="#12202e" stroke-width="2" marker-end="url(#a5)"/>
+    <g>
+      <rect x="610" y="10" width="128" height="104" rx="9" fill="#12202e"/>
+      <circle cx="674" cy="32" r="12" fill="#2e7dd1"/><text x="674" y="36.5" fill="#fff" font-weight="700" font-size="12">5</text>
+      <text x="674" y="62" fill="#fff" font-weight="700" font-size="12">Restart</text>
+      <text x="674" y="80" fill="#c5d3df">Same address, the</text><text x="674" y="95" fill="#c5d3df">page reloads itself</text>
+    </g>
+  </g>
+  <rect x="2" y="132" width="736" height="48" rx="8" fill="#ebf7f1" stroke="#1c8a58" stroke-width="1.5"/>
+  <text x="370" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#14704a">Profile and settings are kept through the whole path</text>
+  <text x="370" y="170" text-anchor="middle" font-size="10.5" fill="#1d2730">If a step fails, nothing is replaced and the banner offers "Download it by hand".</text>
+</svg>
+<figcaption><b>Figure 8.</b> The update path. The new file must pass both the signature and the SHA-256 checks before it replaces the old one.</figcaption>
+</figure>
+<ol class="steps">
+  <li>Click <span class="btn p">Update now</span>. The banner shows "Downloading Glass Forge X..." with a progress bar and a percentage.</li>
+  <li>The file is checked. If the check fails, the banner turns red: "The update failed: ...", with <span class="btn">Download it by hand</span> when a link exists. Your current version keeps working.</li>
+  <li>When all is well, the banner says the new version is installed and starting. The page waits, then reloads on the <b>same address</b>. Do not close the tab.</li>
+</ol>
+<p>Your profile and settings are not touched. If the new version needs a newer profile format, the profile is upgraded and a copy of the old one is kept (section 7).</p>
+
+<h2 id="debug"><span class="n">10</span>Debug and bug reports</h2>
+<p>Section <b>Debug</b> of the drawer:</p>
+<ul>
+  <li><b>Detailed log (turn on when you report a bug)</b> - adds every request and step to the log. Turn it on, reproduce the problem, then make the report.</li>
+  <li><b>Log folder</b> - shows the path, <code>%APPDATA%\GlassForge\logs</code>. Glass Forge writes one log per session and keeps the <b>10</b> most recent. If it crashes, a <code>crash-...</code> report is written next to them.</li>
+  <li><span class="btn">Open log folder</span> - opens that folder in Explorer.</li>
+  <li><span class="btn">Save debug report (.zip)</span> - downloads <code>Glass-Forge-debug-DATE-TIME.zip</code>.</li>
+</ul>
+<h3>What is in the debug report</h3>
+<table>
+  <tr><th style="width:34%">File in the .zip</th><th>Content</th></tr>
+  <tr><td><code>info.json</code></td><td>Glass Forge version, system, time, settings, profile folder.</td></tr>
+  <tr><td><code>logs\</code></td><td>The last 3 session logs and all crash reports.</td></tr>
+  <tr><td><code>profile.json</code></td><td>Your profile.</td></tr>
+  <tr><td><code>report.json</code></td><td>The last report shown on the page.</td></tr>
+  <tr><td><code>bms\DeviceSorting.txt</code></td><td>Your device order.</td></tr>
+  <tr><td><code>bms\Falcon BMS User.cfg</code></td><td>Your BMS settings file.</td></tr>
+  <tr><td><code>bms\&lt;key file&gt;</code></td><td>The key file that was checked.</td></tr>
+</table>
+<div class="note"><b>Nothing is sent.</b> Glass Forge only creates the file. Look at it if you wish, then attach it to your message yourself. No other file of your BMS install is included.</div>
+
+<h2 id="limits"><span class="n">11</span>Limits of alpha.2 and credits</h2>
+<ul>
+  <li><b>Nothing is written to your BMS folder.</b> Glass Forge reads, reports, and leaves the fixes to you.</li>
+  <li>This is an alpha. Only the Troubleshoot page and the settings drawer exist. Panels, switch learning, screens and outputs are planned for later versions.</li>
+  <li>The Linux build used for the screenshots in this manual is a test build. The release is a Windows app.</li>
+  <li>The interface is in English for now.</li>
+</ul>
+<h3>Credits</h3>
+<ul>
+  <li>Cockpit renderings: Martin "Pegasus" Schmitt - xflight.de. They are read from your BMS install and never redistributed with Glass Forge.</li>
+  <li>Falcon BMS is made by Benchmark Sims. Glass Forge is an independent tool and is not part of Falcon BMS.</li>
+  <li>Glass Forge is part of the BMS Glass family, by Fuchs-Be.</li>
+</ul>
+<footer class="end">Glass Forge 0.1.0-alpha.2 - user manual. This page is served by the app at <code>/manual/</code>.</footer>
+
+</div>
+</body>
+</html>

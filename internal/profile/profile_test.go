@@ -1,0 +1,155 @@
+package profile
+
+import (
+	"bytes"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestNewSaveReload(t *testing.T) {
+	d := t.TempDir()
+	s, err := Open(d, "0.1.0-alpha.2")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.Update(func(p *Profile) bool {
+		return p.SetIgnored("BMS - Auto.key", "switch-toggle", "Safety Lever — toggle", true)
+	})
+	s2, _ := Open(d, "0.1.0-alpha.3")
+	p := s2.Get()
+	if !p.IsIgnored("bms - auto.key", "switch-toggle", "Safety Lever — toggle") || p.SavedBy != "0.1.0-alpha.2" {
+		t.Fatalf("reload: %+v", p)
+	}
+}
+
+// A file written by a newer version keeps its unknown fields.
+func TestNewerFieldsKept(t *testing.T) {
+	d := t.TempDir()
+	os.WriteFile(filepath.Join(d, "profile.json"), []byte(`{"schema":7,"ignored":[],"panels":[{"id":"ICP"}],"hardware":{"x":1}}`), 0o644)
+	s, _ := Open(d, "old")
+	s.Update(func(p *Profile) bool { return p.SetIgnored("k", "c", "t", true) })
+	b, _ := os.ReadFile(filepath.Join(d, "profile.json"))
+	if !strings.Contains(string(b), `"panels"`) || !strings.Contains(string(b), `"hardware"`) || !strings.Contains(string(b), `"schema": 7`) {
+		t.Fatalf("lost fields: %s", b)
+	}
+}
+
+// An old file is upgraded, with a copy before.
+func TestMigrationCopy(t *testing.T) {
+	d := t.TempDir()
+	os.WriteFile(filepath.Join(d, "profile.json"), []byte(`{"savedBy":"hand"}`), 0o644)
+	s, _ := Open(d, "new")
+	if s.Notice == "" {
+		t.Error("no notice")
+	}
+	if _, err := os.Stat(filepath.Join(d, "history", "before-schema-1.json")); err != nil {
+		t.Error("no copy before upgrade")
+	}
+	var doc map[string]any
+	b, _ := os.ReadFile(filepath.Join(d, "profile.json"))
+	json.Unmarshal(b, &doc)
+	if doc["schema"].(float64) != Schema {
+		t.Errorf("schema %v", doc["schema"])
+	}
+}
+
+func TestUnreadableKept(t *testing.T) {
+	d := t.TempDir()
+	os.WriteFile(filepath.Join(d, "profile.json"), []byte(`{broken`), 0o644)
+	s, _ := Open(d, "v")
+	if s.Notice == "" || len(s.History()) != 1 {
+		t.Errorf("notice %q history %v", s.Notice, s.History())
+	}
+}
+
+func TestHistoryPrunedAndRestore(t *testing.T) {
+	d := t.TempDir()
+	s, _ := Open(d, "v")
+	for i := 0; i < KeepHistory+5; i++ {
+		n := i
+		s.Update(func(p *Profile) bool { return p.SetIgnored("k", "c", string(rune('A'+n)), true) })
+	}
+	h := s.History()
+	if len(h) != KeepHistory {
+		t.Fatalf("history %d", len(h))
+	}
+	if err := s.Restore(h[len(h)-1]); err != nil {
+		t.Fatal(err)
+	}
+	if n := len(s.Get().Ignored); n >= KeepHistory+5 {
+		t.Errorf("restore kept %d", n)
+	}
+}
+
+func TestConflictCopy(t *testing.T) {
+	d := t.TempDir()
+	s, _ := Open(d, "v")
+	s.Update(func(p *Profile) bool { return p.SetIgnored("k", "c", "1", true) })
+	// another PC writes the synced file
+	os.WriteFile(filepath.Join(d, "profile.json"), []byte(`{"schema":1,"ignored":[]}`), 0o644)
+	s.Update(func(p *Profile) bool { return p.SetIgnored("k", "c", "2", true) })
+	found := false
+	for _, h := range s.History() {
+		if strings.HasPrefix(h, "conflict-") {
+			found = true
+		}
+	}
+	if !found {
+		t.Error("no conflict copy")
+	}
+}
+
+func TestMoveExportImport(t *testing.T) {
+	a, b := t.TempDir(), t.TempDir()
+	s, _ := Open(a, "v")
+	s.Update(func(p *Profile) bool { return p.SetIgnored("k", "c", "x", true) })
+	if adopted, err := s.MoveTo(b); err != nil || adopted {
+		t.Fatal(adopted, err)
+	}
+	if _, err := os.Stat(filepath.Join(b, "profile.json")); err != nil {
+		t.Fatal("not moved")
+	}
+	var buf bytes.Buffer
+	s.Export(&buf)
+	s.Update(func(p *Profile) bool { return p.SetIgnored("k", "c", "x", false) })
+	if err := s.Import(buf.Bytes()); err != nil {
+		t.Fatal(err)
+	}
+	if !s.Get().IsIgnored("k", "c", "x") {
+		t.Error("import")
+	}
+	if err := s.Import([]byte("hello")); err == nil {
+		t.Error("garbage accepted")
+	}
+	// moving onto a folder that already has a profile adopts it
+	c := t.TempDir()
+	os.WriteFile(filepath.Join(c, "profile.json"), []byte(`{"schema":1,"ignored":[{"keyFile":"other","code":"c","title":"y"}]}`), 0o644)
+	if adopted, _ := s.MoveTo(c); !adopted || !s.Get().IsIgnored("other", "c", "y") {
+		t.Error("existing profile not adopted")
+	}
+}
+
+// Every profile saved by a published version must open in this one, with
+// nothing lost. Add the file of each new version to testdata.
+func TestPreviousVersionsOpen(t *testing.T) {
+	files, _ := filepath.Glob("testdata/profile-*.json")
+	if len(files) == 0 {
+		t.Fatal("no previous profiles in testdata")
+	}
+	for _, f := range files {
+		d := t.TempDir()
+		b, _ := os.ReadFile(f)
+		os.WriteFile(filepath.Join(d, "profile.json"), b, 0o644)
+		s, err := Open(d, "test")
+		if err != nil {
+			t.Fatalf("%s: %v", f, err)
+		}
+		p := s.Get()
+		if len(p.Ignored) == 0 || !p.IsIgnored("BMS - Auto.key", "switch-toggle", "Safety Lever — toggle command on a button") {
+			t.Errorf("%s: reviewed findings lost: %+v", f, p.Ignored)
+		}
+	}
+}

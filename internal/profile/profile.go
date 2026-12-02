@@ -1,0 +1,466 @@
+// Package profile keeps the user's work (reviewed findings today; panels,
+// learned switches and hardware IDs in the next steps) so that it survives
+// every new version of Glass Forge.
+//
+// Files, in the profile folder (local data folder, or a folder synced by
+// OneDrive, Google Drive, Dropbox, a NAS…):
+//
+//	profile.json             the profile, written atomically (temp + rename)
+//	history/profile-<time>.json   the previous 30 versions, one per save
+//	history/before-schema-<n>.json  copy taken before a format upgrade (kept)
+//	history/conflict-<time>.json    a copy changed by another PC meanwhile
+//
+// Compatibility rules:
+//   - Schema is the format number. A file with an older schema is upgraded
+//     by Migrate, after a copy in history.
+//   - A file written by a NEWER version (higher schema) is read as is: the
+//     fields this version does not know are kept and written back unchanged.
+//   - Unknown fields are never dropped (Extra), whatever the version.
+package profile
+
+import (
+	"archive/zip"
+	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"log"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
+// Schema is the format written by this version.
+const Schema = 1
+
+// KeepHistory is the number of previous versions kept.
+const KeepHistory = 30
+
+// Ignored is a finding the user marked as intended: hidden from the report
+// as long as the same finding comes back for the same key file.
+type Ignored struct {
+	KeyFile string    `json:"keyFile"`
+	Code    string    `json:"code"`
+	Title   string    `json:"title"`
+	At      time.Time `json:"at"`
+}
+
+// Profile is the user's work.
+type Profile struct {
+	Schema  int       `json:"schema"`
+	SavedBy string    `json:"savedBy"` // app version
+	SavedOn string    `json:"savedOn"` // computer name
+	SavedAt time.Time `json:"savedAt"`
+	Ignored []Ignored `json:"ignored"`
+
+	// Extra holds the top-level fields this version does not know (written
+	// by a newer version): kept and written back unchanged.
+	Extra map[string]json.RawMessage `json:"-"`
+}
+
+var known = map[string]bool{"schema": true, "savedBy": true, "savedOn": true, "savedAt": true, "ignored": true}
+
+// MarshalJSON writes the known fields and Extra.
+func (p Profile) MarshalJSON() ([]byte, error) {
+	type plain Profile
+	b, err := json.Marshal(plain(p))
+	if err != nil || len(p.Extra) == 0 {
+		return b, err
+	}
+	m := map[string]json.RawMessage{}
+	json.Unmarshal(b, &m)
+	for k, v := range p.Extra {
+		if !known[k] {
+			m[k] = v
+		}
+	}
+	return json.Marshal(m)
+}
+
+// UnmarshalJSON reads the known fields and keeps the others in Extra.
+func (p *Profile) UnmarshalJSON(b []byte) error {
+	type plain Profile
+	var q plain
+	if err := json.Unmarshal(b, &q); err != nil {
+		return err
+	}
+	m := map[string]json.RawMessage{}
+	if err := json.Unmarshal(b, &m); err != nil {
+		return err
+	}
+	*p = Profile(q)
+	p.Extra = nil
+	for k, v := range m {
+		if !known[k] {
+			if p.Extra == nil {
+				p.Extra = map[string]json.RawMessage{}
+			}
+			p.Extra[k] = v
+		}
+	}
+	return nil
+}
+
+// IsIgnored reports whether the finding is marked as intended.
+func (p Profile) IsIgnored(keyFile, code, title string) bool {
+	for _, i := range p.Ignored {
+		if strings.EqualFold(i.KeyFile, keyFile) && i.Code == code && i.Title == title {
+			return true
+		}
+	}
+	return false
+}
+
+// SetIgnored marks or unmarks a finding; it reports whether it changed.
+func (p *Profile) SetIgnored(keyFile, code, title string, on bool) bool {
+	for n, i := range p.Ignored {
+		if strings.EqualFold(i.KeyFile, keyFile) && i.Code == code && i.Title == title {
+			if on {
+				return false
+			}
+			p.Ignored = append(p.Ignored[:n], p.Ignored[n+1:]...)
+			return true
+		}
+	}
+	if !on {
+		return false
+	}
+	p.Ignored = append(p.Ignored, Ignored{KeyFile: keyFile, Code: code, Title: title, At: time.Now().UTC()})
+	return true
+}
+
+// migrations[n] upgrades a schema-n document to schema n+1. The document is
+// the raw JSON object, so a migration can rename or move any field.
+var migrations = map[int]func(doc map[string]json.RawMessage) error{
+	// 0: files without a schema field (none were published; kept as an
+	// example and for hand-made files).
+	0: func(doc map[string]json.RawMessage) error {
+		if _, ok := doc["ignored"]; !ok {
+			doc["ignored"] = json.RawMessage("[]")
+		}
+		return nil
+	},
+}
+
+// Migrate upgrades doc to Schema. It returns the schema found.
+func Migrate(doc map[string]json.RawMessage) (from int, err error) {
+	if raw, ok := doc["schema"]; ok {
+		if err := json.Unmarshal(raw, &from); err != nil {
+			return 0, fmt.Errorf("schema: %w", err)
+		}
+	}
+	for v := from; v < Schema; v++ {
+		m := migrations[v]
+		if m == nil {
+			return from, fmt.Errorf("no upgrade from format %d", v)
+		}
+		if err := m(doc); err != nil {
+			return from, fmt.Errorf("upgrade from format %d: %w", v, err)
+		}
+		doc["schema"] = json.RawMessage(fmt.Sprint(v + 1))
+	}
+	return from, nil
+}
+
+// Store is a profile folder.
+type Store struct {
+	mu      sync.Mutex
+	dir     string
+	version string
+	prof    Profile
+	sum     [32]byte // hash of profile.json as last read or written
+	Notice  string   // what happened at load, for the page ("" = nothing)
+}
+
+// Open loads (or creates) the profile in dir. version is the app version
+// written in savedBy.
+func Open(dir, version string) (*Store, error) {
+	s := &Store{dir: dir, version: version}
+	if err := os.MkdirAll(filepath.Join(dir, "history"), 0o755); err != nil {
+		return nil, err
+	}
+	return s, s.load()
+}
+
+func (s *Store) path() string { return filepath.Join(s.dir, "profile.json") }
+
+func (s *Store) load() error {
+	b, err := os.ReadFile(s.path())
+	if errors.Is(err, os.ErrNotExist) {
+		s.prof = Profile{Schema: Schema, Ignored: []Ignored{}}
+		log.Printf("profile: new profile in %s", s.dir)
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	p, from, err := decode(b)
+	if err != nil {
+		// Never overwrite an unreadable profile: keep a copy, start empty.
+		bad := filepath.Join(s.dir, "history", "unreadable-"+stamp()+".json")
+		os.WriteFile(bad, b, 0o644)
+		s.prof = Profile{Schema: Schema, Ignored: []Ignored{}}
+		s.Notice = "Your profile could not be read; a copy was kept in " + bad + "."
+		log.Printf("profile: %v (copy: %s)", err, bad)
+		return nil
+	}
+	s.sum = sha256.Sum256(b)
+	if from < Schema {
+		cp := filepath.Join(s.dir, "history", fmt.Sprintf("before-schema-%d.json", Schema))
+		if _, err := os.Stat(cp); err != nil {
+			os.WriteFile(cp, b, 0o644)
+		}
+		s.prof = p
+		s.Notice = fmt.Sprintf("Your profile was upgraded to the new format (copy of the old one in history).")
+		log.Printf("profile: upgraded from format %d to %d", from, Schema)
+		return s.saveLocked()
+	}
+	if p.Schema > Schema {
+		log.Printf("profile: written by a newer version (format %d, %s): unknown fields kept", p.Schema, p.SavedBy)
+	}
+	s.prof = p
+	log.Printf("profile: %s, format %d, saved by %s on %s, %d reviewed findings", s.path(), p.Schema, p.SavedBy, p.SavedOn, len(p.Ignored))
+	return nil
+}
+
+// decode reads and upgrades a profile file.
+func decode(b []byte) (Profile, int, error) {
+	doc := map[string]json.RawMessage{}
+	if err := json.Unmarshal(b, &doc); err != nil {
+		return Profile{}, 0, err
+	}
+	from, err := Migrate(doc)
+	if err != nil {
+		return Profile{}, from, err
+	}
+	nb, _ := json.Marshal(doc)
+	var p Profile
+	if err := json.Unmarshal(nb, &p); err != nil {
+		return Profile{}, from, err
+	}
+	if p.Ignored == nil {
+		p.Ignored = []Ignored{}
+	}
+	return p, from, nil
+}
+
+// Dir is the profile folder.
+func (s *Store) Dir() string { return s.dir }
+
+// Get returns a copy of the profile.
+func (s *Store) Get() Profile {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p := s.prof
+	p.Ignored = append([]Ignored(nil), s.prof.Ignored...)
+	return p
+}
+
+// Update changes the profile with fn and saves it when fn returns true.
+func (s *Store) Update(fn func(p *Profile) bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !fn(&s.prof) {
+		return nil
+	}
+	return s.saveLocked()
+}
+
+// saveLocked writes profile.json atomically and keeps the previous version
+// in history. A file changed by another computer since it was read is kept
+// as a conflict copy.
+func (s *Store) saveLocked() error {
+	if s.prof.Schema < Schema {
+		s.prof.Schema = Schema
+	}
+	host, _ := os.Hostname()
+	s.prof.SavedBy, s.prof.SavedOn, s.prof.SavedAt = s.version, host, time.Now().UTC()
+	b, err := json.MarshalIndent(s.prof, "", "  ")
+	if err != nil {
+		return err
+	}
+	b = append(b, '\n')
+	if old, err := os.ReadFile(s.path()); err == nil {
+		if sha256.Sum256(old) != s.sum && s.sum != ([32]byte{}) {
+			c := filepath.Join(s.dir, "history", "conflict-"+stamp()+".json")
+			os.WriteFile(c, old, 0o644)
+			log.Printf("profile: changed elsewhere since it was read, copy kept: %s", c)
+		}
+		os.WriteFile(filepath.Join(s.dir, "history", "profile-"+stamp()+".json"), old, 0o644)
+	}
+	tmp := s.path() + ".tmp"
+	if err := os.WriteFile(tmp, b, 0o644); err != nil {
+		return err
+	}
+	if err := os.Rename(tmp, s.path()); err != nil {
+		os.Remove(tmp)
+		return err
+	}
+	s.sum = sha256.Sum256(b)
+	s.pruneLocked()
+	return nil
+}
+
+func (s *Store) pruneLocked() {
+	m, _ := filepath.Glob(filepath.Join(s.dir, "history", "profile-*.json"))
+	sort.Strings(m)
+	for len(m) > KeepHistory {
+		os.Remove(m[0])
+		m = m[1:]
+	}
+}
+
+var seq atomic.Uint32
+
+// stamp is a sortable, unique time for file names (a counter separates
+// saves within the same millisecond).
+func stamp() string {
+	return fmt.Sprintf("%s-%04d", time.Now().Format("20060102-150405.000"), seq.Add(1)%10000)
+}
+
+// History lists the saved versions, newest first.
+func (s *Store) History() []string {
+	m, _ := filepath.Glob(filepath.Join(s.dir, "history", "*.json"))
+	if m == nil {
+		m = []string{}
+	}
+	sort.Sort(sort.Reverse(sort.StringSlice(m)))
+	for i := range m {
+		m[i] = filepath.Base(m[i])
+	}
+	return m
+}
+
+// Restore makes a history file the current profile (the current one goes
+// to history first).
+func (s *Store) Restore(name string) error {
+	name = filepath.Base(name)
+	b, err := os.ReadFile(filepath.Join(s.dir, "history", name))
+	if err != nil {
+		return err
+	}
+	p, _, err := decode(b)
+	if err != nil {
+		return err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.prof = p
+	log.Printf("profile: restored %s", name)
+	return s.saveLocked()
+}
+
+// MoveTo copies the profile and its history to dir and uses it from now
+// on. When dir already holds a profile (another PC synced it), that one is
+// kept and loaded instead, and the current one goes to its history.
+func (s *Store) MoveTo(dir string) (adopted bool, err error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	dir = filepath.Clean(dir)
+	if dir == filepath.Clean(s.dir) {
+		return false, nil
+	}
+	if err := os.MkdirAll(filepath.Join(dir, "history"), 0o755); err != nil {
+		return false, err
+	}
+	old := s.dir
+	hist, _ := filepath.Glob(filepath.Join(old, "history", "*.json"))
+	for _, h := range hist {
+		dst := filepath.Join(dir, "history", filepath.Base(h))
+		if _, err := os.Stat(dst); err != nil {
+			if b, err := os.ReadFile(h); err == nil {
+				os.WriteFile(dst, b, 0o644)
+			}
+		}
+	}
+	cur, _ := json.MarshalIndent(s.prof, "", "  ")
+	s.dir = dir
+	if _, err := os.Stat(s.path()); err == nil {
+		os.WriteFile(filepath.Join(dir, "history", "from-"+safe(old)+"-"+stamp()+".json"), cur, 0o644)
+		s.sum = [32]byte{}
+		if err := s.load(); err != nil {
+			return true, err
+		}
+		log.Printf("profile: now in %s (existing profile adopted)", dir)
+		return true, nil
+	}
+	s.sum = [32]byte{}
+	log.Printf("profile: moved from %s to %s", old, dir)
+	return false, s.saveLocked()
+}
+
+func safe(p string) string {
+	b := []byte(filepath.Base(p))
+	for i, c := range b {
+		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c == '-') {
+			b[i] = '_'
+		}
+	}
+	return string(b)
+}
+
+// Export writes a zip of profile.json and its history.
+func (s *Store) Export(w io.Writer) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	z := zip.NewWriter(w)
+	add := func(name, path string) {
+		b, err := os.ReadFile(path)
+		if err != nil {
+			return
+		}
+		if f, err := z.Create(name); err == nil {
+			f.Write(b)
+		}
+	}
+	add("profile.json", s.path())
+	hist, _ := filepath.Glob(filepath.Join(s.dir, "history", "*.json"))
+	for _, h := range hist {
+		add("history/"+filepath.Base(h), h)
+	}
+	return z.Close()
+}
+
+// Import replaces the profile by the profile.json of a zip made by Export
+// (or a bare profile.json). The current profile goes to history first.
+func (s *Store) Import(data []byte) error {
+	b := data
+	if bytes.HasPrefix(data, []byte("PK")) {
+		z, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
+		if err != nil {
+			return err
+		}
+		b = nil
+		for _, f := range z.File {
+			if f.Name == "profile.json" {
+				r, err := f.Open()
+				if err != nil {
+					return err
+				}
+				b, err = io.ReadAll(io.LimitReader(r, 16<<20))
+				r.Close()
+				if err != nil {
+					return err
+				}
+			}
+		}
+		if b == nil {
+			return errors.New("no profile.json in this zip")
+		}
+	}
+	p, _, err := decode(b)
+	if err != nil {
+		return fmt.Errorf("not a Glass Forge profile: %w", err)
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.prof = p
+	log.Printf("profile: imported (%d reviewed findings)", len(p.Ignored))
+	return s.saveLocked()
+}

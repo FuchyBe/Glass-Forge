@@ -2,3 +2,4 @@ dist/
 *.exe
 # Fabian's files and BMS files: never in the public repo
 testdata/
+*signing*.key

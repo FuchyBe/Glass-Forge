@@ -31,6 +31,8 @@ type Finding struct {
 	Title    string   `json:"title"`
 	Detail   string   `json:"detail"`
 	Lines    []int    `json:"lines,omitempty"` // key file line numbers
+	// Ignored: marked as intended by the user (profile); set by the server.
+	Ignored bool `json:"ignored,omitempty"`
 }
 
 // Device is one DX device with the BMS button range it gets.

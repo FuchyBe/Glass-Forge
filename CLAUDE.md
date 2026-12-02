@@ -33,6 +33,20 @@ Même famille que BMS Glass (`FuchyBe/BMS-CPD`) : Go + page web locale.
 - Glass Forge n'écrit dans `Falcon BMS User.cfg` qu'au-dessus de la ligne
   `LAUNCHER OVERRIDES BEGIN HERE`, comme Glass.
 
+## Versions, profil, logs (depuis l'alpha.2)
+
+- **Profil** (`internal/profile`) : le travail de l'utilisateur, format
+  numéroté (`Schema`). Tout changement de format = une migration dans
+  `migrations` + un test qui ouvre un profil de la version précédente. Les
+  champs inconnus ne sont jamais perdus. Chaque beta est testée sur le profil
+  de la précédente avant l'envoi.
+- **Réglages** propres au PC : `settings.json` ; logs : `logs\` (10 sessions),
+  rapport de debug zip depuis Settings.
+- **Mise à jour** : `docs/signature-mises-a-jour.md` (clés propres à Forge,
+  `tools/release.sh` prépare, `tools/publish.sh` publie après accord).
+- **Manuel** : `web/manual/` (servi par l'appli, bouton Help) et PDF
+  imprimé par `tools/manual/pdf.py` à chaque version.
+
 ## Agents : modèle et effort selon la tâche
 
 Même table que BMS Glass : recherche simple → haiku/low ; code d'une

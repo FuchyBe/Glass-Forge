@@ -1,9 +1,10 @@
-// Package web holds the pages served by Glass Forge.
+// Package web holds the pages served by Glass Forge: the app page and the
+// manual (web/manual, also printed to PDF for each release).
 package web
 
-import _ "embed"
+import "embed"
 
-// Index is the troubleshoot page.
+// Files are index.html and manual/.
 //
-//go:embed index.html
-var Index []byte
+//go:embed index.html manual
+var Files embed.FS

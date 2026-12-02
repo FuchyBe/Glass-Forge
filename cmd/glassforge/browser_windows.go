@@ -12,3 +12,5 @@ func openBrowser(url string) error {
 	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
 	return c.Start()
 }
+
+func openFolder(dir string) error { return exec.Command("explorer", dir).Start() }
