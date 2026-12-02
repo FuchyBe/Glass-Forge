@@ -6,9 +6,16 @@
 # Go version and flags (the build is reproducible), refuses to publish if its
 # SHA-256 differs from the signed manifest, then creates the release with the
 # exe, the manual, the manifest, its signature and the testers' zip.
-# A tag is pushed only with Fabian's approval (CLAUDE.md).
+# Started by Fabian (approval, CLAUDE.md): Actions › release › Run workflow,
+# pick the branch, type the version (e.g. 0.1.0-alpha.4). A pushed tag v*
+# starts it too. The tag is created by the release on the chosen commit.
 name: release
 on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to publish, e.g. 0.1.0-alpha.4 (releases/v<version>/ must exist on the branch)'
+        required: true
   push:
     tags: ['v*']
 permissions:
@@ -24,7 +31,9 @@ jobs:
       - name: Build and check against the signed manifest
         run: |
           set -euo pipefail
-          TAG="$GITHUB_REF_NAME"; V="${TAG#v}"; D="releases/$TAG"
+          if [ -n "${{ inputs.version }}" ]; then TAG="v${{ inputs.version }}"; else TAG="$GITHUB_REF_NAME"; fi
+          V="${TAG#v}"; D="releases/$TAG"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
           for f in beta.json beta.json.sig Glass-Forge-Manual.pdf; do test -f "$D/$f" || { echo "missing $D/$f"; exit 1; }; done
           test "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["version"])' "$D/beta.json")" = "$V"
           go test ./internal/... ./cmd/...
@@ -45,5 +54,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          V="${GITHUB_REF_NAME#v}"
-          gh release create "$GITHUB_REF_NAME" out/* --title "Glass Forge $V" --notes-file notes.txt --latest
+          gh release create "$TAG" out/* --target "$GITHUB_SHA" --title "Glass Forge ${TAG#v}" --notes-file notes.txt --latest
