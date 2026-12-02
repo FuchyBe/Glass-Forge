@@ -53,4 +53,4 @@ cp "$OUT/beta.json" "$OUT/beta.json.sig" "releases/$TAG/"
 echo
 echo "Ready in $OUT and releases/$TAG (not published):"
 ls -la "$OUT"
-echo "Publish only with Fabian's approval: commit releases/$TAG, push, then git tag $TAG && git push origin $TAG"
+echo "Publish only with Fabian's approval: commit and push releases/$TAG, then GitHub › Actions › release › Run workflow (branch, version ${TAG#v})"
