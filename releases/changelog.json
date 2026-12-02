@@ -1,0 +1,7 @@
+[
+  {
+    "version": "0.1.0-alpha.2",
+    "date": "2026-12-02",
+    "notes": "First release with built-in updates. Your work is saved in a profile kept by every new version (synced folder, export/import, 30 previous versions). Mark findings as intended. Debug log and debug report. User manual (Help button and PDF)."
+  }
+]
