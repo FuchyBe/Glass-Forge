@@ -54,8 +54,8 @@ type Rule struct {
 	Index int    `json:"index"` // axis index (0-based) or button index (0-based)
 
 	// Range: axis value from -1 to 1, as Joystick Gremlin counts it.
-	Lo   float64 `json:"lo,omitempty"`
-	Hi   float64 `json:"hi,omitempty"`
+	Lo float64 `json:"lo,omitempty"`
+	Hi float64 `json:"hi,omitempty"`
 	// From, as Joystick Gremlin's direction: "" anywhere; "above": pressed
 	// when the axis, inside the range, moves up; "below": when it moves down
 	// (on entry, or later inside the range). Checked against a user's key
