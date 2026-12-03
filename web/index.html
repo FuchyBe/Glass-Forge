@@ -46,7 +46,7 @@ aside{flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:12px;pad
 .track.sim{cursor:pointer}
 .ax .ai{grid-column:2/4;font-size:12.5px;display:flex;flex-direction:column;gap:2px}
 .ax .ai .w{color:var(--warn)}.ax .ai .ok{color:var(--ok)}.ax .ai .e{color:var(--err)}
-.vrow{display:grid;grid-template-columns:14px minmax(140px,220px) minmax(120px,1fr) minmax(160px,1.4fr);gap:4px 10px;align-items:center;font-size:13px}
+.vrow{display:grid;grid-template-columns:14px minmax(140px,220px) minmax(120px,1fr) minmax(160px,1.4fr) auto;gap:4px 10px;align-items:center;font-size:13px}
 .vdot{width:10px;height:10px;border-radius:50%;background:#2a3640}.vdot.on{background:var(--ok)}
 .vmap{display:grid;grid-template-columns:minmax(160px,1fr) 70px minmax(200px,1.3fr) auto;gap:6px 10px;align-items:center}
 .card.muted{opacity:.6;background:#13171b;border-color:var(--line)}
@@ -970,13 +970,14 @@ function drawVirt() {
     h += '<div class="kv">' + vs.rules.length + ' rules' + (vs.source ? ' imported from ' + esc(vs.source) : '') + '</div>';
     for (const g of vGroups(vs.rules)) {
       const on = g.rules.some(r => r.active);
-      h += '<div class="vrow"><span class="vdot' + (on ? ' on' : '') + '"></span><span>' + esc(g.where) + ' · ' + g.input + ' ' + (g.index + 1) + '</span><span>' + esc(g.name || '') + '</span><span class="kv">' + esc(vDesc(g)) + (g.rules[0].note ? ' (' + esc(g.rules[0].note) + ')' : '') + '</span></div>';
+      h += '<div class="vrow"><span class="vdot' + (on ? ' on' : '') + '"></span><span>' + esc(g.where) + ' · ' + g.input + ' ' + (g.index + 1) + '</span><span>' + esc(g.name || '') + '</span><span class="kv">' + esc(vDesc(g)) + (g.rules[0].note ? ' (' + esc(g.rules[0].note) + ')' : '') + '</span><button class="link" data-vdel="' + esc(g.rules.map(r => r.id).join(',')) + '">Delete</button></div>';
     }
   } else if (!vs.pending) h += '<div class="kv">No virtual control. If you use Joystick Gremlin, import its profile: Glass Forge shows its rules on your boards and can run them instead of Gremlin.</div>';
   $('virt').innerHTML = h;
   if ($('ven')) $('ven').onclick = async () => { await post('/api/virtual/set', {enabled: !vs.enabled}); loadVirt(); };
   if ($('vdev')) $('vdev').onchange = async () => { await post('/api/virtual/set', {vjoy: +$('vdev').value}); loadVirt(); };
   if ($('vclr')) $('vclr').onclick = async () => { if (confirm('Delete every virtual control?')) { await post('/api/virtual/set', {clear: true}); loadVirt(); } };
+  $('virt').querySelectorAll('[data-vdel]').forEach(b => b.onclick = async () => { await post('/api/virtual/set', {delete: b.dataset.vdel.split(',')}); loadVirt(); });
   $('virt').querySelectorAll('[data-vsel]').forEach(sel => sel.onchange = async () => { await post('/api/virtual/assign', {guid: sel.dataset.vsel, board: sel.value}); loadVirt(); });
   $('virt').querySelectorAll('[data-vid]').forEach(b => b.onclick = () => { vIdent = b.dataset.vid; drawVirt(); });
   if ($('vapply')) $('vapply').onclick = async () => { const r = await post('/api/virtual/apply'); if (!r.ok) { alert(await apiErr(r)); return; } loadVirt(); };

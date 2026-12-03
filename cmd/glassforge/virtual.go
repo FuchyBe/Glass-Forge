@@ -376,7 +376,7 @@ func (in *inputs) apiVirtualSet(w http.ResponseWriter, r *http.Request) {
 	var b struct {
 		Enabled *bool  `json:"enabled"`
 		VJoy    int    `json:"vjoy"`
-		Delete  string `json:"delete"`
+		Delete  []string `json:"delete"`
 		Clear   bool   `json:"clear"`
 	}
 	if err := readJSON(w, r, &b); err != nil {
@@ -397,10 +397,10 @@ func (in *inputs) apiVirtualSet(w http.ResponseWriter, r *http.Request) {
 		if b.Clear {
 			c.Rules, c.Source, c.Enabled = nil, "", false
 		}
-		if b.Delete != "" {
+		if len(b.Delete) > 0 {
 			var keep []virt.Rule
 			for _, ru := range c.Rules {
-				if ru.ID != b.Delete {
+				if !contains(b.Delete, ru.ID) {
 					keep = append(keep, ru)
 				}
 			}
