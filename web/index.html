@@ -46,6 +46,9 @@ aside{flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:12px;pad
 .track.sim{cursor:pointer}
 .ax .ai{grid-column:2/4;font-size:12.5px;display:flex;flex-direction:column;gap:2px}
 .ax .ai .w{color:var(--warn)}.ax .ai .ok{color:var(--ok)}.ax .ai .e{color:var(--err)}
+.vrow{display:grid;grid-template-columns:14px minmax(140px,220px) minmax(120px,1fr) minmax(160px,1.4fr);gap:4px 10px;align-items:center;font-size:13px}
+.vdot{width:10px;height:10px;border-radius:50%;background:#2a3640}.vdot.on{background:var(--ok)}
+.vmap{display:grid;grid-template-columns:minmax(160px,1fr) 70px minmax(200px,1.3fr) auto;gap:6px 10px;align-items:center}
 .card.muted{opacity:.6;background:#13171b;border-color:var(--line)}
 .oks{padding:14px 16px;border-radius:10px;background:#121a15;border:1px solid #234030;color:#aab6c0;font-size:13px;line-height:1.9}
 .oks span{color:var(--ok)}
@@ -237,6 +240,8 @@ table.ht td.d{color:var(--warn)}table.ht td.same{color:var(--ok)}
     <div id="issues" style="display:flex;flex-direction:column;gap:8px"></div>
     <div class="row"><div class="label">Axes</div><span class="kv">Read only: shown as BMS reads them (axismapping.dat, Invert boxes of the Alternative Launcher).</span><span class="grow"></span><button class="small" id="axreset">Reset</button></div>
     <div id="axes" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="row"><div class="label">Virtual controls</div><span class="kv">Rules that turn a potentiometer, a long press or a button into vJoy buttons or keys, as Joystick Gremlin does.</span><span class="grow"></span><button class="small" id="vimp">Import Joystick Gremlin profile…</button><input type="file" id="vfile" accept=".xml" hidden></div>
+    <div id="virt" style="display:flex;flex-direction:column;gap:8px"></div>
     <div class="label">Live</div>
     <div id="hits"></div>
   </div>
@@ -571,7 +576,7 @@ async function openSwitch(family, startLearning) {
 function startStream() {
   if (es) return;
   es = new EventSource('/api/input/stream');
-  es.onmessage = ev => { const h = JSON.parse(ev.data); if (h.axes) { axisFrame(h.axes); return; } cockpitHit(h); if (!$('tab-inputs').hidden || inState) { addHit(h); onHit(h); } };
+  es.onmessage = ev => { const h = JSON.parse(ev.data); if (h.axes) { axisFrame(h.axes); return; } virtHit(h); cockpitHit(h); if (!$('tab-inputs').hidden || inState) { addHit(h); onHit(h); } };
 }
 // Live feedback on the cockpit: the switch (panel view) or its panel (full
 // view) lights up when one of its buttons is pressed or released.
@@ -817,6 +822,7 @@ async function loadInputs() {
   $('hits').innerHTML = '';
   (inState.recent || []).forEach(addHit);
   loadAxes();
+  loadVirt();
   startStream();
 }
 // Axes: one bar per axis, as BMS reads it, and the problems seen live.
@@ -915,6 +921,98 @@ setInterval(() => { // an axis held still sends nothing: finish the check here
   const [dev, i] = axChk.key.split('|'), [d, a] = axFind(dev, +i);
   if (a) { stepChk(a); drawAxis(d, a); }
 }, 200);
+// Virtual controls (vJoy / keys): import of a Joystick Gremlin profile, rules, live state.
+let vs = null, vIdent = null;
+async function loadVirt() {
+  vs = await (await fetch('/api/virtual')).json();
+  drawVirt();
+}
+const vOut = o => o.scan ? 'key ' + o.scan : 'vJoy ' + o.button;
+function vGroups(rules) {
+  const g = new Map();
+  for (const r of rules) {
+    const k = r.board + '|' + r.input + '|' + r.index + '|' + r.kind;
+    if (!g.has(k)) g.set(k, {where: r.where || 'board not plugged', name: r.name, input: r.input, index: r.index, kind: r.kind, rules: []});
+    g.get(k).rules.push(r);
+  }
+  return [...g.values()];
+}
+function vDesc(g) {
+  const r0 = g.rules[0];
+  if (g.kind === 'range') {
+    const up = new Set(), down = new Set(), any = new Set();
+    g.rules.forEach(r => (r.from === 'above' ? up : r.from === 'below' ? down : any).add(vOut(r.out)));
+    const parts = [];
+    if (up.size) parts.push('turned up: ' + [...up].join(', '));
+    if (down.size) parts.push('turned down: ' + [...down].join(', '));
+    if (any.size) parts.push('held in range: ' + [...any].join(', '));
+    return (g.rules.length > 2 ? Math.round(g.rules.length / (up.size && down.size ? 2 : 1)) + ' steps, ' : '') + parts.join(' · ');
+  }
+  if (g.kind === 'tempo') return 'short press: ' + ((r0.short || []).map(vOut).join(', ') || 'nothing') + ' · long press (' + (r0.delayMs / 1000) + ' s): ' + ((r0.long || []).map(vOut).join(', ') || 'nothing');
+  return 'sends ' + g.rules.map(r => vOut(r.out)).join(', ');
+}
+function drawVirt() {
+  if (!vs) return;
+  const st = vs.status || {};
+  let h = '';
+  if (vs.pending) h += drawVPending(vs.pending);
+  const stTxt = !vs.enabled ? 'Off: the rules do not run. Joystick Gremlin (if any) keeps working.' :
+    st.state === 'own' ? 'Running on vJoy device ' + st.device + ' (' + st.buttons + ' buttons). Glass Forge keeps running when you close this page, until you click Stop or Quit.' :
+    (st.error || 'vJoy not available.');
+  h += '<div class="row"><span class="kv">' + esc(stTxt) + '</span><span class="grow"></span>' +
+    (vs.rules.length ? 'vJoy device <select id="vdev">' + Array.from({length: 16}, (_, i) => '<option' + (i + 1 === vs.vjoy ? ' selected' : '') + '>' + (i + 1) + '</option>').join('') + '</select> ' +
+    '<button class="small" id="ven">' + (vs.enabled ? 'Stop' : 'Run the rules') + '</button> <button class="small" id="vclr">Delete all</button>' : '') + '</div>';
+  if (vs.enabled && st.state && st.state !== 'own') h += '<div class="msg">' + esc(st.error || 'vJoy device not available') + '</div>';
+  if (vs.unbound.length) h += '<div class="axdev"><b>vJoy buttons no line of your key file reads</b><div class="kv">The rules press them, but BMS does nothing with them: learn them on the Cockpit page, or check the rule.</div>' +
+    vs.unbound.map(u => '<div>vJoy ' + u.button + ' (BMS ' + u.bms + '): ' + esc(u.rules.join(', ')) + '</div>').join('') + '</div>';
+  else if (vs.rules.length && !vs.vjoyInSorting) h += '<div class="kv">vJoy is not in DeviceSorting.txt yet: start BMS once with vJoy on, to check the key file against the rules.</div>';
+  if (vs.rules.length) {
+    h += '<div class="kv">' + vs.rules.length + ' rules' + (vs.source ? ' imported from ' + esc(vs.source) : '') + '</div>';
+    for (const g of vGroups(vs.rules)) {
+      const on = g.rules.some(r => r.active);
+      h += '<div class="vrow"><span class="vdot' + (on ? ' on' : '') + '"></span><span>' + esc(g.where) + ' · ' + g.input + ' ' + (g.index + 1) + '</span><span>' + esc(g.name || '') + '</span><span class="kv">' + esc(vDesc(g)) + (g.rules[0].note ? ' (' + esc(g.rules[0].note) + ')' : '') + '</span></div>';
+    }
+  } else if (!vs.pending) h += '<div class="kv">No virtual control. If you use Joystick Gremlin, import its profile: Glass Forge shows its rules on your boards and can run them instead of Gremlin.</div>';
+  $('virt').innerHTML = h;
+  if ($('ven')) $('ven').onclick = async () => { await post('/api/virtual/set', {enabled: !vs.enabled}); loadVirt(); };
+  if ($('vdev')) $('vdev').onchange = async () => { await post('/api/virtual/set', {vjoy: +$('vdev').value}); loadVirt(); };
+  if ($('vclr')) $('vclr').onclick = async () => { if (confirm('Delete every virtual control?')) { await post('/api/virtual/set', {clear: true}); loadVirt(); } };
+  $('virt').querySelectorAll('[data-vsel]').forEach(sel => sel.onchange = async () => { await post('/api/virtual/assign', {guid: sel.dataset.vsel, board: sel.value}); loadVirt(); });
+  $('virt').querySelectorAll('[data-vid]').forEach(b => b.onclick = () => { vIdent = b.dataset.vid; drawVirt(); });
+  if ($('vapply')) $('vapply').onclick = async () => { const r = await post('/api/virtual/apply'); if (!r.ok) { alert(await apiErr(r)); return; } loadVirt(); };
+  if ($('vcancel')) $('vcancel').onclick = async () => { vIdent = null; await post('/api/virtual/cancel'); loadVirt(); };
+}
+function drawVPending(p) {
+  const im = p.import;
+  let h = '<div class="axdev"><b>Joystick Gremlin profile ' + esc(p.file || '') + '</b><div class="kv">' + im.rules.length + ' rules on ' + im.devices.length + ' devices. Say which board each device is: pick it, or click Identify and press any button on it. Nothing runs until you click Run the rules.</div><div class="vmap">';
+  for (const d of im.devices) {
+    const cur = p.assign[d.guid] || '';
+    h += '<span><b>' + esc(d.label || d.name) + '</b> <span class="kv">' + esc(d.name) + '</span></span><span class="kv">' + d.rules + ' rules</span>' +
+      '<select data-vsel="' + esc(d.guid) + '"><option value=""' + (cur ? '' : ' selected') + '>— which board? —</option><option value="-"' + (cur === '-' ? ' selected' : '') + '>Skip this device</option>' +
+      vs.boards.map(b => '<option value="' + esc(b.identity) + '"' + (cur === b.identity ? ' selected' : '') + '>' + esc((b.label ? b.label + ' — ' : '') + b.product + (b.connected ? '' : ' (not plugged)')) + '</option>').join('') + '</select>' +
+      (vIdent === d.guid ? '<span class="ok">Press a button on it…</span>' : '<button class="link" data-vid="' + esc(d.guid) + '">Identify</button>');
+  }
+  h += '</div>';
+  if (im.skipped.length) h += '<div class="kv">Not carried over: ' + esc(im.skipped.join('; ')) + '</div>';
+  h += '<div class="row"><button class="primary" id="vapply">Save the rules</button><button class="small" id="vcancel">Cancel</button></div></div>';
+  return h;
+}
+function virtHit(h) { // Identify: the next press names the board
+  if (!vIdent || h.kind !== 'button' || h.value !== 1 || !vs) return;
+  const b = vs.boards.find(b => b.id === h.device);
+  if (!b) return;
+  const g = vIdent; vIdent = null;
+  post('/api/virtual/assign', {guid: g, board: b.identity}).then(loadVirt);
+}
+$('vimp').onclick = () => $('vfile').click();
+$('vfile').onchange = async () => {
+  const f = $('vfile').files[0]; if (!f) return;
+  $('vfile').value = '';
+  const r = await fetch('/api/virtual/import?name=' + encodeURIComponent(f.name), {method: 'POST', body: f});
+  if (!r.ok) { alert(await apiErr(r)); return; }
+  loadVirt();
+};
+setInterval(() => { if (vs && vs.enabled && !$('tab-inputs').hidden) loadVirt(); }, 700);
 $('axreset').onclick = async () => { await post('/api/input/axes/reset'); axChk = null; loadAxes(); };
 function drawBoards() {
   const bpd = inState.buttonsPerDevice;

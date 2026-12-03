@@ -46,7 +46,11 @@ Un testeur garde toujours sa solution actuelle (son .key, Helios…) :
 - rien chez Helios ni chez les autres outils ;
 - **jamais d'écriture dans les fichiers de l'Alternative Launcher** (décision
   de Fabian, 02/12/2026) : `Setup.v100.*.xml`, `axismapping.dat`,
-  `BMS - Auto.key` et les lignes LAUNCHER OVERRIDE sont lus, jamais écrits.
+  `BMS - Auto.key` et les lignes LAUNCHER OVERRIDE sont lus, jamais écrits ;
+- contrôles virtuels (vJoy, `internal/virt`) : éteints par défaut, jamais de
+  prise d'un périphérique vJoy tenu par un autre programme (Gremlin). Un
+  pilote tiers (vJoy) est acceptable s'il simplifie la vie (Fabian,
+  03/12/2026) ; Glass Forge n'en installe aucun lui-même.
 
 ## Versions, profil, logs (depuis l'alpha.2)
 

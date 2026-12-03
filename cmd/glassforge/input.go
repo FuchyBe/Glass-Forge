@@ -36,10 +36,11 @@ type inputs struct {
 	watch  *axes.Watch
 	amap   *axes.Mapping // axismapping.dat, nil when absent
 	cfgDir string
+	virt   *virtual
 }
 
 func newInputs(prof *profile.Store, sim bool) *inputs {
-	in := &inputs{mon: live.New(live.Config{}), subs: map[chan []byte]bool{}, prof: prof, watch: axes.NewWatch()}
+	in := &inputs{mon: live.New(live.Config{}), subs: map[chan []byte]bool{}, prof: prof, watch: axes.NewWatch(), virt: newVirtual(sim)}
 	var err error
 	if sim {
 		in.sim = hwinput.NewSim()
@@ -64,6 +65,7 @@ func (in *inputs) start() {
 		go in.loop()
 		go in.axisFrames()
 	}
+	in.virt.apply(in.prof.Get())
 }
 
 // configure loads the BMS side for the monitor: DeviceSorting, the two
@@ -90,6 +92,7 @@ func (in *inputs) configure(base, keyName string) {
 	in.mu.Lock()
 	in.amap, in.cfgDir = am, cfgDir
 	in.mu.Unlock()
+	in.virt.setConfig(srt, c.Int("g_nButtonsPerDevice", 32), kf)
 	in.mon.SetConfig(live.Config{Sorting: srt, ButtonsPerDev: c.Int("g_nButtonsPerDevice", 32), ShiftMagnitude: c.Int("g_nHotasPinkyShiftMagnitude", 256), Key: kf})
 	if in.sim != nil && len(in.sim.Devices()) == 0 {
 		in.plugSimFrom(srt, c.Int("g_nButtonsPerDevice", 32))
@@ -120,6 +123,7 @@ func (in *inputs) plugSimFrom(srt []devsort.Device, buttons int) {
 func (in *inputs) refreshDevices() {
 	ds := in.src.Devices()
 	in.mon.SetDevices(ds)
+	in.virt.setDevices(ds)
 	now := time.Now().UTC()
 	in.prof.Update(func(p *profile.Profile) bool {
 		ch := false
@@ -142,6 +146,7 @@ func (in *inputs) loop() {
 		if e.Kind == hwinput.Disconnect {
 			in.watch.Forget(e.DeviceID)
 		}
+		in.virt.feed(e)
 		if e.Kind == hwinput.Axis {
 			in.watch.Feed(e.DeviceID, e.Index, e.Value, e.Time)
 			continue // sent by axisFrames, 20 times a second at most

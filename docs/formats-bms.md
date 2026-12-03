@@ -80,3 +80,18 @@ Relevés sur BMS 4.38.2 (installation de Fabian, 02/12/2026).
   Brakes, Trims ; vues (7.01) = FOV, Camera Distance.
 - Le throttle porte deux repères (rouge = idle, vert = AB) : les crans
   idle_detent / afterburner_detent de DeviceBindings.
+
+## vJoy et Joystick Gremlin (profil d'un utilisateur, 03/12/2026)
+
+- Le bouton vJoy n (1..128) arrive dans BMS en DX n−1 du rang de vJoy dans
+  DeviceSorting (vJoy = GUID produit {BEAD1234-…}, VID 0x1234 PID 0xBEAD).
+- Profil Gremlin (`<profile version="9">`) : `devices/device` (device-guid =
+  GUID d'instance DirectInput, name = nom produit, label) → `mode` → `axis`,
+  `button`, `hat` (id 1-based) → `container` (basic, tempo…) → `action-set`
+  (`remap button= vjoy=`, `map-to-keyboard/key scan-code= extended=`).
+- `virtual-button` d'un axe : plage [lower-limit, upper-limit] sur −1…1 ;
+  direction `above` = déclenché si l'axe entre dans la plage en montant,
+  `below` = en descendant (vérifié sur le .key de l'utilisateur : bouton
+  tourné à fond en bas → plage [−1,−0.9] `below` → SimComm1PowerOff).
+- `tempo` : action-set 1 = appui court, 2 = appui long, `delay` en secondes,
+  `activate-on` press/release.

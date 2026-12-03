@@ -56,7 +56,11 @@ type Rule struct {
 	// Range: axis value from -1 to 1, as Joystick Gremlin counts it.
 	Lo   float64 `json:"lo,omitempty"`
 	Hi   float64 `json:"hi,omitempty"`
-	From string  `json:"from,omitempty"` // "", "above" or "below": side the range must be entered from
+	// From, as Joystick Gremlin's direction: "" anywhere, "above" only when
+	// the axis enters the range while going up (from below it), "below" only
+	// while going down. Checked against the user's key file: a knob turned
+	// fully down enters [-1,-0.9] "below" and switches the radio off.
+	From string `json:"from,omitempty"`
 
 	Out Output `json:"out"` // Range, Remap, Key
 
@@ -197,7 +201,7 @@ func (e *Engine) Axis(board string, i, v int, t time.Time) {
 		case in && !s.active:
 			ok := r.From == ""
 			if s.known {
-				ok = ok || (r.From == "above" && s.last > hi) || (r.From == "below" && s.last < lo)
+				ok = ok || (r.From == "above" && s.last < lo) || (r.From == "below" && s.last > hi)
 			}
 			if ok {
 				s.active = true
@@ -210,7 +214,7 @@ func (e *Engine) Axis(board string, i, v int, t time.Time) {
 			// Jumped over the range between two reports (a narrow step
 			// turned fast): count it as passing through it.
 			up, down := s.last < lo && x > hi, s.last > hi && x < lo
-			if (up && r.From != "above") || (down && r.From != "below") {
+			if (up && r.From != "below") || (down && r.From != "above") {
 				e.pulseLocked([]Output{r.Out})
 			}
 		}

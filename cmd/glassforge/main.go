@@ -136,9 +136,13 @@ func main() {
 		select {
 		case <-s.quit:
 			log.Printf("quit")
+			s.in.virt.shutdown()
 			return
 		case <-tick.C:
 			if idle := s.idle(); idle > 90*time.Second {
+				if s.in.virt.running() {
+					continue // the virtual controls keep Glass Forge running without a page
+				}
 				log.Printf("no page for %s, quit", idle.Round(time.Second))
 				return
 			}

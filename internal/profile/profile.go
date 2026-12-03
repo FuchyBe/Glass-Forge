@@ -25,6 +25,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"glassforge/internal/virt"
 	"io"
 	"log"
 	"os"
@@ -95,13 +96,23 @@ type Profile struct {
 	Boards  []Board         `json:"boards,omitempty"`
 	Learned []LearnedSwitch `json:"learned,omitempty"`
 	BaseKey string          `json:"baseKey,omitempty"` // the user's key file Glass Forge.key is built from
+	Virtual *Virtual        `json:"virtual,omitempty"` // virtual controls (vJoy / keyboard rules)
 
 	// Extra holds the top-level fields this version does not know (written
 	// by a newer version): kept and written back unchanged.
 	Extra map[string]json.RawMessage `json:"-"`
 }
 
-var known = map[string]bool{"schema": true, "savedBy": true, "savedOn": true, "savedAt": true, "ignored": true, "boards": true, "learned": true, "baseKey": true}
+var known = map[string]bool{"schema": true, "savedBy": true, "savedOn": true, "savedAt": true, "ignored": true, "boards": true, "learned": true, "baseKey": true, "virtual": true}
+
+// Virtual holds the virtual controls: rules turning a physical input into a
+// vJoy button or a key (what Joystick Gremlin did), and whether they run.
+type Virtual struct {
+	Enabled bool        `json:"enabled"`
+	VJoy    int         `json:"vjoy"` // vJoy device driven (1..16)
+	Rules   []virt.Rule `json:"rules"`
+	Source  string      `json:"source,omitempty"` // file the rules were imported from
+}
 
 // MarshalJSON writes the known fields and Extra.
 func (p Profile) MarshalJSON() ([]byte, error) {

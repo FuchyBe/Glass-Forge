@@ -477,6 +477,15 @@ table.tests td:last-child{width:60px}
 <tr><td>Sudden jump</td><td>The value leapt by a quarter of its range or more in a few milliseconds: faster than a hand. A worn track, a bad contact or a loose wire.</td></tr>
 <tr><td>Reversed</td><td>Click <b>Check direction</b> on an axis and do what it asks (pull the stick back, full afterburner&hellip;). BMS should read 100 % there. If it reads 0 %, tick or untick <b>Invert</b> for that axis in the Alternative Launcher. For knobs, wheels and brakes Glass Forge only shows what BMS reads at the maximum.</td></tr>
 </table>
+<h3>Virtual controls (vJoy)</h3>
+<p>Some controls need more than a plain button: a potentiometer read as the steps of a rotary knob, a switch at the end of a potentiometer, a short and a long press of one button, a button that sends a key. Joystick Gremlin does this through <b>vJoy</b>, a free virtual joystick. Glass Forge can do it too.</p>
+<ul>
+<li><b>Import Joystick Gremlin profile&hellip;</b> reads your Gremlin <code>.xml</code>. Say which board each Gremlin device is: pick it in the list, or click <b>Identify</b> and press any button on it. Two boards with the same name (two Arduino Leonardo) must be identified. <b>Save the rules</b>.</li>
+<li>Each rule is shown on its board: "9 steps, turned up: vJoy 121, turned down: vJoy 120". A rule that can never trigger is marked.</li>
+<li>Glass Forge checks your key file: a vJoy button the rules press but no line reads is listed, so BMS does nothing with it.</li>
+<li><b>Run the rules</b> drives the vJoy device. Nothing runs before. While Joystick Gremlin holds the vJoy device, Glass Forge says so and sends nothing: close Gremlin first, or pick another vJoy device. While the rules run, Glass Forge keeps running after you close the page; open it again (double-click the exe) to <b>Stop</b> or <b>Quit</b>.</li>
+</ul>
+<p>Glass Forge installs no driver: the rules need vJoy, installed by you (Joystick Gremlin users already have it).</p>
 <p><b>Clear</b> empties the list and the problems. A switch already ON when Glass Forge starts appears only when it moves, or when its board sends its first report.</p>
 <h2 id="numbering" class="pb"><span class="n">8</span>DX button numbering</h2>
 <p>BMS gives every DirectX button a single number. The number depends on the device and on two settings in <code>Falcon BMS User.cfg</code>.</p>
@@ -842,7 +851,7 @@ table.tests td:last-child{width:60px}
 <ul>
   <li><b>Alpha.6 writes at most three files outside its own folder, each only when you click an Apply button that shows the change first:</b> <code>Glass Forge.key</code> in <code>User\Config</code> (section 5); <code>RTTClient.ini</code> in <code>Tools\RTTRemote</code>, only its RTT display lines; <code>Falcon BMS User.cfg</code>, one line above <code>LAUNCHER OVERRIDES BEGIN HERE</code>, only when RTT export is off (section 6). Each file is copied first. Your own key file, Helios files, <code>axismapping.dat</code>, the Alternative Launcher files and every other file are never touched. Glass Forge otherwise writes only in <code>%APPDATA%\GlassForge</code> and next to its exe (during an update).</li>
   <li>It reads your boards without taking them: BMS, Helios and the rest still get every input.</li>
-  <li>No installer, no administrator rights, no driver, no service. To remove it, delete the exe and <code>%APPDATA%\GlassForge</code>.</li>
+  <li>No installer, no administrator rights, no service. Glass Forge installs no driver; only the optional virtual controls use vJoy, if you installed it. To remove it, delete the exe and <code>%APPDATA%\GlassForge</code>.</li>
   <li>The rules for every file Glass Forge writes, now and later: nothing is written without an <b>Apply</b> button that shows the change first; your own key file is never changed (Glass Forge writes its own <code>Glass Forge.key</code>, which BMS uses only if you pick it in Setup &rsaquo; Controllers); every other file is copied before the change, with <b>Restore</b> and <b>Undo everything Glass Forge did</b> (section 10).</li>
 </ul>
 <h3>Limits of alpha.6</h3>

@@ -16,10 +16,10 @@ func TestRangeSteps(t *testing.T) {
 	sim := vout.NewSim()
 	sim.Open(1)
 	e := New(sim, nil)
-	// one step at 0, as Joystick Gremlin's Light Flood: up -> 121, down -> 120
+	// one step at 0, as Joystick Gremlin's Light Flood: up ("above") -> 121, down ("below") -> 120
 	e.SetRules([]Rule{
-		{ID: "a", Kind: Range, Board: "b", Input: "axis", Index: 0, Lo: -0.01, Hi: 0.01, From: "below", Out: Output{Button: 121}},
-		{ID: "b", Kind: Range, Board: "b", Input: "axis", Index: 0, Lo: -0.01, Hi: 0.01, From: "above", Out: Output{Button: 120}},
+		{ID: "a", Kind: Range, Board: "b", Input: "axis", Index: 0, Lo: -0.01, Hi: 0.01, From: "above", Out: Output{Button: 121}},
+		{ID: "b", Kind: Range, Board: "b", Input: "axis", Index: 0, Lo: -0.01, Hi: 0.01, From: "below", Out: Output{Button: 120}},
 	})
 	t0 := time.Now()
 	e.Axis("b", 0, axisVal(-0.5), t0)
@@ -31,9 +31,10 @@ func TestRangeSteps(t *testing.T) {
 	if got := sim.Snapshot(); !slices.Equal(got, want) {
 		t.Fatalf("got %v want %v", got, want)
 	}
-	// held while inside (a switch at the end of a potentiometer)
-	e.SetRules([]Rule{{ID: "c", Kind: Range, Board: "b", Input: "axis", Index: 1, Lo: -1, Hi: -0.9, Out: Output{Button: 115}}})
+	// held while inside, entered going down (UHF ON: knob turned fully down)
+	e.SetRules([]Rule{{ID: "c", Kind: Range, Board: "b", Input: "axis", Index: 1, Lo: -1, Hi: -0.9, From: "below", Out: Output{Button: 115}}})
 	sim.Snapshot()
+	e.Axis("b", 1, axisVal(0), t0)
 	e.Axis("b", 1, 0, t0)
 	if !sim.Btn[115] {
 		t.Fatal("not held at the end stop")

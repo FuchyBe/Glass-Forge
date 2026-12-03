@@ -195,6 +195,12 @@ func ParseGremlin(data []byte) (*Import, error) {
 								if d := c.VB.Dir; d == "above" || d == "below" {
 									r.From = d
 								}
+								lo, hi := min(r.Lo, r.Hi), max(r.Lo, r.Hi)
+								if (r.From == "below" && hi >= 1) || (r.From == "above" && lo <= -1) {
+									r.Note = fmt.Sprintf("never triggers: the range %.2f…%.2f touches the end of the axis it must be entered from", lo, hi)
+								} else if r.Lo > r.Hi {
+									r.Note = "lower and upper limits swapped in Gremlin"
+								}
 							case in.XMLName.Local == "axis":
 								im.Skipped = append(im.Skipped, what+": axis action without a range")
 								continue
