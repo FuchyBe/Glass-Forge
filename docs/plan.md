@@ -22,8 +22,12 @@ que Glass Forge ne fait pas mieux.
     lit pas) ; suppression des règles obsolètes.
   - En attente : fichiers du pit d'un testeur en configuration « jeu »
     (hubs branchés), pour vérifier la numérotation des axes Gremlin.
-- **alpha.7.x** : rotacteurs déjà en position au début de l'apprentissage
-  (« Already on button X — use this position »), sans le piège du Next.
+- **alpha.7.x** : rotacteur déjà en position au début de l'apprentissage.
+  On ne devine jamais parmi les boutons tenus (plusieurs rotacteurs peuvent
+  l'être) : l'utilisateur tourne d'un cran ; le bouton relâché sur la même
+  carte au même instant que le nouveau bouton enfoncé est la position de
+  départ. Les boutons déjà appris ou mappés sont écartés ; plus tard, les
+  groupes « radio buttons » de FreeJoy confirment.
 - **alpha.8 — cartes FreeJoy, lecture seule** : lire la config de chaque
   carte FreeJoy, afficher sur la planche la broche et le type de chaque
   interrupteur (« broche B12 de SNSR, ON/OFF, inversé »), sauvegarder les
