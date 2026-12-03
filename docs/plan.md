@@ -58,9 +58,8 @@ que Glass Forge ne fait pas mieux.
 - Compatibilité avec le matériel DEDuino (projet archivé en 2023, même écran
   SSD1322).
 
-## Décisions en attente
+## Licence
 
-- **Licence du dépôt** (aucune aujourd'hui) : GPL-3.0 conseillée, pour
-  pouvoir reprendre du code FreeJoy, DEDuino ou BMSAIT (souvent GPL) ; MIT
-  l'interdirait. À trancher par Fabian avant d'intégrer du code d'un autre
-  projet.
+GPL-3.0 (Fabian, 03/12/2026) : on peut reprendre du code GPL (FreeJoy,
+DEDuino, BMSAIT…) en citant sa source ; tout le code de Glass Forge reste
+ouvert.
