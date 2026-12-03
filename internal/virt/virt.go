@@ -56,10 +56,12 @@ type Rule struct {
 	// Range: axis value from -1 to 1, as Joystick Gremlin counts it.
 	Lo   float64 `json:"lo,omitempty"`
 	Hi   float64 `json:"hi,omitempty"`
-	// From, as Joystick Gremlin's direction: "" anywhere, "above" only when
-	// the axis enters the range while going up (from below it), "below" only
-	// while going down. Checked against the user's key file: a knob turned
-	// fully down enters [-1,-0.9] "below" and switches the radio off.
+	// From, as Joystick Gremlin's direction: "" anywhere; "above": pressed
+	// when the axis, inside the range, moves up; "below": when it moves down
+	// (on entry, or later inside the range). Checked against a user's key
+	// file and his word: a knob turned fully down enters [-1,-0.9] "below"
+	// and switches the radio off; HMCS off on [0.85,1] "below" works because
+	// the value moves down a little once at the end stop.
 	From string `json:"from,omitempty"`
 
 	Out Output `json:"out"` // Range, Remap, Key
@@ -199,10 +201,10 @@ func (e *Engine) Axis(board string, i, v int, t time.Time) {
 		in := x >= lo && x <= hi
 		switch {
 		case in && !s.active:
-			ok := r.From == ""
-			if s.known {
-				ok = ok || (r.From == "above" && s.last < lo) || (r.From == "below" && s.last > hi)
-			}
+			// As Joystick Gremlin: inside the range and not pressed yet, press
+			// when the axis moves the right way (on entry, or later inside it).
+			ok := r.From == "" || (s.known &&
+				((r.From == "above" && x > s.last) || (r.From == "below" && x < s.last)))
 			if ok {
 				s.active = true
 				e.holdLocked(r.Out, true)
@@ -218,9 +220,7 @@ func (e *Engine) Axis(board string, i, v int, t time.Time) {
 				e.pulseLocked([]Output{r.Out})
 			}
 		}
-		if !in || !s.known {
-			s.last = x
-		}
+		s.last = x
 		s.known = true
 	}
 }

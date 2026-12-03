@@ -43,6 +43,22 @@ func TestRangeSteps(t *testing.T) {
 	if sim.Btn[115] {
 		t.Fatal("not released")
 	}
+	// HMCS: [0.85,1] "below" with swapped limits: reached going up, pressed
+	// when the value then moves down a little inside the range
+	e.SetRules([]Rule{{ID: "h", Kind: Range, Board: "b", Input: "axis", Index: 2, Lo: 1, Hi: 0.85, From: "below", Out: Output{Button: 112}}})
+	e.Axis("b", 2, axisVal(0), t0)
+	e.Axis("b", 2, axisVal(1), t0)
+	if sim.Btn[112] {
+		t.Fatal("pressed while going up")
+	}
+	e.Axis("b", 2, axisVal(0.97), t0)
+	if !sim.Btn[112] {
+		t.Fatal("not pressed when moving down inside the range")
+	}
+	e.Axis("b", 2, axisVal(0.5), t0)
+	if sim.Btn[112] {
+		t.Fatal("not released below the range")
+	}
 }
 
 func TestTempoRemapKey(t *testing.T) {

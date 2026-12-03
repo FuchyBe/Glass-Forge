@@ -89,9 +89,11 @@ Relevés sur BMS 4.38.2 (installation de Fabian, 02/12/2026).
   GUID d'instance DirectInput, name = nom produit, label) → `mode` → `axis`,
   `button`, `hat` (id 1-based) → `container` (basic, tempo…) → `action-set`
   (`remap button= vjoy=`, `map-to-keyboard/key scan-code= extended=`).
-- `virtual-button` d'un axe : plage [lower-limit, upper-limit] sur −1…1 ;
-  direction `above` = déclenché si l'axe entre dans la plage en montant,
-  `below` = en descendant (vérifié sur le .key de l'utilisateur : bouton
-  tourné à fond en bas → plage [−1,−0.9] `below` → SimComm1PowerOff).
+- `virtual-button` d'un axe : plage [lower-limit, upper-limit] sur −1…1
+  (bornes dans n'importe quel ordre) ; direction `above` = appuyé quand
+  l'axe, dans la plage, bouge vers le haut ; `below` = vers le bas (à
+  l'entrée ou plus tard dans la plage). Vérifié : bouton tourné à fond en bas
+  → [−1,−0.9] `below` → SimComm1PowerOff ; HMCS OFF sur [0.85,1] `below`
+  marche chez l'utilisateur (le potar redescend un peu en butée).
 - `tempo` : action-set 1 = appui court, 2 = appui long, `delay` en secondes,
   `activate-on` press/release.
