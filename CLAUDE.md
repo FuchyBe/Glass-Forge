@@ -19,6 +19,8 @@ Même famille que BMS Glass (`FuchyBe/BMS-CPD`) : Go + page web locale.
 
 ## Règles
 
+- **Glass Forge est gratuit à vie** (décision de Fabian, 03/12/2026).
+
 - **Jamais automatique** : tout push sur `main` et toute publication restent
   soumis à l'accord explicite de Fabian. Le travail se fait sur des branches.
 - **Vérifier chaque beta avant l'envoi** : lancer l'appli et dérouler
