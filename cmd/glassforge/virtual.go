@@ -195,7 +195,12 @@ func (in *inputs) apiVirtual(w http.ResponseWriter, r *http.Request) {
 	pend := v.pending
 	unb := v.unboundLocked(cfg.Rules)
 	v.mu.Unlock()
+	var simLog []string
+	if sim, ok := v.out.(*vout.Sim); ok && r.URL.Query().Get("simlog") != "" {
+		simLog = sim.Snapshot() // demo mode only: what would have been sent
+	}
 	writeJSON(w, map[string]any{
+		"simLog":  simLog,
 		"enabled": cfg.Enabled, "vjoy": max(cfg.VJoy, 1), "source": cfg.Source,
 		"status": v.out.Status(), "rules": rules, "boards": boards,
 		"pending": pend, "unbound": unb, "vjoyInSorting": v.vjoySlotLocked() >= 0,
@@ -374,10 +379,10 @@ func (in *inputs) apiVirtualCancel(w http.ResponseWriter, r *http.Request) {
 // rule or all of them.
 func (in *inputs) apiVirtualSet(w http.ResponseWriter, r *http.Request) {
 	var b struct {
-		Enabled *bool  `json:"enabled"`
-		VJoy    int    `json:"vjoy"`
+		Enabled *bool    `json:"enabled"`
+		VJoy    int      `json:"vjoy"`
 		Delete  []string `json:"delete"`
-		Clear   bool   `json:"clear"`
+		Clear   bool     `json:"clear"`
 	}
 	if err := readJSON(w, r, &b); err != nil {
 		httpErr(w, err)
@@ -425,4 +430,11 @@ func (v *virtual) running() bool {
 func (v *virtual) shutdown() {
 	v.eng.Stop()
 	v.out.Close()
+}
+
+// sortingCopy returns DeviceSorting.txt as last read.
+func (in *inputs) sortingCopy() []devsort.Device {
+	in.virt.mu.Lock()
+	defer in.virt.mu.Unlock()
+	return append([]devsort.Device(nil), in.virt.srt...)
 }

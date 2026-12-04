@@ -353,6 +353,9 @@ type axisView struct {
 	Slot   int       `json:"slot"` // DirectInput slot, -1 beyond Slider 1
 	Name   string    `json:"name"` // X, Rx, Slider 0…
 	BMS    []int     `json:"bms"`  // BMS axes (axes.Names) reading it
+	// Same model plugged twice: BMS cannot tell the boards apart; the BMS
+	// axes are given for each place the board may take (BMS device index).
+	Cand map[int][]int `json:"cand,omitempty"`
 	Invert *bool     `json:"invert,omitempty"`
 	Stat   axes.Stat `json:"stat"`
 }
@@ -363,6 +366,7 @@ type axisDevice struct {
 	Label    string     `json:"label"`
 	Slot     live.Slot  `json:"slot"`
 	Launcher string     `json:"launcher,omitempty"` // Alternative Launcher file read for Invert
+	Slots    []int      `json:"slots,omitempty"`    // all DeviceSorting places of this model, when ambiguous
 	Axes     []axisView `json:"axes"`
 }
 
@@ -387,6 +391,14 @@ func (in *inputs) apiAxes(w http.ResponseWriter, r *http.Request) {
 			if b, ok := p.Board(live.Identity(d)); ok {
 				v.Label = b.Label
 			}
+			if v.Slot.Ambiguous {
+				for i, sd := range in.sortingCopy() {
+					vid, pid := sd.VIDPID()
+					if vid == fmt.Sprintf("%04X", d.VID) && pid == fmt.Sprintf("%04X", d.PID) {
+						v.Slots = append(v.Slots, i)
+					}
+				}
+			}
 			var lf *axes.Launcher
 			if v.Slot.Index >= 0 && dir != "" {
 				lf = axes.FindLauncher(dir, v.Slot.Name)
@@ -400,6 +412,18 @@ func (in *inputs) apiAxes(w http.ResponseWriter, r *http.Request) {
 					av.Name = hwinput.AxisSlotNames[av.Slot]
 					if u := am.Uses(v.Slot.Index, av.Slot); u != nil {
 						av.BMS = u
+					}
+					if len(v.Slots) > 1 {
+						av.Cand = map[int][]int{}
+						for _, si := range v.Slots {
+							if u := am.Uses(si, av.Slot); u != nil {
+								av.Cand[si] = u
+							}
+						}
+						av.BMS = []int{}
+						for _, u := range av.Cand {
+							av.BMS = append(av.BMS, u...)
+						}
 					}
 					if lf != nil {
 						inv := lf.Invert[av.Slot]
