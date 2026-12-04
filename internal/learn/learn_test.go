@@ -450,3 +450,34 @@ func TestMergeMainPwrRealFile(t *testing.T) {
 		t.Fatalf("diff %d lines", len(diff))
 	}
 }
+
+// A rotary already in P1 when learning starts: button 100 is held from
+// before. Turning it one notch releases 100 and presses 101 at once: P1 is
+// 100, P2 is 101, and learning goes on with P3.
+func TestRotaryAlreadyInPosition(t *testing.T) {
+	s := newSess(t, Latching, "P1", "P2", "P3", "P4")
+	at := func(ms int) time.Time { return t0.Add(time.Duration(ms) * time.Millisecond) }
+	s.AtFirst()
+	s.Feed(100, false, at(1000)) // leaves P1
+	s.Feed(101, true, at(1040))  // reaches P2
+	if p, i, _ := s.Current(); i != 2 || p.Label != "P3" {
+		t.Fatalf("now at %d %q, want P3", i, p.Label)
+	}
+	s.Feed(101, false, at(3000))
+	s.Feed(102, true, at(3040))
+	s.Feed(102, false, at(5000))
+	s.Feed(103, true, at(5040))
+	check(t, s, want{"CbP1", 100, false}, want{"CbP2", 101, false}, want{"CbP3", 102, false}, want{"CbP4", 103, false})
+	// without AtFirst, moving from P2 to P1 is the normal flow: P1 = 101
+	s2 := newSess(t, Latching, "P1", "P2")
+	s2.Feed(102, false, at(1000))
+	s2.Feed(101, true, at(1040))
+	s2.Feed(101, false, at(3000))
+	s2.Feed(102, true, at(3040))
+	check(t, s2, want{"CbP1", 101, false}, want{"CbP2", 102, false})
+	// AtFirst, but P1 has no contact (OFF): turning gives a press only
+	s3 := newSess(t, Latching, "OFF", "ON")
+	s3.AtFirst()
+	s3.Feed(7, true, at(1000))
+	check(t, s3, want{"CbOFF", 7, true}, want{"CbON", 7, false})
+}

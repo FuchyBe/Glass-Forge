@@ -76,6 +76,9 @@ const (
 	// ChatterWindow: release+press of one button within this time of its
 	// press is contact bounce, one press.
 	ChatterWindow = 30 * time.Millisecond
+	// TurnWindow: after AtFirst, a button held from before the session and
+	// released this soon before the first press is the first position.
+	TurnWindow = 600 * time.Millisecond
 	// ChordWindow: other buttons pressed this soon after the one captured
 	// are ignored (reported in Warnings), BMS maps one position to one button.
 	ChordWindow = 50 * time.Millisecond
@@ -100,7 +103,9 @@ type Session struct {
 	releasesSeen []int        // buttons released during this step (kept in order)
 	ignored      map[int]bool // buttons of an ignored chord: their release is ignored too
 
+	atFirst     bool // the user said the switch is already in the first position
 	held        map[int]bool
+	preRel      map[int]time.Time // buttons held from before the session, and when they were released
 	lastPress   map[int]time.Time
 	tentative   map[int]bool // release recorded within chatter window of the press
 	lastCapture time.Time
@@ -132,13 +137,26 @@ func NewSession(cfg Config) (*Session, error) {
 func (s *Session) Reset() {
 	s.cur, s.caps, s.err, s.done = 0, nil, nil, false
 	s.held = map[int]bool{}
+	s.preRel = map[int]time.Time{}
 	s.lastPress = map[int]time.Time{}
 	s.tentative = map[int]bool{}
 	s.ignored = map[int]bool{}
 	s.hasCapture = false
 	s.warnings = nil
+	s.atFirst = false
 	s.newStep()
 }
+
+// AtFirst tells the session the switch is already in its first position:
+// the next turn of one notch gives the first two positions at once.
+func (s *Session) AtFirst() {
+	if s.cfg.Mode != Momentary && s.cur == 0 && len(s.caps) == 0 && s.err == nil {
+		s.atFirst = true
+	}
+}
+
+// AtFirstSet reports whether AtFirst is pending.
+func (s *Session) AtFirstSet() bool { return s.atFirst }
 
 func (s *Session) newStep() { s.releasesSeen = nil }
 
@@ -223,9 +241,48 @@ func (s *Session) Feed(bms int, pressed bool, t time.Time) {
 			return
 		}
 	}
+	// "Already in the first position": the user turned it one notch. The
+	// button it left (held since before the session) is the first
+	// position; none released means the first position sends no press.
+	if s.atFirst && s.cur == 0 && len(s.caps) == 0 {
+		s.atFirst = false
+		if x, ok := s.turnedFrom(bms, t); ok {
+			s.caps = append(s.caps, capture{button: x})
+			delete(s.preRel, x)
+			s.dropRelease(x)
+			s.warnings = append(s.warnings, fmt.Sprintf("%q: button %d, the one the switch left", s.cfg.Positions[0].Label, x))
+		} else {
+			s.caps = append(s.caps, capture{release: true, relBtns: append([]int(nil), s.releasesSeen...)})
+		}
+		s.advance()
+		if s.done || s.cur >= len(s.cfg.Positions) {
+			return
+		}
+	}
 	s.caps = append(s.caps, capture{button: bms})
 	s.lastCapture, s.lastCapBtn, s.hasCapture = t, bms, true
 	s.advance()
+}
+
+// turnedFrom finds the button held from before the session and released
+// just before this press: the position the switch was turned away from.
+func (s *Session) turnedFrom(bms int, t time.Time) (int, bool) {
+	best, bt := 0, time.Time{}
+	for x, rt := range s.preRel {
+		if x == bms || t.Sub(rt) < 0 || t.Sub(rt) > TurnWindow || !contains(s.releasesSeen, x) {
+			continue
+		}
+		dup := false
+		for _, c := range s.caps {
+			if !c.release && c.button == x {
+				dup = true
+			}
+		}
+		if !dup && rt.After(bt) {
+			best, bt = x, rt
+		}
+	}
+	return best, !bt.IsZero()
 }
 
 func (s *Session) pressMomentary(bms int, t time.Time) {
@@ -246,6 +303,9 @@ func (s *Session) pressMomentary(bms int, t time.Time) {
 func (s *Session) release(bms int, t time.Time) {
 	wasHeld := s.held[bms]
 	delete(s.held, bms)
+	if _, pressedHere := s.lastPress[bms]; !wasHeld && !pressedHere {
+		s.preRel[bms] = t // held since before the session
+	}
 	if s.ignored[bms] {
 		delete(s.ignored, bms)
 		return

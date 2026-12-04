@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-<title>Glass Forge 0.1.0-alpha.7.1 - User manual</title>
+<title>Glass Forge 0.1.0-alpha.7.2 - User manual</title>
 <style>
 :root{--navy:#12202e;--ink:#1d2730;--dim:#5b6770;--line:#d5dce2;--soft:#f3f6f8;--blue:#2e7dd1;--amber:#c97f0a;--red:#cc3b3b;--green:#1c8a58}
 @page{size:A4;margin:16mm 15mm 18mm}
@@ -81,7 +81,7 @@ table.tests td:last-child{width:60px}
 <div class="cover">
   <h1 style="display:flex;align-items:center;gap:14px"><img src="img/icon.svg" alt="" width="54" height="54" style="border-radius:12px">GLASS FORGE</h1>
   <p style="font-style:italic;color:#8a96a0;margin:4px 0 10px">One Forge to map them all, one Forge to find them, one Forge to light them all and in the cockpit bind them.</p>
-  <p>User manual - version 0.1.0-alpha.7.1</p>
+  <p>User manual - version 0.1.0-alpha.7.2</p>
   <p>See your F-16 cockpit, learn your switches on the real boards, place your RTT displays, troubleshoot your Falcon BMS key file.</p>
   <span class="tag">BMS Glass family - Fuchs-Be - free, Windows</span>
 </div>
@@ -294,6 +294,7 @@ table.tests td:last-child{width:60px}
 <ol class="steps">
   <li><b>Click Learn this switch.</b> The right-hand panel lists the positions of the switch and says <b>Move the switch to &lt;POSITION&gt;</b>.</li>
   <li><b>Move the real switch.</b> Glass Forge takes the button it sees from your boards and shows it for that position: the board name and the button number. It then asks for the next position.</li>
+  <li><b>Already in the first position?</b> A rotary (or any switch) that already sits in the position asked first sends nothing until it moves. Click <b>It is already there</b>, then turn it <b>one notch</b> towards the next position: Glass Forge takes the button the switch leaves for the first position and the one it reaches for the second, in a single move. Do this rather than turning the switch away and back: other switches of your cockpit held in a position are never taken by mistake.</li>
   <li><b>A position that presses no button.</b> The centre of a 3-position switch, or the OFF side of a 2-position switch, often presses nothing: the button is simply released. Glass Forge says so and asks you to check that the switch is in that position, then click <span class="btn p">Next</span>. That position becomes the <b>release</b> of the others. A 2-position switch then uses one button (ON on the press, OFF on the release); the centre of a 3-position switch uses two buttons (centre on the release of either).</li>
   <li><b>Fix a mistake.</b> <span class="btn">Back</span> goes one position back, <span class="btn">Restart</span> starts over, <span class="btn">Cancel</span> leaves without changing anything.</li>
   <li><b>Read the warnings.</b> If a button you pressed is already used by another command in your key file, Glass Forge warns you with the command and the line number: both commands would fire. Pick another button, or remove that line.</li>
@@ -921,12 +922,13 @@ table.tests td:last-child{width:60px}
 <tr><td>B15</td><td>Leave the cockpit untouched for a minute.</td><td>No "Noisy" or "Sudden jump" line, unless a pot really is noisy (then note which).</td><td></td></tr>
 <tr><td>B16</td><td>Compare the dates of <code>axismapping.dat</code> and of the launcher files before and after.</td><td>Unchanged: Glass Forge only reads them.</td><td></td></tr>
 </table>
-<h3>B quater. Identical boards (new in alpha.7.1)</h3>
+<h3>B quater. Identical boards and rotaries (new in alpha.7.2)</h3>
 <p>Two boards of the same model (two Arduino Leonardo, two MFDs) share one line model in <code>DeviceSorting.txt</code>. Glass Forge now tells them apart by their DirectInput instance (the order in which BMS takes them) and shows "identical boards, told apart by DirectInput instance".</p>
 <table class="tests">
 <tr><th>#</th><th>Test</th><th>Expected</th><th>OK / KO</th></tr>
 <tr><td>B22</td><td>On <b>Inputs</b>, press a button on each of two identical boards.</td><td>Each shows its own BMS device number (for example 4 and 9), not "4 or 9".</td><td></td></tr>
 <tr><td>B23</td><td>In BMS, bind or test that same button (Setup › Controllers, or a known function in the cockpit).</td><td>BMS reacts to the board Glass Forge named. If not, note it: the order rule must be checked.</td><td></td></tr>
+<tr><td>B25</td><td>Put a rotary (INSTR MODE, for example) in its first position. <b>Learn this switch</b>, click <b>It is already there</b>, turn it one notch, then on through the other positions.</td><td>The first two positions are found in one move, the others one by one, with the right buttons.</td><td></td></tr>
 <tr><td>B24</td><td>Joystick Gremlin users: import the profile again.</td><td>Both identical boards are matched without Identify (Gremlin keys devices by the same instance).</td><td></td></tr>
 </table>
 <h3>B ter. Virtual controls (new in alpha.7, Joystick Gremlin users)</h3>

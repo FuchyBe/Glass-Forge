@@ -131,6 +131,10 @@ type learnView struct {
 	Warnings  []string          `json:"warnings,omitempty"`
 	Result    []learn.Binding   `json:"result,omitempty"`
 	Captured  map[string]string `json:"captured,omitempty"` // position -> "Board · button n" when known
+	// CanAtFirst: latching, nothing captured yet: the user may say the
+	// switch is already in its first position. AtFirst: they did.
+	CanAtFirst bool `json:"canAtFirst,omitempty"`
+	AtFirst    bool `json:"atFirst,omitempty"`
 }
 
 func (l *learner) viewLocked() learnView {
@@ -151,6 +155,7 @@ func (l *learner) viewLocked() learnView {
 	}
 	v.Warnings = cfg.Warnings()
 	v.Result = cfg.Result()
+	v.AtFirst = cfg.AtFirstSet()
 	f, _ := l.srv.family(l.family)
 	if f != nil {
 		c := sessionConfig(f)
@@ -159,6 +164,7 @@ func (l *learner) viewLocked() learnView {
 		if c.Mode == learn.Latching && len(f.Explicit()) <= 1 {
 			v.Mode = "one button per position"
 		}
+		v.CanAtFirst = c.Mode == learn.Latching && idx == 0 && len(v.Result) == 0 && v.Error == "" && !v.AtFirst
 	}
 	// a button already used by another command fires both
 	if res := l.srv.lastResult(); res != nil && res.Key != nil && f != nil {
@@ -219,10 +225,10 @@ func (s *server) apiLearn(w http.ResponseWriter, r *http.Request) {
 		l.sess, l.family, l.inputOf = sess, f.Name, map[int]live.Hit{}
 		l.mu.Unlock()
 		log.Printf("learn: start %s", f.Name)
-	case "next", "back", "reset":
+	case "next", "back", "reset", "atfirst":
 		l.mu.Lock()
 		if l.sess != nil {
-			map[string]func(){"next": l.sess.Next, "back": l.sess.Back, "reset": l.sess.Reset}[body.Action]()
+			map[string]func(){"next": l.sess.Next, "back": l.sess.Back, "reset": l.sess.Reset, "atfirst": l.sess.AtFirst}[body.Action]()
 		}
 		l.mu.Unlock()
 	case "cancel":

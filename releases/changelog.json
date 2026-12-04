@@ -1,8 +1,8 @@
 [
   {
-    "version": "0.1.0-alpha.7.1",
+    "version": "0.1.0-alpha.7.2",
     "date": "2026-12-04",
-    "notes": "Identical boards told apart by their DirectInput instance: own BMS device number, own launcher file, Gremlin devices matched without Identify."
+    "notes": "Learning: a rotary already in its first position is learned by turning it one notch (It is already there). Identical boards told apart by their DirectInput instance: own BMS device number, own launcher file, Gremlin devices matched without Identify."
   },
   {
     "version": "0.1.0-alpha.7",
