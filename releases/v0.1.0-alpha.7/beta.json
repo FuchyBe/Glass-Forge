@@ -1,7 +1,7 @@
 {
   "version": "0.1.0-alpha.7",
   "url": "https://github.com/FuchyBe/Glass-Forge/releases/download/v0.1.0-alpha.7/Glass-Forge.exe",
-  "sha256": "6d17e155f60c592beb2245aae2a71c37bae3836c93324bc362d23ebc4e4a87c9",
+  "sha256": "2effa55a46c3f25463848a907f5641e9a794a57c3870f05bde2b82de65649836",
   "notes": "Virtual controls: import a Joystick Gremlin profile and run its rules on vJoy (off by default). Manual: which programs to keep during the tests. License GPL-3.0.",
   "date": "2026-12-04",
   "changelog": [
