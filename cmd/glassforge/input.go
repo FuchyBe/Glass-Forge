@@ -349,15 +349,15 @@ func (in *inputs) axisFrames() {
 }
 
 type axisView struct {
-	Index  int       `json:"index"`
-	Slot   int       `json:"slot"` // DirectInput slot, -1 beyond Slider 1
-	Name   string    `json:"name"` // X, Rx, Slider 0…
-	BMS    []int     `json:"bms"`  // BMS axes (axes.Names) reading it
+	Index int    `json:"index"`
+	Slot  int    `json:"slot"` // DirectInput slot, -1 beyond Slider 1
+	Name  string `json:"name"` // X, Rx, Slider 0…
+	BMS   []int  `json:"bms"`  // BMS axes (axes.Names) reading it
 	// Same model plugged twice: BMS cannot tell the boards apart; the BMS
 	// axes are given for each place the board may take (BMS device index).
-	Cand map[int][]int `json:"cand,omitempty"`
-	Invert *bool     `json:"invert,omitempty"`
-	Stat   axes.Stat `json:"stat"`
+	Cand   map[int][]int `json:"cand,omitempty"`
+	Invert *bool         `json:"invert,omitempty"`
+	Stat   axes.Stat     `json:"stat"`
 }
 
 type axisDevice struct {
