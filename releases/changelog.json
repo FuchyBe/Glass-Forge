@@ -2,7 +2,7 @@
   {
     "version": "0.1.0-alpha.7",
     "date": "2026-12-04",
-    "notes": "Virtual controls: import a Joystick Gremlin profile (potentiometer steps, switches at the end of a knob, short and long presses, keys), match its devices to your boards (Identify by pressing a button), see which vJoy buttons your key file does not read, and run the rules on vJoy instead of Gremlin (off by default). Manual: which programs to keep during the tests. License: GPL-3.0."
+    "notes": "Virtual controls: import a Joystick Gremlin profile and run its rules on vJoy (off by default). Manual: which programs to keep during the tests. License GPL-3.0."
   },
   {
     "version": "0.1.0-alpha.6",
