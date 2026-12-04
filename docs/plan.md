@@ -1,8 +1,17 @@
 # Glass Forge — plan
 
-Glass Forge est gratuit à vie (Fabian, 03/12/2026). Le but final : une seule
-appli à côté de BMS et de l'Alternative Launcher, qui remplace Gremlin,
-Helios, F4ToSerial et BMSAIT. Les testeurs gardent leurs outils actuels tant
+Glass Forge est gratuit à vie (Fabian, 03/12/2026). Objectif final (Fabian,
+04/12/2026) : une solution autonome, **BMS + Glass Forge** et rien d'autre
+au démarrage. Glass Forge remplace Gremlin, Helios, MFD Extractor, le client
+RTT local (affichage direct depuis la mémoire partagée de BMS), F4ToSerial,
+BMSAIT, F4ToPokeys, SIOC/LO-IOCP/FAST, DEDuino et les configurateurs de
+cartes. Pilotes : des pilotes externes sont acceptables, les nôtres sont
+préférés ; la voie retenue est le **firmware Glass Forge** (cartes vues
+comme manettes standard : aucun pilote ; crans de potentiomètre, appuis
+longs et sorties gérés dans la carte), avec vJoy en secours pour le
+matériel du commerce non reflashable. Un pilote signé maison (certificat
+EV payant chaque année) n'est envisagé qu'en dernier recours. Le
+remplacement de l'Alternative Launcher reste à trancher par Fabian. Les testeurs gardent leurs outils actuels tant
 que Glass Forge ne fait pas mieux.
 
 ## Publié
