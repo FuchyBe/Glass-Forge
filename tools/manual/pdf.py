@@ -14,10 +14,10 @@ from playwright.sync_api import sync_playwright
 
 HEAD = ('<div style="width:100%;font:7.5pt Arial,sans-serif;color:#5b6770;'
         'padding:0 15mm;display:flex;justify-content:space-between">'
-        '<span>Glass Forge - User manual</span><span>{version}</span></div>')
+        '<span>Glass Forge - {title}</span><span>{version}</span></div>')
 FOOT = ('<div style="width:100%;font:7.5pt Arial,sans-serif;color:#5b6770;'
         'padding:0 15mm;display:flex;justify-content:space-between">'
-        '<span>BMS Glass family - Fuchs-Be</span>'
+        '<span>{family}</span>'
         '<span>Page <span class="pageNumber"></span> / <span class="totalPages"></span></span></div>')
 
 
@@ -34,8 +34,11 @@ def main():
         page.emulate_media(media="print")
         # version from the page title: "Glass Forge 0.1.0-alpha.3 - User manual"
         version = page.title().replace("Glass Forge", "").split(" - ")[0].strip()
+        title = page.title().split(" - ")[-1].strip()  # "User manual" / "Manuel utilisateur"
+        fr = page.evaluate("document.documentElement.lang") == "fr"
+        family = "Famille BMS Glass - Fuchs-Be" if fr else "BMS Glass family - Fuchs-Be"
         page.pdf(path=out, format="A4", print_background=True,
-                 display_header_footer=True, header_template=HEAD.replace('{version}', version), footer_template=FOOT,
+                 display_header_footer=True, header_template=HEAD.replace('{version}', version).replace('{title}', title), footer_template=FOOT.replace('{family}', family),
                  margin={"top": "18mm", "bottom": "18mm", "left": "15mm", "right": "15mm"},
                  prefer_css_page_size=False)
         b.close()

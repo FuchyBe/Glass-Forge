@@ -30,6 +30,12 @@ if [ -f dist/Glass-Forge-Manual.pdf ]; then
   fi
   cp dist/Glass-Forge-Manual.pdf "$OUT/"
 else echo "WARNING: no dist/Glass-Forge-Manual.pdf" >&2; fi
+if [ -f dist/Glass-Forge-Manuel-FR.pdf ]; then
+  if command -v pdftotext >/dev/null && ! pdftotext -l 1 dist/Glass-Forge-Manuel-FR.pdf - | grep -q "$VERSION"; then
+    echo "ERROR: dist/Glass-Forge-Manuel-FR.pdf is not the manual of $VERSION: run tools/manual/pdf.py on /manual/fr/" >&2; exit 1
+  fi
+  cp dist/Glass-Forge-Manuel-FR.pdf "$OUT/"
+fi
 
 mkdir -p releases
 [ -f releases/changelog.json ] || echo "[]" > releases/changelog.json
@@ -56,6 +62,7 @@ go run ./tools/signkey -verify "$OUT/beta.json"
 mkdir -p "releases/$TAG"
 cp "$OUT/beta.json" "$OUT/beta.json.sig" "releases/$TAG/"
 [ -f "$OUT/Glass-Forge-Manual.pdf" ] && cp "$OUT/Glass-Forge-Manual.pdf" "releases/$TAG/"
+[ -f "$OUT/Glass-Forge-Manuel-FR.pdf" ] && cp "$OUT/Glass-Forge-Manuel-FR.pdf" "releases/$TAG/"
 echo
 echo "Ready in $OUT and releases/$TAG (not published):"
 ls -la "$OUT"

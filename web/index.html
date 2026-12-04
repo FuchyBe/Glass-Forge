@@ -1198,7 +1198,7 @@ async function loadInputsQuiet() {
 $('inclear').onclick = async () => { await post('/api/input/clear'); $('hits').innerHTML = ''; loadInputsQuiet(); };
 $('key').onchange = () => load($('key').value);
 $('setdir').onclick = async () => { await post('/api/bmsdir', {dir: $('dir').value}); load(''); };
-$('help').onclick = () => window.open('/manual/', '_blank');
+$('help').onclick = () => window.open(/^fr/i.test(navigator.language || '') ? '/manual/fr/' : '/manual/', '_blank');
 const drawer = on => { $('drawer').classList.toggle('open', on); $('shade').classList.toggle('open', on); if (on) loadBackups(); };
 async function loadBackups(list) {
   const b = list || await (await fetch('/api/backups')).json();
