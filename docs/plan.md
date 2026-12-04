@@ -10,8 +10,12 @@ préférés ; la voie retenue est le **firmware Glass Forge** (cartes vues
 comme manettes standard : aucun pilote ; crans de potentiomètre, appuis
 longs et sorties gérés dans la carte), avec vJoy en secours pour le
 matériel du commerce non reflashable. Un pilote signé maison (certificat
-EV payant chaque année) n'est envisagé qu'en dernier recours. Le
-remplacement de l'Alternative Launcher reste à trancher par Fabian. Les testeurs gardent leurs outils actuels tant
+EV payant chaque année) n'est envisagé qu'en dernier recours. Alternative Launcher : **option avec ou sans**, au choix du builder (Fabian,
+04/12/2026). Avec : Glass Forge lit ses fichiers et n'y écrit jamais. Sans :
+Glass Forge gère lui-même les axes (`axismapping.dat`), le choix du .key,
+les réglages de `Falcon BMS User.cfg` et le lancement de BMS, toujours par
+Apply et `internal/safewrite`. Par défaut « avec » dès que des fichiers du
+launcher sont présents ; passer à « sans » se fait explicitement. Les testeurs gardent leurs outils actuels tant
 que Glass Forge ne fait pas mieux.
 
 ## Publié
