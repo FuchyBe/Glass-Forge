@@ -23,7 +23,13 @@ OUT="dist/release/$TAG"
 VERSION="$VERSION" ./build.sh
 rm -rf "$OUT" && mkdir -p "$OUT"
 cp dist/Glass-Forge.exe "$OUT/"
-if [ -f dist/Glass-Forge-Manual.pdf ]; then cp dist/Glass-Forge-Manual.pdf "$OUT/"; else echo "WARNING: no dist/Glass-Forge-Manual.pdf" >&2; fi
+if [ -f dist/Glass-Forge-Manual.pdf ]; then
+  # the PDF must be the manual of this version (tools/manual/pdf.py first)
+  if command -v pdftotext >/dev/null && ! pdftotext -l 1 dist/Glass-Forge-Manual.pdf - | grep -q "$VERSION"; then
+    echo "ERROR: dist/Glass-Forge-Manual.pdf is not the manual of $VERSION: run tools/manual/pdf.py" >&2; exit 1
+  fi
+  cp dist/Glass-Forge-Manual.pdf "$OUT/"
+else echo "WARNING: no dist/Glass-Forge-Manual.pdf" >&2; fi
 
 mkdir -p releases
 [ -f releases/changelog.json ] || echo "[]" > releases/changelog.json
