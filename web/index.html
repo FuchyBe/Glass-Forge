@@ -193,7 +193,7 @@ table.ht td.d{color:var(--warn)}table.ht td.same{color:var(--ok)}
     <div class="seg"><button data-v="full" class="on">Full</button><button data-v="panel">Panel</button><button data-v="mine">Mine</button></div>
     <div class="label">Panels</div>
     <div id="plist"></div>
-    <div class="credit">Layout read from your BMS install. Rendering: Martin "Pegasus" Schmitt — xflight.de.</div>
+    <div class="credit" id="ccredit">Layout read from your BMS install. Rendering: Martin "Pegasus" Schmitt — xflight.de.</div>
   </aside>
   <div class="cmain">
     <div id="cmsg"></div>
@@ -402,7 +402,7 @@ function show(r) {
     || '<div style="color:var(--dim)">No DeviceSorting.txt</div>';
   $('settings').innerHTML = 'g_nButtonsPerDevice ' + rp.buttonsPerDevice + '<br>g_nHotasPinkyShiftMagnitude ' + rp.shiftMagnitude;
   $('foot').innerHTML = esc(r.callbacks + ' BMS commands known · ' + r.cockpits + ' cockpit(s) read · ' + r.bmsDir) +
-    '<br>Cockpit renderings: Martin "Pegasus" Schmitt — xflight.de, read from your BMS install.';
+    '<br>Cockpit renderings: Martin "Pegasus" Schmitt — xflight.de (F-16), Falcon BMS (F-15C), read from your BMS install.';
 }
 
 async function loadHistory() {
@@ -432,8 +432,8 @@ let ck = null, ckView = 'full', ckPanel = null, ckSel = null, lstate = null, ckL
 const statusRank = {partial: 0, toggle: 0, none: 1, unknown: 2, mapped: 3, learned: 4};
 async function loadCockpit() {
   const lays = await (await fetch('/api/layout?list=1')).json();
-  const f16 = lays.filter(l => l.aircraft === 'F-16');
-  if (!f16.length) { $('cmsg').innerHTML = '<div class="msg">No F-16 cockpit layout found in your BMS folder (Docs\\02 Aircraft Manuals &amp; Checklists\\01 F-16\\F-16 Cockpit Layouts).</div>'; return; }
+  const f16 = lays.filter(l => l.aircraft === 'F-16' || l.aircraft === 'F-15C');
+  if (!f16.length) { $('cmsg').innerHTML = '<div class="msg">No cockpit layout found in your BMS folder (Docs\\02 Aircraft Manuals &amp; Checklists\\01 F-16\\F-16 Cockpit Layouts).</div>'; return; }
   const keep = ckLayout || (localStorageGet('gf.layout') || f16[0].id);
   $('lay').innerHTML = f16.map(l => '<option value="' + esc(l.id) + '"' + (l.id === keep ? ' selected' : '') + '>' + esc(l.name) + '</option>').join('');
   ckLayout = $('lay').value;
@@ -445,6 +445,7 @@ async function loadCockpit() {
 function localStorageGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function localStorageSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 function applyVariant() { // the server resolves the variant of the layout
+  if ($('ccredit')) $('ccredit').textContent = /^F-15/i.test(($('lay').selectedOptions[0] || {}).textContent || '') ? 'Layout read from your BMS install. F-15C cockpit artwork: Falcon BMS (Benchmark Sims).' : 'Layout read from your BMS install. Rendering: Martin "Pegasus" Schmitt — xflight.de.';
   ck.P = ck.panels || []; ck.S = (ck.switches || []).filter(x => x.family);
 }
 const stOf = s => (ck.states || {})[s.family] || {status: 'unknown', positions: []};

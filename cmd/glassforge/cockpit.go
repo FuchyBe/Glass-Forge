@@ -8,6 +8,7 @@ import (
 	"glassforge/internal/app"
 	"glassforge/internal/check"
 	"glassforge/internal/keyfile"
+	"glassforge/internal/layout"
 	"glassforge/web"
 )
 
@@ -33,7 +34,17 @@ type positionState struct {
 // for every family it names, its state in the checked key file and the
 // profile.
 func (s *server) apiCockpit(w http.ResponseWriter, r *http.Request) {
-	raw, err := web.Files.ReadFile("layouts/f16.json")
+	file := "layouts/f16.json"
+	s.mu.Lock()
+	bms := s.set.BMSDir
+	s.mu.Unlock()
+	id := r.URL.Query().Get("layout")
+	for _, l := range layout.Find(bms) {
+		if l.ID == id && l.Aircraft == "F-15C" {
+			file = "layouts/f15c.json"
+		}
+	}
+	raw, err := web.Files.ReadFile(file)
 	if err != nil {
 		httpErr(w, err)
 		return
@@ -43,7 +54,10 @@ func (s *server) apiCockpit(w http.ResponseWriter, r *http.Request) {
 		httpErr(w, err)
 		return
 	}
-	panels, switches := lf.resolve(r.URL.Query().Get("layout"))
+	if file != "layouts/f16.json" {
+		id = lf.Base // one F-15C sheet: no variants
+	}
+	panels, switches := lf.resolve(id)
 	data := map[string]any{"image": lf.Image, "panels": panels, "switches": switches}
 	res := s.lastResult()
 	states := map[string]switchState{}
