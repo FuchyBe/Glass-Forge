@@ -59,6 +59,23 @@ que Glass Forge ne fait pas mieux.
     virtuels tournent sans y penser.
   - Planche F-15C.
 
+## Organisation en modules (Fabian, 04/12/2026, après remarque d'un testeur)
+
+Un seul Glass Forge (un moteur, un profil, un propriétaire par fichier), mais
+présenté en modules pour ne pas effrayer :
+- **Écran d'accueil « What do you want to do? »** : une tuile par module
+  (Inputs & cockpit, Axes, Virtual controls, FreeJoy, Screens & instruments,
+  Outputs). On n'active que ce qu'on utilise ; Inputs est toujours là. Les
+  onglets suivent les modules actifs ; Settings permet d'en ajouter.
+- **Même manière de faire partout** : à gauche ce qu'on a, au centre
+  l'image, à droite le détail ; Learn ou Import, Preview, Apply.
+- **Tâche de fond seulement si nécessaire** : les modules « en vol »
+  (virtual controls, écrans et instruments, panneaux tactiles, sorties)
+  demandent que Glass Forge tourne pendant le vol (icône près de l'horloge,
+  démarrage avec Windows ou avec BMS, au choix). Les modules de réglage
+  (apprentissage, key file, troubleshoot, FreeJoy) n'en ont pas besoin : BMS
+  lit les cartes lui-même, on ferme Glass Forge après.
+
 ## Phase 2 — Écrans
 
 - Éditeur multi-écrans, RTT (Glass Forge seul propriétaire de
