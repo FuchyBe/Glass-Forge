@@ -79,3 +79,25 @@ func TestFreeJoyImportAndPins(t *testing.T) {
 		t.Fatalf("delete: %d", n)
 	}
 }
+
+// The home screen: a profile that never chose gets suggestions from what it
+// uses; a choice is kept; turning off virtual controls stops them.
+func TestModules(t *testing.T) {
+	st, _ := profile.Open(t.TempDir(), "test")
+	st.Update(func(p *profile.Profile) bool {
+		p.FreeJoy = []profile.FreeJoyConfig{{Name: "x"}}
+		p.Virtual = &profile.Virtual{Enabled: true, VJoy: 1}
+		return true
+	})
+	s := &server{prof: st, in: newInputs(st, true)}
+	rec := httptest.NewRecorder()
+	s.apiModules(rec, httptest.NewRequest("GET", "/api/modules", nil))
+	if !strings.Contains(rec.Body.String(), `"modules":null`) || !strings.Contains(rec.Body.String(), `"freejoy"`) {
+		t.Fatalf("first: %s", rec.Body)
+	}
+	s.apiModules(httptest.NewRecorder(), httptest.NewRequest("POST", "/api/modules", strings.NewReader(`{"modules":["axes","bogus"]}`)))
+	p := st.Get()
+	if strings.Join(p.Modules, ",") != "core,axes" || p.Virtual.Enabled {
+		t.Fatalf("after: %v enabled %v", p.Modules, p.Virtual.Enabled)
+	}
+}

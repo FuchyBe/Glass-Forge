@@ -164,6 +164,7 @@ func (s *server) routes() http.Handler {
 	h("/api/input/label", s.in.apiLabel)
 	h("/api/input/clear", s.in.apiClear)
 	h("/api/input/axes", s.in.apiAxes)
+	h("/api/modules", s.apiModules)
 	h("/api/freejoy", s.in.apiFreeJoy)
 	h("/api/freejoy/import", s.in.apiFreeJoyImport)
 	h("/api/freejoy/set", s.in.apiFreeJoySet)

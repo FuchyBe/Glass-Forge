@@ -22,6 +22,12 @@ button.link{background:none;border:0;color:#9fd0ff;padding:0;font-weight:500}
 button:hover{filter:brightness(1.15)}
 button:disabled{opacity:.5;cursor:default}
 main{display:flex;flex-wrap:wrap;gap:20px;padding:20px}
+.home{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:10px;background:#141b20;color:inherit;cursor:pointer}
+.tile.on{border-color:#6aa9ff;background:#16202b}.tile.fixed{cursor:default}.tile.later{opacity:.45;cursor:default}
+.tile b{font-size:15px}.tile .tk{float:right;font-size:18px;color:#6aa9ff}.tile .bg{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}.tile .bg.fly{color:#ffd27a}
+[data-mod].modoff{display:none!important}
 .col{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:10px}
 aside{flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:12px;background:var(--panel);border:1px solid var(--line);align-self:flex-start}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -175,17 +181,26 @@ table.ht td.d{color:var(--warn)}table.ht td.same{color:var(--ok)}
 <body>
 <header>
   <h1 title="One Forge to map them all, one Forge to find them, one Forge to light them all and in the cockpit bind them." style="display:flex;align-items:center;gap:10px"><img src="/icon.svg" alt="" width="28" height="28" style="border-radius:7px">GLASS FORGE</h1>
-  <nav class="tabs"><button class="tab on" data-tab="cockpit">Cockpit</button><button class="tab" data-tab="screens">Screens</button><button class="tab" data-tab="check">Troubleshoot</button><button class="tab" data-tab="inputs">Inputs</button></nav>
+  <nav class="tabs"><button class="tab on" data-tab="cockpit">Cockpit</button><button class="tab" data-tab="screens" data-mod="screens">Screens</button><button class="tab" data-tab="check">Troubleshoot</button><button class="tab" data-tab="inputs">Inputs</button></nav>
   <label class="label" for="key">Key file</label>
   <select id="key"></select>
   <button class="primary" id="run">Run checks again</button>
   <span class="grow"></span>
   <span class="label" id="ver" style="text-transform:none"></span>
   <button id="help" title="Open the manual">Help</button>
+  <button id="modbtn" title="Choose the modules you use">Modules</button>
   <button id="gear" title="Profile, updates, debug log">Settings</button>
   <button id="quit" title="Close Glass Forge">Quit</button>
 </header>
 <div id="banner"></div>
+<main id="tab-home" hidden>
+  <div class="home">
+    <h2>What do you want to do?</h2>
+    <p class="kv">Turn on what you use. The rest stays out of the way; you can change this any time with <b>Modules</b> at the top.</p>
+    <div id="tiles" class="tiles"></div>
+    <div class="row"><span class="grow"></span><button class="primary" id="modok">Continue</button></div>
+  </div>
+</main>
 <main id="tab-cockpit">
   <aside class="cside">
     <label class="label" for="lay">Cockpit layout</label>
@@ -242,12 +257,12 @@ table.ht td.d{color:var(--warn)}table.ht td.same{color:var(--ok)}
     <div id="inmsg"></div>
     <div class="row"><span class="kv">Flip a switch or press a button on your cockpit: Glass Forge shows what BMS will see. Your boards keep working in BMS and Helios meanwhile.</span><span class="grow"></span><button class="small" id="inclear">Clear</button></div>
     <div id="issues" style="display:flex;flex-direction:column;gap:8px"></div>
-    <div class="row"><div class="label">Axes</div><span class="kv">Read only: shown as BMS reads them (axismapping.dat, Invert boxes of the Alternative Launcher).</span><span class="grow"></span><button class="small" id="axreset">Reset</button></div>
-    <div id="axes" style="display:flex;flex-direction:column;gap:10px"></div>
-    <div class="row"><div class="label">Virtual controls</div><span class="kv">Rules that turn a potentiometer, a long press or a button into vJoy buttons or keys, as Joystick Gremlin does.</span><span class="grow"></span><button class="small" id="vimp">Import Joystick Gremlin profile…</button><input type="file" id="vfile" accept=".xml" hidden></div>
-    <div id="virt" style="display:flex;flex-direction:column;gap:8px"></div>
-    <div class="row"><div class="label">FreeJoy boards</div><span class="kv">Read only: import the .cfg files saved by the FreeJoy Configurator and Glass Forge shows the pin behind every button. Nothing is sent to the boards.</span><span class="grow"></span><button class="small" id="fjimp">Import FreeJoy .cfg…</button><input type="file" id="fjfile" accept=".cfg" multiple hidden></div>
-    <div id="fj" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="row" data-mod="axes"><div class="label">Axes</div><span class="kv">Read only: shown as BMS reads them (axismapping.dat, Invert boxes of the Alternative Launcher).</span><span class="grow"></span><button class="small" id="axreset">Reset</button></div>
+    <div id="axes" data-mod="axes" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="row" data-mod="virtual"><div class="label">Virtual controls</div><span class="kv">Rules that turn a potentiometer, a long press or a button into vJoy buttons or keys, as Joystick Gremlin does.</span><span class="grow"></span><button class="small" id="vimp">Import Joystick Gremlin profile…</button><input type="file" id="vfile" accept=".xml" hidden></div>
+    <div id="virt" data-mod="virtual" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="row" data-mod="freejoy"><div class="label">FreeJoy boards</div><span class="kv">Read only: import the .cfg files saved by the FreeJoy Configurator and Glass Forge shows the pin behind every button. Nothing is sent to the boards.</span><span class="grow"></span><button class="small" id="fjimp">Import FreeJoy .cfg…</button><input type="file" id="fjfile" accept=".cfg" multiple hidden></div>
+    <div id="fj" data-mod="freejoy" style="display:flex;flex-direction:column;gap:8px"></div>
     <div class="label">Live</div>
     <div id="hits"></div>
   </div>
@@ -419,6 +434,7 @@ async function apiErr(r) { try { return (await r.json()).error; } catch (e) { re
 $('run').onclick = () => load($('key').value);
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+  $('tab-home').hidden = true;
   $('tab-check').hidden = t.dataset.tab !== 'check';
   $('tab-inputs').hidden = t.dataset.tab !== 'inputs';
   $('tab-cockpit').hidden = t.dataset.tab !== 'cockpit';
@@ -427,6 +443,48 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   if (t.dataset.tab === 'screens') { if (sc) drawDesk(); else loadScreens(); }
   if (t.dataset.tab === 'inputs') loadInputs();
 });
+// ---------- Home: modules ----------
+const MODULES = [
+  {id: 'core', name: 'Cockpit and switches', fixed: true, run: 'setup', text: 'Learn your switches on the cockpit picture (F-16, F-15C), Glass Forge.key, Troubleshoot and the live Inputs page. Always on.'},
+  {id: 'axes', name: 'Axes', run: 'setup', text: 'Live bars named as BMS uses them; noisy pots, incomplete travel, jumps and reversed axes.'},
+  {id: 'freejoy', name: 'FreeJoy boards', run: 'setup', text: 'Import the FreeJoy Configurator files: the pin behind every button, on the cockpit and in Inputs.'},
+  {id: 'virtual', name: 'Virtual controls (vJoy)', run: 'flight', text: 'What Joystick Gremlin does: pots read as rotary steps, long presses, buttons sending keys. Glass Forge must run while you fly.'},
+  {id: 'screens', name: 'Screens and RTT', run: 'setup', text: 'Place the MFDs, HUD, DED, RWR… exported by BMS on your monitors (RTTClient.ini), import from Helios.'},
+  {id: 'instruments', name: 'Instruments and touch panels', later: true, run: 'flight', text: 'Gauges and panels drawn by Glass Forge, replacing Helios. Coming in a later version.'},
+  {id: 'outputs', name: 'Outputs', later: true, run: 'flight', text: 'Real gauges, lights, DED and CMDS on your own boards. Coming in a later version.'},
+];
+let mods = null, modPick = null;
+async function loadModules() {
+  const r = await (await fetch('/api/modules')).json();
+  mods = r.modules; applyModules(mods || r.suggest);
+  if (!mods) showHome(r.suggest);
+}
+function applyModules(list) {
+  const on = new Set(list || []);
+  document.querySelectorAll('[data-mod]').forEach(e => e.classList.toggle('modoff', !on.has(e.dataset.mod)));
+}
+function showHome(pre) {
+  modPick = new Set(pre || mods || []);
+  document.querySelectorAll('main').forEach(m => m.hidden = m.id !== 'tab-home');
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+  drawTiles();
+}
+function drawTiles() {
+  $('tiles').innerHTML = MODULES.map(m => {
+    const on = m.fixed || modPick.has(m.id);
+    return '<button class="tile' + (on && !m.later ? ' on' : '') + (m.fixed ? ' fixed' : '') + (m.later ? ' later' : '') + '" data-m="' + m.id + '"' + (m.later ? ' disabled' : '') + '><span><b>' + esc(m.name) + '</b><span class="tk">' + (m.later ? '' : on ? '✓' : '○') + '</span></span><span class="kv">' + esc(m.text) + '</span>' +
+      '<span class="bg' + (m.run === 'flight' ? ' fly' : '') + '">' + (m.run === 'flight' ? 'Runs while you fly' : 'Setup only: close Glass Forge after') + '</span></button>';
+  }).join('');
+  $('tiles').querySelectorAll('.tile:not(.fixed):not(.later)').forEach(t => t.onclick = () => { const id = t.dataset.m; modPick.has(id) ? modPick.delete(id) : modPick.add(id); drawTiles(); });
+}
+$('modbtn').onclick = () => showHome();
+$('modok').onclick = async () => {
+  mods = [...modPick];
+  await post('/api/modules', {modules: mods});
+  applyModules(mods);
+  $('tab-home').hidden = true;
+  document.querySelector('.tab[data-tab=cockpit]').click();
+};
 // ---------- Cockpit ----------
 let ck = null, ckView = 'full', ckPanel = null, ckSel = null, lstate = null, ckLayout = null;
 const statusRank = {partial: 0, toggle: 0, none: 1, unknown: 2, mapped: 3, learned: 4};
@@ -1176,7 +1234,7 @@ $('quit').onclick = async () => {
 };
 setInterval(() => fetch('/api/ping', {method: 'POST'}).catch(() => {}), 5000);
 setInterval(async () => { if (state && ['checking', 'downloading'].includes(state.update.state)) { await loadState(); } }, 1500);
-loadState().then(() => load('')).then(() => loadCockpit());
+loadState().then(() => load('')).then(() => loadCockpit()).then(() => loadModules());
 startStream();
 setTimeout(loadState, 6000); // result of the check made at start
 </script>

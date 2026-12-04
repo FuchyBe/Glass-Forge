@@ -98,13 +98,16 @@ type Profile struct {
 	BaseKey string          `json:"baseKey,omitempty"` // the user's key file Glass Forge.key is built from
 	Virtual *Virtual        `json:"virtual,omitempty"` // virtual controls (vJoy / keyboard rules)
 	FreeJoy []FreeJoyConfig `json:"freejoy,omitempty"` // FreeJoy board configurations (read only)
+	// Modules the user turned on on the home screen ("axes", "virtual",
+	// "freejoy", "screens"); nil = not chosen yet (the home screen shows).
+	Modules []string `json:"modules,omitempty"`
 
 	// Extra holds the top-level fields this version does not know (written
 	// by a newer version): kept and written back unchanged.
 	Extra map[string]json.RawMessage `json:"-"`
 }
 
-var known = map[string]bool{"schema": true, "savedBy": true, "savedOn": true, "savedAt": true, "ignored": true, "boards": true, "learned": true, "baseKey": true, "virtual": true, "freejoy": true}
+var known = map[string]bool{"schema": true, "savedBy": true, "savedOn": true, "savedAt": true, "ignored": true, "boards": true, "learned": true, "baseKey": true, "virtual": true, "freejoy": true, "modules": true}
 
 // Virtual holds the virtual controls: rules turning a physical input into a
 // vJoy button or a key (what Joystick Gremlin did), and whether they run.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-<title>Glass Forge 0.1.0-alpha.8.1 - User manual</title>
+<title>Glass Forge 0.1.0-alpha.9 - User manual</title>
 <style>
 :root{--navy:#12202e;--ink:#1d2730;--dim:#5b6770;--line:#d5dce2;--soft:#f3f6f8;--blue:#2e7dd1;--amber:#c97f0a;--red:#cc3b3b;--green:#1c8a58}
 @page{size:A4;margin:16mm 15mm 18mm}
@@ -81,7 +81,7 @@ table.tests td:last-child{width:60px}
 <div class="cover">
   <h1 style="display:flex;align-items:center;gap:14px"><img src="img/icon.svg" alt="" width="54" height="54" style="border-radius:12px">GLASS FORGE</h1>
   <p style="font-style:italic;color:#8a96a0;margin:4px 0 10px">One Forge to map them all, one Forge to find them, one Forge to light them all and in the cockpit bind them.</p>
-  <p>User manual - version 0.1.0-alpha.8.1</p>
+  <p>User manual - version 0.1.0-alpha.9</p>
   <p>See your F-16 cockpit, learn your switches on the real boards, place your RTT displays, troubleshoot your Falcon BMS key file.</p>
   <span class="tag">BMS Glass family - Fuchs-Be - free, Windows</span>
 </div>
@@ -104,14 +104,14 @@ table.tests td:last-child{width:60px}
     <li><a href="#updates">Updates</a></li>
     <li><a href="#debug">Debug and bug reports</a></li>
     <li><a href="#limits">Your setup stays safe, limits and credits</a></li>
-    <li><a href="#tests">Test checklist (alpha.8)</a></li>
+    <li><a href="#tests">Test checklist (alpha.9)</a></li>
   </ol>
 </nav>
 
 <h2 id="keep"><span class="n">0</span>Before you test: which programs to keep</h2>
 <p>Glass Forge is meant to replace, one day, most of the programs that run beside BMS. <b>In this alpha it replaces none of them, except Joystick Gremlin when you choose to.</b> Keep flying with your usual setup: Glass Forge runs next to it and changes nothing until you click an <b>Apply</b> or <b>Run</b> button.</p>
 <table>
-<tr><th>Program</th><th>During the alpha.8 tests</th></tr>
+<tr><th>Program</th><th>During the alpha.9 tests</th></tr>
 <tr><td>Falcon BMS, Alternative Launcher</td><td><b>Keep.</b> Glass Forge reads their files and never writes the launcher's.</td></tr>
 <tr><td>RTT Client (Tools\RTTRemote)</td><td><b>Keep.</b> It is BMS's own program; Glass Forge only sets its <code>RTTClient.ini</code>, after Apply.</td></tr>
 <tr><td>Helios, MFD Extractor</td><td><b>Keep.</b> Instruments come in a later version.</td></tr>
@@ -130,6 +130,14 @@ table.tests td:last-child{width:60px}
   <li><b>Windows SmartScreen may warn you.</b> The app is new and not yet widely downloaded. Click <b>More info</b>, then <b>Run anyway</b>. You do this once per downloaded file.</li>
   <li><b>Check the BMS folder.</b> Glass Forge looks for Falcon BMS by itself. If it does not find it, type the folder in the <b>BMS folder</b> field (for example <code>F:\Falcon BMS 4.38</code>) and click <span class="btn">Use this folder</span>.</li>
 </ol>
+<h3>What do you want to do? (modules)</h3>
+<p>At the first start (and after updating from alpha.8 or older) Glass Forge asks <b>What do you want to do?</b> One tile per module; click a tile to turn it on or off, then <span class="btn">Continue</span>. Only what you turned on is shown: the <b>Screens</b> tab and the <b>Axes</b>, <b>Virtual controls</b> and <b>FreeJoy</b> parts of the Inputs page. Change your choice any time with <span class="btn">Modules</span> at the top. Your choice is kept in your profile.</p>
+<ul>
+  <li><b>Cockpit and switches</b> is always on: the Cockpit page, learning, <code>Glass Forge.key</code>, Troubleshoot and the live Inputs page.</li>
+  <li>Each tile says how it runs. <b>Setup only</b>: you set things up, then close Glass Forge; BMS reads your boards and your key file by itself. <b>Runs while you fly</b> (virtual controls today; instruments and outputs later): Glass Forge must keep running during the flight.</li>
+  <li>Turning a module off hides it and changes no file. Turning off <b>Virtual controls</b> also stops its rules.</li>
+  <li>When you update from alpha.8, the tiles you already use are ticked for you (Axes, Screens, and FreeJoy or Virtual controls if you set them up).</li>
+</ul>
 <h3>Second launch, Quit, automatic stop</h3>
 <ul>
   <li>If you start the exe a second time, it does not start another copy. It opens the page of the copy that already runs.</li>
@@ -255,14 +263,16 @@ table.tests td:last-child{width:60px}
 <div class="note"><b>Good to know.</b> Switch checks look at the unshifted layer only. A shifted button is a second function, not the switch itself. Findings about switches are checked against the BMS cockpit files, so they only appear for physical switches, knobs, levers and selectors that BMS describes.</div>
 
 <h2 id="cockpit" class="pb"><span class="n">5</span>The Cockpit page and learning a switch</h2>
-<p><b>Cockpit</b> is the first tab. It shows the F-16 cockpit as BMS draws it, cut into panels, and tells you for every switch whether your key file already has it. From there you can <b>learn</b> a switch: you move it on your real cockpit and Glass Forge finds the buttons by itself.</p>
-<div class="note"><b>The pictures come from your BMS install.</b> Glass Forge reads the layout image in <code>Docs\02 Aircraft Manuals &amp; Checklists\01 F-16\F-16 Cockpit Layouts</code> (artwork by Martin "Pegasus" Schmitt, xflight.de) and never copies it. If the folder is missing, the page says so and nothing else is lost. <b>The screenshots in this manual show a neutral schematic drawing instead of that artwork</b>: on your PC you see the real layout.</div>
+<p><b>Cockpit</b> is the first tab. It shows the F-16 or the F-15C cockpit as BMS draws it, cut into panels, and tells you for every switch whether your key file already has it. From there you can <b>learn</b> a switch: you move it on your real cockpit and Glass Forge finds the buttons by itself.</p>
+<div class="note"><b>The pictures come from your BMS install.</b> Glass Forge reads the layout image in <code>Docs\02 Aircraft Manuals &amp; Checklists\01 F-16\F-16 Cockpit Layouts</code> (artwork by Martin "Pegasus" Schmitt, xflight.de) and, for the F-15C, in <code>Docs\02 Aircraft Manuals &amp; Checklists\02 F-15C\F-15C Cockpit Layout</code> (Falcon BMS artwork), and never copies them. If the folder is missing, the page says so and nothing else is lost. <b>The screenshots in this manual show a neutral schematic drawing instead of that artwork</b>: on your PC you see the real layout.</div>
 
 <figure>
 <img src="img/cockpit-full.png" alt="The Cockpit tab, Full view">
 <figcaption><b>Figure 4.</b> The Cockpit tab, Full view. Left: layout picker, the three views and the panel list. Centre: the cockpit. Right: the selected panel or switch, and Glass Forge.key.</figcaption>
 </figure>
 
+<h3>F-15C</h3>
+<p>Pick <b>F-15C</b> in the layout list, and <b>BMS - Auto-F15ABCD.key</b> (or your own F-15 key file) in <b>Key file</b> at the top. 54 panels and 163 switches are placed on the BMS F-15C sheet and work like the F-16 ones: state, learning, <b>Boards of this panel</b>. BMS marks its F-15 key file as work in progress: some controls of the sheet have no line in it yet (ROLL RATIO, oxygen, anti-fog, fire buttons&hellip;) and are not shown.</p>
 <h3>Layout and views</h3>
 <ul>
   <li><b>Cockpit layout</b> - the BMS layout images found in your install: eight variants (F-16A MLU, F-16A MLU (Belgium), F-16C Block 30, 30 (Greece), 40, 40 (OCU), 50, 50 (OCU)). Pick the one that matches your pit. Glass Forge remembers the choice. The panels and switches follow the variant.</li>
@@ -687,7 +697,7 @@ table.tests td:last-child{width:60px}
 </figure>
 
 <h3>Your profile</h3>
-<p>Your profile holds your work. In alpha.8 that is the findings you marked as intended, the names of your boards, the switches you learned, your virtual controls and your FreeJoy files (each with its board and button, so it is found again after a restart). The RTT layout of the Screens page is kept where BMS reads it, in <code>RTTClient.ini</code>, not in the profile. Later versions add your outputs. The profile is <b>saved automatically at every change</b>. There is no Save button. New versions of Glass Forge keep it.</p>
+<p>Your profile holds your work. In alpha.9 that is the modules you chose, the findings you marked as intended, the names of your boards, the switches you learned, your virtual controls and your FreeJoy files (each with its board and button, so it is found again after a restart). The RTT layout of the Screens page is kept where BMS reads it, in <code>RTTClient.ini</code>, not in the profile. Later versions add your outputs. The profile is <b>saved automatically at every change</b>. There is no Save button. New versions of Glass Forge keep it.</p>
 <table>
   <tr><th style="width:30%">Item</th><th>What it does</th></tr>
   <tr><td><b>Folder</b></td><td>Shows where the profile is. By default it is local: <code>%APPDATA%\GlassForge\profile</code>. A note "(local)" is added.</td></tr>
@@ -881,9 +891,9 @@ table.tests td:last-child{width:60px}
   <li>No installer, no administrator rights, no service. Glass Forge installs no driver; only the optional virtual controls use vJoy, if you installed it. To remove it, delete the exe and <code>%APPDATA%\GlassForge</code>.</li>
   <li>The rules for every file Glass Forge writes, now and later: nothing is written without an <b>Apply</b> button that shows the change first; your own key file is never changed (Glass Forge writes its own <code>Glass Forge.key</code>, which BMS uses only if you pick it in Setup &rsaquo; Controllers); every other file is copied before the change, with <b>Restore</b> and <b>Undo everything Glass Forge did</b> (section 10).</li>
 </ul>
-<h3>Limits of alpha.8</h3>
+<h3>Limits of alpha.9</h3>
 <ul>
-  <li>This is an alpha. The Cockpit page (F-16 only, from the BMS layout images), switch learning, <code>Glass Forge.key</code>, the Screens page (RTT displays only), the Helios import (read only), the Troubleshoot page, the Inputs page (with axes and virtual controls) and the settings drawer exist. Instruments, touch panels and outputs are planned for later versions.</li>
+  <li>This is an alpha. The Cockpit page (F-16 and F-15C, from the BMS layout images), switch learning, <code>Glass Forge.key</code>, the Screens page (RTT displays only), the Helios import (read only), the Troubleshoot page, the Inputs page (with axes and virtual controls) and the settings drawer exist. Instruments, touch panels and outputs are planned for later versions.</li>
   <li>The Screens page reads the monitors from Windows. A monitor added or moved while Glass Forge runs appears when you open the tab again or click <b>Discard my edits</b>.</li>
   <li>The Linux build used for the screenshots in this manual is a test build. The release is a Windows app.</li>
   <li>The interface is in English for now.</li>
@@ -897,8 +907,8 @@ table.tests td:last-child{width:60px}
   <li>Falcon BMS is made by Benchmark Sims. Glass Forge is an independent tool and is not part of Falcon BMS.</li>
   <li>Glass Forge is part of the BMS Glass family, by Fuchs-Be. It is free for life and free software, under the GNU General Public License v3 (GPL-3.0): its source code is public on GitHub.</li>
 </ul>
-<h2 id="tests" class="pb"><span class="n">15</span>Test checklist (alpha.8)</h2>
-<p>Thank you for testing. Do these checks on your own cockpit, in order, and note OK or KO for each. About 75 minutes. <b>If you already tested alpha.7, only B22 to B30 and D11 are new</b> (about 20 minutes). Your current setup is not changed for good by any of them: parts A to C change nothing in your BMS folder, part D writes only <code>Glass Forge.key</code>, which BMS ignores unless you pick it, and part E writes <code>RTTClient.ini</code> only when you click Apply, then puts it back (E8). Before part E, copy <code>Tools\RTTRemote\RTTClient.ini</code> and <code>User\Config\Falcon BMS User.cfg</code> somewhere safe to compare.</p>
+<h2 id="tests" class="pb"><span class="n">15</span>Test checklist (alpha.9)</h2>
+<p>Thank you for testing. Do these checks on your own cockpit, in order, and note OK or KO for each. About 75 minutes. <b>If you already tested alpha.8, only part H is new</b> (about 15 minutes); after alpha.7: B22 to B30, D11 and part H. Your current setup is not changed for good by any of them: parts A to C change nothing in your BMS folder, part D writes only <code>Glass Forge.key</code>, which BMS ignores unless you pick it, and part E writes <code>RTTClient.ini</code> only when you click Apply, then puts it back (E8). Before part E, copy <code>Tools\RTTRemote\RTTClient.ini</code> and <code>User\Config\Falcon BMS User.cfg</code> somewhere safe to compare.</p>
 <div class="note"><b>When something is wrong (KO):</b> open <b>Settings</b>, tick <b>Detailed log</b>, do the step again, then click <b>Save debug report (.zip)</b>. Send that zip with the test number and one sentence on what you saw. It is the only file needed: it holds the logs, your settings and profile, the last report, <code>DeviceSorting.txt</code>, <code>Falcon BMS User.cfg</code>, the checked key file and <code>RTTClient.ini</code>.</div>
 <h3>A. Troubleshoot page</h3>
 <table class="tests">
@@ -997,6 +1007,15 @@ table.tests td:last-child{width:60px}
 <tr><td>E6</td><td>Move an MFD by a few pixels, <b>Preview</b>, then <b>Apply</b>. Start BMS (with RTTClient) and enter the cockpit.</td><td>The MFD is at its new place. Compare <code>RTTClient.ini</code> with your copy: only the lines shown in the Preview changed; the Helios header and the <code># BMS-CPD</code> block are still there.</td><td></td></tr>
 <tr><td>E7</td><td>Open <b>Settings</b>.</td><td><b>Files changed by Glass Forge</b> lists <code>RTTClient.ini</code> with "RTT layout from the Screens page" (and <code>Falcon BMS User.cfg</code> if RTT export was off).</td><td></td></tr>
 <tr><td>E8</td><td><b>Undo everything Glass Forge did</b>, then compare both files with your copies.</td><td>They are identical to your copies, byte for byte. The Screens page shows the old positions again.</td><td></td></tr>
+</table>
+<h3>H. Modules and F-15C (new in alpha.9)</h3>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Expected</th><th>OK / KO</th></tr>
+<tr><td>H1</td><td>Start the new version.</td><td><b>What do you want to do?</b> shows; the modules you already use are ticked.</td><td></td></tr>
+<tr><td>H2</td><td>Untick <b>Screens and RTT</b> and <b>Axes</b>, click <b>Continue</b>, open <b>Inputs</b>.</td><td>No Screens tab; no Axes section on Inputs. <code>RTTClient.ini</code> and <code>axismapping.dat</code> unchanged.</td><td></td></tr>
+<tr><td>H3</td><td>Quit, start again. Then <b>Modules</b>, tick them back, <b>Continue</b>.</td><td>No question at the second start (the choice is kept); everything is back after the change.</td><td></td></tr>
+<tr><td>H4</td><td>Virtual controls running (B19): <b>Modules</b>, untick <b>Virtual controls</b>, <b>Continue</b>.</td><td>The rules stop (no vJoy button stays pressed).</td><td></td></tr>
+<tr><td>H5</td><td>F-15C pilots: <b>Cockpit</b>, layout <b>F-15C</b>, key file <b>BMS - Auto-F15ABCD.key</b> (or yours). Open three panels, click switches, learn one.</td><td>The frames sit on the switches; states match your key file; learning works as on the F-16. Note any switch in the wrong place.</td><td></td></tr>
 </table>
 <p>Known limits: a switch already ON when Glass Forge starts appears only when it moves, except on WinWing boards, which report the position of their latched switches at start. When you learn a switch, always move it through all its positions: Glass Forge learns from the movements it sees.</p>
 
