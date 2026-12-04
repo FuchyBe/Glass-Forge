@@ -1,6 +1,7 @@
 package live
 
 import (
+	"glassforge/internal/dinput"
 	"strings"
 	"testing"
 	"time"
@@ -80,5 +81,42 @@ func TestAmbiguous(t *testing.T) {
 	m := New(c)
 	if s := m.SlotOf(stick); !s.Ambiguous || s.Index != 1 {
 		t.Errorf("%+v", s)
+	}
+}
+
+// Two Arduino Leonardo: DeviceSorting lists the model twice (BMS devices 4
+// and 9). DirectInput's order tells which board is which.
+func TestSlotByInstanceOrder(t *testing.T) {
+	leo := "{80362341-0000-0000-0000-504944564944}"
+	m := New(Config{Sorting: []devsort.Device{
+		{GUID: "{B351044F-0000-0000-0000-504944564944}", Name: "F16 MFD 1"},
+		{GUID: "{576D0483-0000-0000-0000-504944564944}", Name: "STM32Card_11"},
+		{GUID: "{BEAD1234-0000-0000-0000-504944564944}", Name: "vJoy Device"},
+		{GUID: leo, Name: "Arduino Leonardo"},
+		{GUID: "{B351044F-0000-0000-0000-504944564944}", Name: "F16 MFD 1"},
+		{GUID: "{57690483-0000-0000-0000-504944564944}", Name: "STM32Card_09"},
+		{GUID: "{57630483-0000-0000-0000-504944564944}", Name: "STM32Card_13"},
+		{GUID: "{57620483-0000-0000-0000-504944564944}", Name: "STM32Card_12"},
+		{GUID: leo, Name: "Arduino Leonardo"},
+	}, ButtonsPerDev: 128})
+	a := hwinput.Device{ID: "a", VID: 0x2341, PID: 0x8036, Path: `\\?\HID#VID_2341&PID_8036&MI_02#7&AAA&0&0000#{x}`, Connected: true}
+	b := hwinput.Device{ID: "b", VID: 0x2341, PID: 0x8036, Path: `\\?\HID#VID_2341&PID_8036&MI_02#7&BBB&0&0000#{x}`, Connected: true}
+	m.SetDevices([]hwinput.Device{a, b})
+	if s := m.SlotOf(a); !s.Ambiguous {
+		t.Fatalf("without DirectInput the two must be ambiguous: %+v", s)
+	}
+	// DirectInput lists b first: b is BMS device 4 (index 3), a is device 9 (index 8)
+	m.SetInstances([]dinput.Instance{
+		{GUID: "B-GUID", Product: "80362341-0000-0000-0000-504944564944", Path: dinput.Norm(b.Path)},
+		{GUID: "X", Product: "576D0483-0000-0000-0000-504944564944", Path: `\\?\hid#other`},
+		{GUID: "A-GUID", Product: "80362341-0000-0000-0000-504944564944", Path: dinput.Norm(a.Path)},
+	})
+	sa, sb := m.SlotOf(a), m.SlotOf(b)
+	if sb.Index != 3 || sa.Index != 8 || sa.Ambiguous || !sa.ByOrder || sa.Instance != "A-GUID" {
+		t.Fatalf("a %+v, b %+v", sa, sb)
+	}
+	// and the BMS numbers follow: button 1 of a = 8*128
+	if h := m.Explain(hwinput.Event{DeviceID: "a", Kind: hwinput.Button, Index: 0, Value: 1}); h.BMS != 8*128 {
+		t.Fatalf("BMS %d", h.BMS)
 	}
 }

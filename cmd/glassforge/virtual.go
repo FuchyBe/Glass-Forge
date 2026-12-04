@@ -130,6 +130,7 @@ type vBoard struct {
 	Label     string `json:"label"`
 	Product   string `json:"product"`
 	Connected bool   `json:"connected"`
+	Instance  string `json:"instance,omitempty"` // DirectInput instance GUID
 }
 
 type vRule struct {
@@ -154,7 +155,7 @@ func (in *inputs) boardsForVirtual() []vBoard {
 				continue
 			}
 			id := live.Identity(d)
-			b := vBoard{ID: d.ID, Identity: id, Product: d.Product, Connected: true}
+			b := vBoard{ID: d.ID, Identity: id, Product: d.Product, Connected: true, Instance: in.mon.SlotOf(d).Instance}
 			if pb, ok := p.Board(id); ok {
 				b.Label = pb.Label
 			}
@@ -271,7 +272,18 @@ func (in *inputs) apiVirtualImport(w http.ResponseWriter, r *http.Request) {
 	boards := in.boardsForVirtual()
 	pi := &pendingImport{File: filepath.Base(r.URL.Query().Get("name")), Import: im, Assign: map[string]string{}}
 	taken := map[string]bool{}
+	for _, d := range im.Devices { // Gremlin keys devices by DirectInput instance GUID
+		for _, b := range boards {
+			if b.Connected && b.Instance != "" && strings.EqualFold(b.Instance, d.GUID) && !taken[b.Identity] {
+				pi.Assign[d.GUID] = b.Identity
+				taken[b.Identity] = true
+			}
+		}
+	}
 	for _, d := range im.Devices {
+		if pi.Assign[d.GUID] != "" {
+			continue
+		}
 		var c []string
 		for _, b := range boards {
 			if b.Connected && norm(b.Product) == norm(d.Name) {

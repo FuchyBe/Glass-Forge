@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-<title>Glass Forge 0.1.0-alpha.7 - User manual</title>
+<title>Glass Forge 0.1.0-alpha.7.1 - User manual</title>
 <style>
 :root{--navy:#12202e;--ink:#1d2730;--dim:#5b6770;--line:#d5dce2;--soft:#f3f6f8;--blue:#2e7dd1;--amber:#c97f0a;--red:#cc3b3b;--green:#1c8a58}
 @page{size:A4;margin:16mm 15mm 18mm}
@@ -81,7 +81,7 @@ table.tests td:last-child{width:60px}
 <div class="cover">
   <h1 style="display:flex;align-items:center;gap:14px"><img src="img/icon.svg" alt="" width="54" height="54" style="border-radius:12px">GLASS FORGE</h1>
   <p style="font-style:italic;color:#8a96a0;margin:4px 0 10px">One Forge to map them all, one Forge to find them, one Forge to light them all and in the cockpit bind them.</p>
-  <p>User manual - version 0.1.0-alpha.7</p>
+  <p>User manual - version 0.1.0-alpha.7.1</p>
   <p>See your F-16 cockpit, learn your switches on the real boards, place your RTT displays, troubleshoot your Falcon BMS key file.</p>
   <span class="tag">BMS Glass family - Fuchs-Be - free, Windows</span>
 </div>
@@ -920,6 +920,14 @@ table.tests td:last-child{width:60px}
 <tr><td>B14</td><td><b>Check direction</b> on Pitch, Roll, Throttle; do what each asks.</td><td>"Direction OK" on each axis that works the right way in BMS.</td><td></td></tr>
 <tr><td>B15</td><td>Leave the cockpit untouched for a minute.</td><td>No "Noisy" or "Sudden jump" line, unless a pot really is noisy (then note which).</td><td></td></tr>
 <tr><td>B16</td><td>Compare the dates of <code>axismapping.dat</code> and of the launcher files before and after.</td><td>Unchanged: Glass Forge only reads them.</td><td></td></tr>
+</table>
+<h3>B quater. Identical boards (new in alpha.7.1)</h3>
+<p>Two boards of the same model (two Arduino Leonardo, two MFDs) share one line model in <code>DeviceSorting.txt</code>. Glass Forge now tells them apart by their DirectInput instance (the order in which BMS takes them) and shows "identical boards, told apart by DirectInput instance".</p>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Expected</th><th>OK / KO</th></tr>
+<tr><td>B22</td><td>On <b>Inputs</b>, press a button on each of two identical boards.</td><td>Each shows its own BMS device number (for example 4 and 9), not "4 or 9".</td><td></td></tr>
+<tr><td>B23</td><td>In BMS, bind or test that same button (Setup › Controllers, or a known function in the cockpit).</td><td>BMS reacts to the board Glass Forge named. If not, note it: the order rule must be checked.</td><td></td></tr>
+<tr><td>B24</td><td>Joystick Gremlin users: import the profile again.</td><td>Both identical boards are matched without Identify (Gremlin keys devices by the same instance).</td><td></td></tr>
 </table>
 <h3>B ter. Virtual controls (new in alpha.7, Joystick Gremlin users)</h3>
 <table class="tests">

@@ -3,8 +3,10 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"glassforge/internal/dinput"
 	"log"
 	"net/http"
+	"os"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -122,6 +124,15 @@ func (in *inputs) plugSimFrom(srt []devsort.Device, buttons int) {
 
 func (in *inputs) refreshDevices() {
 	ds := in.src.Devices()
+	if in.sim == nil && os.Getenv("GLASSFORGE_NO_DINPUT") == "" { // escape hatch if DirectInput misbehaves on a PC
+		if list, err := dinput.Enumerate(); err != nil {
+			log.Printf("DirectInput: %v", err)
+		} else {
+			in.mon.SetInstances(list)
+		}
+	} else {
+		in.mon.SetInstances(simInstances(ds))
+	}
 	in.mon.SetDevices(ds)
 	in.virt.setDevices(ds)
 	now := time.Now().UTC()
@@ -391,7 +402,7 @@ func (in *inputs) apiAxes(w http.ResponseWriter, r *http.Request) {
 			if b, ok := p.Board(live.Identity(d)); ok {
 				v.Label = b.Label
 			}
-			if v.Slot.Ambiguous {
+			if v.Slot.Ambiguous && !v.Slot.ByOrder {
 				for i, sd := range in.sortingCopy() {
 					vid, pid := sd.VIDPID()
 					if vid == fmt.Sprintf("%04X", d.VID) && pid == fmt.Sprintf("%04X", d.PID) {
@@ -401,7 +412,7 @@ func (in *inputs) apiAxes(w http.ResponseWriter, r *http.Request) {
 			}
 			var lf *axes.Launcher
 			if v.Slot.Index >= 0 && dir != "" {
-				lf = axes.FindLauncher(dir, v.Slot.Name)
+				lf = axes.FindLauncher(dir, v.Slot.Name, v.Slot.Instance)
 			}
 			if lf != nil {
 				v.Launcher = filepath.Base(lf.File)
@@ -446,4 +457,21 @@ func (in *inputs) apiAxes(w http.ResponseWriter, r *http.Request) {
 func (in *inputs) apiAxesReset(w http.ResponseWriter, r *http.Request) {
 	in.watch.Reset()
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// simInstances plays DirectInput in demo mode: the boards in plug order,
+// each with a made-up instance GUID.
+func simInstances(ds []hwinput.Device) []dinput.Instance {
+	var out []dinput.Instance
+	for i, d := range ds {
+		if !d.Connected {
+			continue
+		}
+		out = append(out, dinput.Instance{
+			GUID:    fmt.Sprintf("%08X-0000-11EF-8001-444553540000", 0x51000000+i),
+			Product: fmt.Sprintf("%04X%04X-0000-0000-0000-504944564944", d.PID, d.VID),
+			Name:    d.Product, Path: dinput.Norm(d.Path),
+		})
+	}
+	return out
 }

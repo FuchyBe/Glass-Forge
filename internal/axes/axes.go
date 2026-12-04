@@ -114,7 +114,9 @@ var guidTail = regexp.MustCompile(`(?i)_*\{?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-
 // FindLauncher looks in dir for the launcher file of the device named name
 // (as in DeviceSorting.txt). Several files (old instances): the newest wins.
 // Nil when there is none.
-func FindLauncher(dir, name string) *Launcher {
+// With the board's DirectInput instance GUID, the file of that very board
+// wins (two identical boards each have their own file).
+func FindLauncher(dir, name, instance string) *Launcher {
 	files, _ := filepath.Glob(filepath.Join(dir, "Setup.v100.*.xml"))
 	want := norm(name)
 	if want == "" {
@@ -133,7 +135,15 @@ func FindLauncher(dir, name string) *Launcher {
 			}
 		}
 	}
-	sort.Slice(cs, func(i, j int) bool { return cs[i].t > cs[j].t })
+	inst := strings.ToUpper(strings.Trim(instance, "{}"))
+	sort.Slice(cs, func(i, j int) bool {
+		ai := inst != "" && strings.Contains(strings.ToUpper(cs[i].path), inst)
+		aj := inst != "" && strings.Contains(strings.ToUpper(cs[j].path), inst)
+		if ai != aj {
+			return ai
+		}
+		return cs[i].t > cs[j].t
+	})
 	for _, c := range cs {
 		b, err := os.ReadFile(c.path)
 		if err != nil {

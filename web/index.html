@@ -841,7 +841,7 @@ function drawAxes() {
   if (!ax) return;
   const msg = ax.mapping ? '' : '<div class="kv">axismapping.dat not found: BMS axis names cannot be shown (start BMS once from the Alternative Launcher).</div>';
   $('axes').innerHTML = msg + (ax.devices.filter(d => !/^vJoy/i.test(d.product || '')).map(d => '<div class="axdev"><b>' + esc(d.label || d.product || 'Unnamed board') + '</b>' +
-    '<div class="kv">' + (d.slot.index < 0 ? 'Not in DeviceSorting.txt' : d.slots && d.slots.length > 1 ? '<span class="w">BMS device ' + d.slots.map(i => i + 1).join(' or ') + ': same model plugged ' + d.slots.length + ' times, BMS cannot tell them apart and may swap them</span>' : 'BMS device ' + (d.slot.index + 1)) + (d.launcher ? ' · Invert read from the Alternative Launcher' : ' · no Alternative Launcher file found: Invert unknown') + '</div>' +
+    '<div class="kv">' + (d.slot.index < 0 ? 'Not in DeviceSorting.txt' : d.slots && d.slots.length > 1 ? '<span class="w">BMS device ' + d.slots.map(i => i + 1).join(' or ') + ': same model plugged ' + d.slots.length + ' times, BMS cannot tell them apart and may swap them</span>' : 'BMS device ' + (d.slot.index + 1) + (d.slot.byOrder ? ' <span class="kv">(identical boards, told apart by DirectInput instance ' + esc(d.slot.instance) + ')</span>' : '')) + (d.launcher ? ' · Invert read from the Alternative Launcher' : ' · no Alternative Launcher file found: Invert unknown') + '</div>' +
     (u => u.map(a => axRow(d, a)).join('') + (d.axes.length > u.length ? '<details><summary>' + (d.axes.length - u.length) + ' axis/axes not used by BMS</summary>' + d.axes.filter(a => !a.bms.length).map(a => axRow(d, a)).join('') + '</details>' : ''))(d.axes.filter(a => a.bms.length)) + '</div>').join('') ||
     '<div class="kv">No axis on the plugged boards.</div>');
   function axRow(d, a) { return '<div class="ax" id="ax-' + esc(axKey(d.id, a.index)) + '"><span class="an">' + esc(a.name || 'axis ' + (a.index + 1)) + '</span>' +
@@ -1021,7 +1021,7 @@ function drawBoards() {
     const n = Math.max(d.buttons, 16), cells = [];
     for (let i = 0; i < n; i++) cells.push('<i data-b="' + i + '" class="' + (d.pressed.includes(i) ? 'on ' : '') + (i >= bpd ? 'out' : '') + '"></i>');
     const where = d.slot.index < 0 ? 'Not in DeviceSorting.txt: start BMS once with it plugged in' :
-      'BMS device ' + (d.slot.index + 1) + ' · buttons ' + d.first + '–' + (d.first + bpd - 1) + (d.slot.ambiguous ? ' · identical boards: order not guaranteed' : '');
+      'BMS device ' + (d.slot.index + 1) + ' · buttons ' + d.first + '–' + (d.first + bpd - 1) + (d.slot.ambiguous ? ' · identical boards: order not guaranteed' : d.slot.byOrder ? ' · identical boards, told apart by DirectInput instance ' + d.slot.instance : '');
     return '<div class="board' + (d.connected ? '' : ' off') + '" id="b-' + esc(d.id) + '"><b><span class="dot"></span>' + esc(d.product || 'Unnamed board') + '</b>' +
       '<input value="' + esc(d.label) + '" placeholder="Name this board (e.g. Left console)" data-id="' + esc(d.identity) + '">' +
       '<div class="kv">' + esc(where) + '</div><div class="kv">' + d.vid.toString(16).toUpperCase().padStart(4, '0') + ':' + d.pid.toString(16).toUpperCase().padStart(4, '0') +

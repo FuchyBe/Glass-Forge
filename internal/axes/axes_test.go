@@ -41,17 +41,17 @@ func TestFindLauncher(t *testing.T) {
 	if _, err := os.Stat(cfg); err != nil {
 		t.Skip("testdata not present")
 	}
-	l := FindLauncher(cfg, "WINCTRL Orion Joystick Base Metal 2  JGRIP-F16")
+	l := FindLauncher(cfg, "WINCTRL Orion Joystick Base Metal 2  JGRIP-F16", "")
 	if l == nil || filepath.Base(l.File) != "Setup.v100.WINCTRL_Orion_Joystick_Base_Metal_2__JGRIP-F16__93A714C0-BC79-11EF-8001-444553540000_.xml" {
 		t.Fatalf("got %+v", l)
 	}
-	if FindLauncher(cfg, "WINCTRL Orion Joystick Base Metal 2") != nil {
+	if FindLauncher(cfg, "WINCTRL Orion Joystick Base Metal 2", "") != nil {
 		t.Fatal("base name must not match a grip file")
 	}
 	d := t.TempDir()
 	os.WriteFile(filepath.Join(d, "Setup.v100.Stick_X_1234ABCD-0000-0000-0000-000000000000_.xml"),
 		[]byte(`<JoyAssgn><axis><AxAssgn><AxisName>Roll</AxisName><Invert>false</Invert></AxAssgn><AxAssgn><AxisName>Pitch</AxisName><Invert>true</Invert></AxAssgn></axis></JoyAssgn>`), 0o644)
-	l = FindLauncher(d, "Stick X")
+	l = FindLauncher(d, "Stick X", "")
 	if l == nil || l.Invert[0] || !l.Invert[1] {
 		t.Fatalf("invert %+v", l)
 	}

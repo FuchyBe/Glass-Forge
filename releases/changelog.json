@@ -1,5 +1,10 @@
 [
   {
+    "version": "0.1.0-alpha.7.1",
+    "date": "2026-12-04",
+    "notes": "Identical boards (two Arduino Leonardo, two MFDs) are told apart by their DirectInput instance: each gets its own BMS device number, the Alternative Launcher file of that very board is read, and Joystick Gremlin devices are matched without Identify."
+  },
+  {
     "version": "0.1.0-alpha.7",
     "date": "2026-12-04",
     "notes": "Virtual controls: import a Joystick Gremlin profile and run its rules on vJoy (off by default). Manual: which programs to keep during the tests. License GPL-3.0."

@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"glassforge/internal/dinput"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -43,6 +44,9 @@ func TestVirtualGremlinImport(t *testing.T) {
 	}
 	in.refreshDevices()
 	in.start()
+	time.Sleep(50 * time.Millisecond) // let the connect events pass (they refresh the demo DirectInput list)
+	// DirectInput knows the 2nd Leonardo (d3) as THROTTLE's instance GUID
+	in.mon.SetInstances([]dinput.Instance{{GUID: "AF2AEB60-6015-11EF-8001-444553540000", Product: "57030483-0000-0000-0000-504944564944", Path: dinput.Norm(`\\?\HID#VID_x&PID_y#7&p3#{x}`)}})
 
 	rec := httptest.NewRecorder()
 	in.apiVirtualImport(rec, httptest.NewRequest("POST", "/api/virtual/import?name=Profil.xml", bytes.NewReader(xml)))
@@ -50,19 +54,13 @@ func TestVirtualGremlinImport(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &pi); err != nil {
 		t.Fatal(rec.Body.String())
 	}
-	// unique names are matched, the two Leonardos are not
+	// unique names are matched, and THROTTLE by its DirectInput instance GUID
 	byLabel := map[string]string{}
 	for _, d := range pi.Import.Devices {
 		byLabel[d.Label] = pi.Assign[d.GUID]
 	}
-	if byLabel["SNSR"] == "" || byLabel["GEAR"] == "" || byLabel["THROTTLE"] != "" {
+	if byLabel["SNSR"] == "" || byLabel["GEAR"] == "" || byLabel["THROTTLE"] == "" {
 		t.Fatalf("assign %v", byLabel)
-	}
-	// apply refuses while a device is unassigned
-	rec = httptest.NewRecorder()
-	in.apiVirtualApply(rec, httptest.NewRequest("POST", "/", nil))
-	if rec.Code < 400 || !strings.Contains(rec.Body.String(), "THROTTLE") {
-		t.Fatalf("apply should refuse: %d %s", rec.Code, rec.Body.String())
 	}
 	boards := in.boardsForVirtual()
 	idOf := func(dev string) string {

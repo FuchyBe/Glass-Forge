@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"glassforge/internal/devsort"
+	"glassforge/internal/dinput"
 	"glassforge/internal/hwinput"
 	"glassforge/internal/keyfile"
 )
@@ -44,6 +45,11 @@ type Slot struct {
 	Index     int    `json:"index"` // -1: not in DeviceSorting.txt
 	Ambiguous bool   `json:"ambiguous,omitempty"`
 	Name      string `json:"name,omitempty"`
+	// Instance is the DirectInput instance GUID of the board, when known.
+	// ByOrder: several boards of this model, told apart by DirectInput's
+	// order (the order BMS takes them in).
+	Instance string `json:"instance,omitempty"`
+	ByOrder  bool   `json:"byOrder,omitempty"`
 }
 
 // Issue is a hardware problem seen while the monitor runs.
@@ -83,6 +89,7 @@ type Monitor struct {
 	changes map[string][]time.Time // device/button -> recent change times
 	down    map[string]time.Time   // device/button -> press time
 	issues  map[string]*Issue
+	inst    []dinput.Instance // DirectInput's game controllers, in its order
 }
 
 // New builds a monitor.
@@ -130,6 +137,13 @@ func (m *Monitor) SetDevices(ds []hwinput.Device) {
 	}
 }
 
+// SetInstances gives DirectInput's list of game controllers (Windows).
+func (m *Monitor) SetInstances(in []dinput.Instance) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.inst = append([]dinput.Instance(nil), in...)
+}
+
 func hex4(v uint16) string { return fmt.Sprintf("%04X", v) }
 
 // SlotOf finds the DeviceSorting line of a controller by VID/PID. Two
@@ -160,6 +174,35 @@ func (m *Monitor) slotLocked(d hwinput.Device) Slot {
 		}
 	}
 	s.Ambiguous = n > 1 || same > 1
+	// DirectInput's order among the boards of this model: the k-th is the
+	// k-th line of this model in DeviceSorting.txt.
+	prod := hex4(d.PID) + hex4(d.VID)
+	path := dinput.Norm(d.Path)
+	k := 0
+	for _, in := range m.inst {
+		if !strings.HasPrefix(strings.ToUpper(in.Product), prod) {
+			continue
+		}
+		if path != "" && in.Path == path {
+			s.Instance = in.GUID
+			if s.Ambiguous && k < n {
+				idx := -1
+				for i, sd := range m.cfg.Sorting {
+					vid, pid := sd.VIDPID()
+					if vid == hex4(d.VID) && pid == hex4(d.PID) {
+						idx++
+						if idx == k {
+							s.Index, s.Name = i, sd.Name
+							break
+						}
+					}
+				}
+				s.Ambiguous, s.ByOrder = false, true
+			}
+			break
+		}
+		k++
+	}
 	return s
 }
 
