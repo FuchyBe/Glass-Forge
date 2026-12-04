@@ -1,5 +1,10 @@
 [
   {
+    "version": "0.1.0-alpha.9",
+    "date": "2026-12-04",
+    "notes": "Home screen 'What do you want to do?': turn on only the modules you use. F-15C cockpit (54 panels). Icon near the clock; option to start with Windows in the background."
+  },
+  {
     "version": "0.1.0-alpha.8.1",
     "date": "2026-12-04",
     "notes": "Cockpit, Panel view: the boards of the panel bottom right, with their axes (live bars) and a live button grid, the panel's buttons outlined."
