@@ -97,13 +97,14 @@ type Profile struct {
 	Learned []LearnedSwitch `json:"learned,omitempty"`
 	BaseKey string          `json:"baseKey,omitempty"` // the user's key file Glass Forge.key is built from
 	Virtual *Virtual        `json:"virtual,omitempty"` // virtual controls (vJoy / keyboard rules)
+	FreeJoy []FreeJoyConfig `json:"freejoy,omitempty"` // FreeJoy board configurations (read only)
 
 	// Extra holds the top-level fields this version does not know (written
 	// by a newer version): kept and written back unchanged.
 	Extra map[string]json.RawMessage `json:"-"`
 }
 
-var known = map[string]bool{"schema": true, "savedBy": true, "savedOn": true, "savedAt": true, "ignored": true, "boards": true, "learned": true, "baseKey": true, "virtual": true}
+var known = map[string]bool{"schema": true, "savedBy": true, "savedOn": true, "savedAt": true, "ignored": true, "boards": true, "learned": true, "baseKey": true, "virtual": true, "freejoy": true}
 
 // Virtual holds the virtual controls: rules turning a physical input into a
 // vJoy button or a key (what Joystick Gremlin did), and whether they run.
@@ -112,6 +113,18 @@ type Virtual struct {
 	VJoy    int         `json:"vjoy"` // vJoy device driven (1..16)
 	Rules   []virt.Rule `json:"rules"`
 	Source  string      `json:"source,omitempty"` // file the rules were imported from
+}
+
+// FreeJoyConfig is a FreeJoy Configurator file (.cfg) the user imported,
+// kept as is: Glass Forge reads it to show the pin of each button.
+type FreeJoyConfig struct {
+	Board    string    `json:"board,omitempty"` // board identity, when matched
+	VID      uint16    `json:"vid"`
+	PID      uint16    `json:"pid"`
+	Name     string    `json:"name"` // DeviceName in the file
+	File     string    `json:"file"`
+	Text     string    `json:"text"`
+	Imported time.Time `json:"imported"`
 }
 
 // MarshalJSON writes the known fields and Extra.

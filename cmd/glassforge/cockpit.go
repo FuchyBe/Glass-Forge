@@ -21,11 +21,12 @@ type switchState struct {
 }
 
 type positionState struct {
-	Label    string `json:"label"`
-	Callback string `json:"callback"`
-	Lines    []int  `json:"lines,omitempty"`   // DX lines of the checked key file
-	Buttons  []int  `json:"buttons,omitempty"` // their BMS numbers
-	Release  []bool `json:"release,omitempty"`
+	Label    string   `json:"label"`
+	Callback string   `json:"callback"`
+	Lines    []int    `json:"lines,omitempty"`   // DX lines of the checked key file
+	Buttons  []int    `json:"buttons,omitempty"` // their BMS numbers
+	Release  []bool   `json:"release,omitempty"`
+	Pins     []string `json:"pins,omitempty"` // where each button is wired (FreeJoy), "" when unknown
 }
 
 // apiCockpit returns the layout data (panels and switch places, ours) and,
@@ -104,6 +105,18 @@ func (s *server) apiCockpit(w http.ResponseWriter, r *http.Request) {
 				st.Status = "partial"
 			default:
 				st.Status = "mapped"
+			}
+			for i := range st.Positions {
+				ps := &st.Positions[i]
+				any := false
+				for _, b := range ps.Buttons {
+					pin := s.in.pinOfBMS(b)
+					ps.Pins = append(ps.Pins, pin)
+					any = any || pin != ""
+				}
+				if !any {
+					ps.Pins = nil
+				}
 			}
 			states[f.Name] = st
 		}

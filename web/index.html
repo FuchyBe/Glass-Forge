@@ -134,6 +134,8 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
 .hit{display:grid;grid-template-columns:70px 1fr;gap:10px;padding:8px 10px;border-radius:8px;background:#141b20;border:1px solid var(--line);font-size:13px}
 .hit .t{font:12px var(--mono);color:var(--dim)}
 .hit code{font:12px var(--mono);color:#cfe6ff}
+.pin{font:12px var(--mono);color:#ffd27a}
+.fjt{border-collapse:collapse;font-size:12px;margin-top:6px;width:100%}.fjt td,.fjt th{text-align:left;padding:2px 8px 2px 0;border-bottom:1px solid var(--line)}.fjt tr.off{opacity:.5}
 .hit .none{color:var(--warn)}
 .flash{animation:fl .8s}
 @keyframes fl{from{background:#1d3a2a}to{background:#141b20}}
@@ -242,6 +244,8 @@ table.ht td.d{color:var(--warn)}table.ht td.same{color:var(--ok)}
     <div id="axes" style="display:flex;flex-direction:column;gap:10px"></div>
     <div class="row"><div class="label">Virtual controls</div><span class="kv">Rules that turn a potentiometer, a long press or a button into vJoy buttons or keys, as Joystick Gremlin does.</span><span class="grow"></span><button class="small" id="vimp">Import Joystick Gremlin profile…</button><input type="file" id="vfile" accept=".xml" hidden></div>
     <div id="virt" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="row"><div class="label">FreeJoy boards</div><span class="kv">Read only: import the .cfg files saved by the FreeJoy Configurator and Glass Forge shows the pin behind every button. Nothing is sent to the boards.</span><span class="grow"></span><button class="small" id="fjimp">Import FreeJoy .cfg…</button><input type="file" id="fjfile" accept=".cfg" multiple hidden></div>
+    <div id="fj" style="display:flex;flex-direction:column;gap:8px"></div>
     <div class="label">Live</div>
     <div id="hits"></div>
   </div>
@@ -491,7 +495,7 @@ window.addEventListener('resize', () => { if (!$('tab-cockpit').hidden && ck) dr
 $('lay').onchange = async () => { ckLayout = $('lay').value; localStorageSet('gf.layout', ckLayout); ckPanel = null; ckSel = null;
   ck = await (await fetch('/api/cockpit?layout=' + encodeURIComponent(ckLayout))).json(); applyVariant(); drawPanels(); drawStage(); drawRight(); };
 function posLine(p, i, cur) {
-  const map = p.buttons && p.buttons.length ? p.buttons.map((b, k) => 'BMS ' + b + (p.release[k] ? ' released' : '')).join(', ') + (p.lines && p.lines.length ? ' <span class="t">line ' + p.lines.join(', ') + '</span>' : ' <span class="t">Glass Forge.key</span>') : '<span style="color:var(--warn)">no command</span>';
+  const map = p.buttons && p.buttons.length ? p.buttons.map((b, k) => 'BMS ' + b + (p.release[k] ? ' released' : '') + (p.pins && p.pins[k] ? ' <span class="pin">(' + esc(p.pins[k]) + ')</span>' : '')).join(', ') + (p.lines && p.lines.length ? ' <span class="t">line ' + p.lines.join(', ') + '</span>' : ' <span class="t">Glass Forge.key</span>') : '<span style="color:var(--warn)">no command</span>';
   return '<div class="pos' + (cur ? ' cur' : '') + '"><b>' + esc(p.label) + '</b><span>' + map + '</span></div>';
 }
 async function drawRight() {
@@ -825,6 +829,7 @@ async function loadInputs() {
   (inState.recent || []).forEach(addHit);
   loadAxes();
   loadVirt();
+  loadFJ();
   startStream();
 }
 // Axes: one bar per axis, as BMS reads it, and the problems seen live.
@@ -925,6 +930,38 @@ setInterval(() => { // an axis held still sends nothing: finish the check here
 }, 200);
 // Virtual controls (vJoy / keys): import of a Joystick Gremlin profile, rules, live state.
 let vs = null, vIdent = null;
+// FreeJoy: imported .cfg files, one card per board.
+let fjOpen = {};
+async function loadFJ() {
+  const r = await (await fetch('/api/freejoy')).json();
+  $('fj').innerHTML = (r.configs || []).map(v => {
+    const c = v.config;
+    let h = '<div class="card"><div class="bar"></div><div style="flex:1"><b>' + esc(c ? c.name : v.file) + '</b> <span class="kv">' + esc(v.file) + (c ? ' · firmware ' + esc(c.firmware) + ' · ' + c.buttons.length + ' buttons, ' + c.axes.length + ' axes' : '') + '</span>';
+    if (v.error) h += '<p class="none">' + esc(v.error) + '</p>';
+    h += '<div class="kv">' + (v.board ? 'Board: ' + esc(v.boardName || v.board) + (v.connected ? '' : ' (not plugged in)') : 'Not linked to a board yet: pick it below, or plug it in.') + '</div>';
+    if (v.candidates && v.candidates.length) h += '<div class="row">Board <select data-fjb="' + v.index + '"><option value="">—</option>' + v.candidates.map(o => '<option value="' + esc(o.identity) + '"' + (o.identity === v.board ? ' selected' : '') + '>' + esc(o.name) + ' · ' + esc(o.identity) + '</option>').join('') + '</select></div>';
+    (c && c.warnings || []).forEach(w => h += '<div class="kv">⚠ ' + esc(w) + '</div>');
+    if (c) h += '<details data-fjd="' + v.index + '"' + (fjOpen[v.index] ? ' open' : '') + '><summary>Buttons and axes</summary><table class="fjt"><tr><th>Button</th><th>Wired to</th><th>Type</th></tr>' +
+      c.buttons.map(b => '<tr' + (b.disabled ? ' class="off"' : '') + '><td>' + b.number + '</td><td>' + esc(b.source) + '</td><td>' + esc(b.type) + (b.inverted ? ', inverted' : '') + (b.shift ? ', shift ' + b.shift : '') + (b.disabled ? ', disabled' : '') + '</td></tr>').join('') +
+      c.axes.map(a => '<tr><td>' + esc(a.output) + '</td><td>' + esc(a.source) + '</td><td>axis' + (a.inverted ? ', inverted' : '') + '</td></tr>').join('') + '</table></details>';
+    h += '</div><button class="link" data-fjx="' + v.index + '">remove</button></div>';
+    return h;
+  }).join('');
+  $('fj').querySelectorAll('select[data-fjb]').forEach(e => e.onchange = async () => { await post('/api/freejoy/set', {index: +e.dataset.fjb, board: e.value}); loadFJ(); loadInputsQuiet(); });
+  $('fj').querySelectorAll('button[data-fjx]').forEach(e => e.onclick = async () => { if (confirm('Remove this FreeJoy file from Glass Forge? (the file on your disk is not touched)')) { await post('/api/freejoy/set', {index: +e.dataset.fjx, delete: true}); loadFJ(); loadInputsQuiet(); } });
+  $('fj').querySelectorAll('details[data-fjd]').forEach(e => e.ontoggle = () => fjOpen[e.dataset.fjd] = e.open);
+}
+$('fjimp').onclick = () => $('fjfile').click();
+$('fjfile').onchange = async () => {
+  const fs = [...$('fjfile').files]; $('fjfile').value = '';
+  const errs = [];
+  for (const f of fs) {
+    const r = await fetch('/api/freejoy/import?name=' + encodeURIComponent(f.name), {method: 'POST', body: f});
+    if (!r.ok) errs.push(f.name + ': ' + await apiErr(r));
+  }
+  if (errs.length) alert(errs.join('\n'));
+  loadFJ(); loadInputsQuiet();
+};
 async function loadVirt() {
   vs = await (await fetch('/api/virtual')).json();
   drawVirt();
@@ -1021,13 +1058,14 @@ function drawBoards() {
   const bpd = inState.buttonsPerDevice;
   $('boards').innerHTML = (inState.devices || []).map(d => {
     const n = Math.max(d.buttons, 16), cells = [];
-    for (let i = 0; i < n; i++) cells.push('<i data-b="' + i + '" class="' + (d.pressed.includes(i) ? 'on ' : '') + (i >= bpd ? 'out' : '') + '"></i>');
+    for (let i = 0; i < n; i++) cells.push('<i data-b="' + i + '" title="button ' + (i + 1) + (d.pins && d.pins[i] ? ' — ' + esc(d.pins[i]) : '') + '" class="' + (d.pressed.includes(i) ? 'on ' : '') + (i >= bpd ? 'out' : '') + '"></i>');
     const where = d.slot.index < 0 ? 'Not in DeviceSorting.txt: start BMS once with it plugged in' :
       'BMS device ' + (d.slot.index + 1) + ' · buttons ' + d.first + '–' + (d.first + bpd - 1) + (d.slot.ambiguous ? ' · identical boards: order not guaranteed' : d.slot.byOrder ? ' · identical boards, told apart by DirectInput instance ' + d.slot.instance : '');
     return '<div class="board' + (d.connected ? '' : ' off') + '" id="b-' + esc(d.id) + '"><b><span class="dot"></span>' + esc(d.product || 'Unnamed board') + '</b>' +
       '<input value="' + esc(d.label) + '" placeholder="Name this board (e.g. Left console)" data-id="' + esc(d.identity) + '">' +
       '<div class="kv">' + esc(where) + '</div><div class="kv">' + d.vid.toString(16).toUpperCase().padStart(4, '0') + ':' + d.pid.toString(16).toUpperCase().padStart(4, '0') +
       ' · ' + (d.serial ? 'serial ' + esc(d.serial) : 'no serial number (recognised by its USB port)') + ' · ' + d.buttons + ' buttons' + (d.hats ? ', ' + d.hats + ' hat(s)' : '') + '</div>' +
+      (d.freejoy ? '<div class="kv">FreeJoy file ' + esc(d.freejoy) + ': hover a button to see its pin.</div>' : '') +
       '<div class="grid">' + cells.join('') + '</div></div>';
   }).join('') || '<div class="kv">No controller found.</div>';
   $('boards').querySelectorAll('input').forEach(i => i.onchange = () => post('/api/input/label', {identity: i.dataset.id, label: i.value}));
@@ -1040,7 +1078,7 @@ function drawIssues() {
 function addHit(h) {
   if (h.kind !== 'button' && h.kind !== 'hat') { return; }
   const what = h.kind === 'hat' ? 'hat ' + (h.index + 1) + ' → ' + (h.value < 0 ? 'centre' : Math.round(h.value / 100) + '°') :
-    'button ' + (h.index + 1) + (h.value ? ' pressed' : ' released');
+    'button ' + (h.index + 1) + (h.value ? ' pressed' : ' released') + (h.pin ? ' · <span class="pin">' + esc(h.pin) + '</span>' : '');
   const cmds = h.commands.length ? h.commands.map(c => '<code>' + esc(c.callback) + '</code>' + (c.shifted ? ' (shifted)' : '') + (c.desc ? ' — ' + esc(c.desc) : '') + ' <span class="t">line ' + c.line + '</span>').join('<br>') :
     (h.bms < 0 ? '' : h.value ? '<span class="none">No command in the key file for this press.</span>' : '<span class="kv">Nothing on release (normal for a push button; a latching switch needs a release command).</span>');
   const el = document.createElement('div');

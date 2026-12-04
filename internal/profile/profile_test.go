@@ -194,3 +194,25 @@ func TestAlpha4LearnedKept(t *testing.T) {
 		t.Errorf("learned lost: %+v", p.Learned)
 	}
 }
+
+func TestAlpha72OpensAndKeepsFreeJoy(t *testing.T) {
+	d := t.TempDir()
+	b, _ := os.ReadFile("testdata/profile-0.1.0-alpha.7.2.json")
+	os.WriteFile(filepath.Join(d, "profile.json"), b, 0o644)
+	s, err := Open(d, "0.1.0-alpha.8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := s.Get()
+	if p.Virtual == nil || len(p.Virtual.Rules) != 1 || len(p.Boards) != 1 || len(p.Learned) != 1 {
+		t.Fatalf("alpha.7.2 work lost: %+v", p)
+	}
+	s.Update(func(p *Profile) bool {
+		p.FreeJoy = append(p.FreeJoy, FreeJoyConfig{Board: p.Boards[0].Identity, VID: 0x0483, PID: 0x5765, Name: "STM32Card_11", File: "STM32Card_11.cfg", Text: "[DeviceUsbConfig]\n"})
+		return true
+	})
+	s2, _ := Open(d, "0.1.0-alpha.8")
+	if f := s2.Get().FreeJoy; len(f) != 1 || f[0].PID != 0x5765 || f[0].Text == "" {
+		t.Fatalf("freejoy not kept: %+v", f)
+	}
+}

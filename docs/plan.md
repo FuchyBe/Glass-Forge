@@ -44,7 +44,11 @@ que Glass Forge ne fait pas mieux.
 - **alpha.8 — cartes FreeJoy, lecture seule** : lire la config de chaque
   carte FreeJoy, afficher sur la planche la broche et le type de chaque
   interrupteur (« broche B12 de SNSR, ON/OFF, inversé »), sauvegarder les
-  configs dans le profil.
+  configs dans le profil. *Fait (04/12/2026)* : par import des fichiers
+  `.cfg` du configurateur. La lecture directe sur la carte (rapports HID
+  CONFIG_IN) est écartée pour l'instant : le firmware coupe les boutons
+  2 s à chaque lecture (gênant en vol) et la structure binaire change
+  selon la version du firmware.
 - **Ensuite** :
   - FreeJoy : recopier une config sur une carte de remplacement, puis
     modifier la config depuis Glass Forge (Apply, sauvegarde, retour arrière).

@@ -163,6 +163,7 @@ func (in *inputs) loop() {
 			continue // sent by axisFrames, 20 times a second at most
 		}
 		h := in.mon.Explain(e)
+		h.Pin = in.pinOfHit(h)
 		logx.Debugf("input: %s %d=%d bms %d %d command(s)", h.Device, h.Index, h.Value, h.BMS, len(h.Commands))
 		if in.onHit != nil {
 			in.onHit(h)
@@ -191,6 +192,8 @@ type deviceView struct {
 	First    int        `json:"first"` // first BMS number (-1 when not in DeviceSorting)
 	Pressed  []int      `json:"pressed"`
 	Seen     *time.Time `json:"lastSeen,omitempty"`
+	FreeJoy  string     `json:"freejoy,omitempty"` // FreeJoy file used for the pins
+	Pins     []string   `json:"pins,omitempty"`    // per button, from the FreeJoy file
 }
 
 func (in *inputs) apiState(w http.ResponseWriter, r *http.Request, bpd int) {
@@ -206,6 +209,12 @@ func (in *inputs) apiState(w http.ResponseWriter, r *http.Request, bpd int) {
 			}
 			if v.Slot.Index >= 0 {
 				v.First = v.Slot.Index * bpd
+			}
+			if c := in.freejoyFor(v.Identity, d.VID, d.PID); c != nil {
+				v.FreeJoy = c.Name
+				for i := 0; i < d.Buttons; i++ {
+					v.Pins = append(v.Pins, pinText(c, i))
+				}
 			}
 			for i, on := range in.src.State(d.ID) {
 				if on {

@@ -97,3 +97,26 @@ Relevés sur BMS 4.38.2 (installation de Fabian, 02/12/2026).
   marche chez l'utilisateur (le potar redescend un peu en butée).
 - `tempo` : action-set 1 = appui court, 2 = appui long, `delay` en secondes,
   `activate-on` press/release.
+
+## FreeJoy (fichiers .cfg du configurateur, firmware 1.7)
+
+Source : FreeJoy-Team/FreeJoy (GPL-3.0), `application/Inc/common_types.h`,
+`Src/buttons.c` ; fichiers d'un testeur (firmware 1.7.1 b3, 04/12/2026).
+
+- Fichier INI (CRLF) : `[DeviceUsbConfig]` (FirmwareVersion 1713, DeviceName,
+  Vid/Pid en hexa), `[PinsConfig]` (A0…A10, A15, B0, B1, B3…B15, C13…C15 :
+  30 broches, dans l'ordre du firmware), `[ShiftRegsConfig_i]` (ShiftType,
+  ButtonCnt), `[Axes2bConfig_i]` (ButtonsCount), `[AxesConfig_i]`
+  (OutEnabled, SourceMain = index de broche ou -1 aucun, -2 I2C, -3
+  encodeur, -4 externe), `[ButtonsConfig_i]` (ButtonPhysicNumber -1 = libre,
+  ButtonType, Inverted, ShiftMod, Disabled…).
+- Codes de broche : 0 libre, 1 bouton vers GND, 2 vers VCC, 3 ligne de
+  matrice, 4 colonne, 5 axe analogique, 6 encodeur rapide, … 19 latch, 20
+  data, 28 clock des registres à décalage, 22 LED…
+- Numérotation des entrées physiques (ButtonsReadPhysical) : matrice (lignes
+  dans l'ordre des broches × colonnes), puis registres à décalage, puis axes
+  découpés en boutons, puis broches simples GND/VCC.
+- Bouton logique *i* (`ButtonsConfig_i`) = bouton Windows *i* + 1 = DX *i*.
+- Lecture directe par HID : rapport de sortie CONFIG_IN (ID 2, numéro de
+  paquet), la carte répond par paquets de 62 octets de `dev_config_t` ; le
+  firmware suspend les rapports joystick 2 s à chaque requête.

@@ -38,6 +38,7 @@ type Hit struct {
 	Slot     int       `json:"slot"`
 	Commands []Command `json:"commands"`
 	Note     string    `json:"note,omitempty"`
+	Pin      string    `json:"pin,omitempty"` // where the button is wired (FreeJoy config), when known
 }
 
 // Slot links a controller to its line in DeviceSorting.txt.
@@ -328,4 +329,30 @@ func Identity(d hwinput.Device) string {
 		inst = parts[2]
 	}
 	return fmt.Sprintf("%04X:%04X/port/%s", d.VID, d.PID, inst)
+}
+
+// Locate says which DeviceSorting slot and DirectX button (0-based) a BMS
+// number is, the slot's VID/PID and, when a connected board holds that slot
+// without ambiguity, its identity.
+func (m *Monitor) Locate(bms int) (slot int, vid, pid, identity string, dx int) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	bpd := m.cfg.ButtonsPerDev
+	if bms < 0 || bpd <= 0 {
+		return -1, "", "", "", -1
+	}
+	if sm := m.cfg.ShiftMagnitude; sm > 0 && bms >= sm {
+		bms -= sm
+	}
+	slot, dx = bms/bpd, bms%bpd
+	if slot >= len(m.cfg.Sorting) {
+		return -1, "", "", "", -1
+	}
+	vid, pid = m.cfg.Sorting[slot].VIDPID()
+	for _, d := range m.devs {
+		if s := m.slotLocked(d); s.Index == slot && !s.Ambiguous && d.Connected {
+			identity = Identity(d)
+		}
+	}
+	return slot, vid, pid, identity, dx
 }
