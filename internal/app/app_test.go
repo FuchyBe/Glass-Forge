@@ -95,7 +95,7 @@ func TestNotBMS(t *testing.T) {
 func TestCatalogMergesSources(t *testing.T) {
 	res := Analyze(base, "")
 	// official list (1509) + callbacks only found in key files / 3dButtons
-	if res.Callbacks < 1600 || res.Cockpits != 1 {
+	if res.Callbacks < 1600 || res.Cockpits < 1 { // F-16 testdata, plus F-15C cockpits when present
 		t.Errorf("callbacks %d cockpits %d", res.Callbacks, res.Cockpits)
 	}
 }

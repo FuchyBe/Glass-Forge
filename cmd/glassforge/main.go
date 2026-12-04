@@ -12,6 +12,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"glassforge/internal/tray"
 	"io"
 	"log"
 	"net"
@@ -55,6 +56,7 @@ func main() {
 	noBrowser := flag.Bool("no-browser", false, "do not open the browser")
 	manifest := flag.String("manifest", ManifestURL, "update manifest URL")
 	sim := flag.Bool("sim", false, "simulated controllers (demo and tests)")
+	background := flag.Bool("background", false, "start without opening the page and keep running (Start with Windows)")
 	flag.Parse()
 
 	dd := dataDir()
@@ -107,6 +109,9 @@ func main() {
 		log.Fatal(err)
 	}
 	if ln == nil { // another copy owns the port
+		if *background {
+			return // started with Windows while a copy already runs
+		}
 		log.Printf("already running: opening its page")
 		openBrowser(fmt.Sprintf("http://127.0.0.1:%d/", DefaultPort))
 		return
@@ -116,7 +121,14 @@ func main() {
 	log.Printf("page: %s", url)
 	srv := &http.Server{Handler: localOnly(s.routes()), ErrorLog: log.Default(), ReadHeaderTimeout: 10 * time.Second}
 	go srv.Serve(ln)
-	if !*noBrowser {
+	stopTray, err := tray.Start("Glass Forge", func() { openBrowser(url) }, func() { s.stop() })
+	if err != nil {
+		log.Printf("tray: %v", err)
+	}
+	defer stopTray()
+	if *background {
+		log.Printf("background start: page not opened")
+	} else if !*noBrowser {
 		if err := openBrowser(url); err != nil {
 			log.Printf("browser: %v", err)
 		}
@@ -140,8 +152,8 @@ func main() {
 			return
 		case <-tick.C:
 			if idle := s.idle(); idle > 90*time.Second {
-				if s.in.virt.running() {
-					continue // the virtual controls keep Glass Forge running without a page
+				if s.in.virt.running() || *background {
+					continue // the virtual controls (or a start with Windows) keep Glass Forge running without a page
 				}
 				log.Printf("no page for %s, quit", idle.Round(time.Second))
 				return

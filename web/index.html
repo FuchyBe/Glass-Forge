@@ -296,6 +296,9 @@ table.ht td.d{color:var(--warn)}table.ht td.same{color:var(--ok)}
   <section>
     <div class="label">Updates</div>
     <label class="tog"><input type="checkbox" id="auto"> Check for updates when Glass Forge starts</label>
+    <div class="label">Start</div>
+    <label class="tog"><input type="checkbox" id="withwin"> Start Glass Forge with Windows, in the background (icon near the clock)</label>
+    <div class="kv">For the modules that run while you fly (virtual controls). Glass Forge then waits near the clock without opening a page; double-click its icon to open it. Unticking removes it from the Windows startup list.</div>
     <div class="row"><button class="small" id="check">Check now</button><span class="kv" id="ustate"></span></div>
   </section>
   <section>
@@ -317,6 +320,7 @@ async function loadState() {
   try { state = await (await fetch('/api/state')).json(); } catch (e) { return false; }
   $('ver').textContent = 'v' + state.version;
   $('auto').checked = state.settings.autoUpdate;
+  $('withwin').checked = !!state.withWindows;
   $('dbg').checked = state.settings.debugLog;
   $('ldir').textContent = state.logDir;
   const p = state.profile;
@@ -1207,6 +1211,7 @@ $('close').onclick = () => drawer(false);
 $('shade').onclick = () => drawer(false);
 $('phist').ontoggle = () => { if ($('phist').open) loadHistory(); };
 $('auto').onchange = () => post('/api/settings', {autoUpdate: $('auto').checked});
+$('withwin').onchange = async () => { const r = await post('/api/settings', {withWindows: $('withwin').checked}); if (!r.ok) { alert(await apiErr(r)); $('withwin').checked = !$('withwin').checked; } };
 $('dbg').onchange = () => post('/api/settings', {debugLog: $('dbg').checked});
 $('dreport').onclick = () => { location.href = '/api/debug/report'; };
 $('undoall').onclick = async () => { if (!confirm('Put back every file Glass Forge changed, as it was before? Glass Forge.key is removed; RTTClient.ini and Falcon BMS User.cfg go back to what they were.')) return; const r = await post('/api/backups', {action: 'undoall'}); if (!r.ok) alert(await apiErr(r)); else { loadBackups(await r.json()); scStale(); } };

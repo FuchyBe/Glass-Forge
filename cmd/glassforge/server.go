@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"glassforge/internal/autostart"
 	"io"
 	"io/fs"
 	"log"
@@ -215,10 +216,11 @@ func (s *server) apiState(w http.ResponseWriter, r *http.Request) {
 	s.lastPing = time.Now()
 	p := s.prof.Get()
 	writeJSON(w, map[string]any{
-		"version":  version,
-		"settings": s.set,
-		"notice":   s.notice,
-		"update":   s.upd,
+		"version":     version,
+		"settings":    s.set,
+		"withWindows": withWindows(),
+		"notice":      s.notice,
+		"update":      s.upd,
 		"profile": map[string]any{
 			"dir": s.prof.Dir(), "default": s.prof.Dir() == filepath.Join(s.data, "profile"),
 			"savedAt": p.SavedAt, "savedBy": p.SavedBy, "savedOn": p.SavedOn, "reviewed": len(p.Ignored),
@@ -303,8 +305,9 @@ func (s *server) apiIgnore(w http.ResponseWriter, r *http.Request) {
 
 func (s *server) apiSettings(w http.ResponseWriter, r *http.Request) {
 	var b struct {
-		DebugLog   *bool `json:"debugLog"`
-		AutoUpdate *bool `json:"autoUpdate"`
+		DebugLog    *bool `json:"debugLog"`
+		AutoUpdate  *bool `json:"autoUpdate"`
+		WithWindows *bool `json:"withWindows"`
 	}
 	if err := readJSON(w, r, &b); err != nil {
 		httpErr(w, err)
@@ -317,6 +320,18 @@ func (s *server) apiSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	if b.AutoUpdate != nil {
 		s.set.AutoUpdate = *b.AutoUpdate
+	}
+	if b.WithWindows != nil { // HKCU\...\Run "Glass Forge": the user's explicit choice, undone by unticking
+		exe, err := os.Executable()
+		if err == nil {
+			err = autostart.Set(*b.WithWindows, exe, "-background")
+		}
+		if err != nil {
+			s.mu.Unlock()
+			httpErr(w, err)
+			return
+		}
+		log.Printf("start with Windows: %v", *b.WithWindows)
 	}
 	s.saveSettings()
 	s.mu.Unlock()
@@ -584,4 +599,9 @@ func (s *server) apiDebugOpen(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+func withWindows() bool {
+	on, _ := autostart.Enabled()
+	return on
 }

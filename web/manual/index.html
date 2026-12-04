@@ -138,6 +138,11 @@ table.tests td:last-child{width:60px}
   <li>Turning a module off hides it and changes no file. Turning off <b>Virtual controls</b> also stops its rules.</li>
   <li>When you update from alpha.8, the tiles you already use are ticked for you (Axes, Screens, and FreeJoy or Virtual controls if you set them up).</li>
 </ul>
+<h3>Icon near the clock, start with Windows</h3>
+<ul>
+  <li>While Glass Forge runs, its icon is in the notification area (near the clock; it may be hidden behind the <b>^</b> arrow). Double-click it to open the page; right-click it for <b>Open Glass Forge</b> and <b>Quit</b>.</li>
+  <li><b>Settings &rsaquo; Start &rsaquo; Start Glass Forge with Windows</b>: Glass Forge starts in the background when you log in to Windows, without opening a page, and keeps running until you click <b>Quit</b>. Use it for the modules that run while you fly (virtual controls). Glass Forge then adds one line, &ldquo;Glass Forge&rdquo;, to your Windows startup list (registry <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</code>); unticking removes it. It is off by default.</li>
+</ul>
 <h3>Second launch, Quit, automatic stop</h3>
 <ul>
   <li>If you start the exe a second time, it does not start another copy. It opens the page of the copy that already runs.</li>
@@ -908,7 +913,7 @@ table.tests td:last-child{width:60px}
   <li>Glass Forge is part of the BMS Glass family, by Fuchs-Be. It is free for life and free software, under the GNU General Public License v3 (GPL-3.0): its source code is public on GitHub.</li>
 </ul>
 <h2 id="tests" class="pb"><span class="n">15</span>Test checklist (alpha.9)</h2>
-<p>Thank you for testing. Do these checks on your own cockpit, in order, and note OK or KO for each. About 75 minutes. <b>If you already tested alpha.8, only part H is new</b> (about 15 minutes); after alpha.7: B22 to B30, D11 and part H. Your current setup is not changed for good by any of them: parts A to C change nothing in your BMS folder, part D writes only <code>Glass Forge.key</code>, which BMS ignores unless you pick it, and part E writes <code>RTTClient.ini</code> only when you click Apply, then puts it back (E8). Before part E, copy <code>Tools\RTTRemote\RTTClient.ini</code> and <code>User\Config\Falcon BMS User.cfg</code> somewhere safe to compare.</p>
+<p>Thank you for testing. Do these checks on your own cockpit, in order, and note OK or KO for each. About 75 minutes. <b>If you already tested alpha.8, only part H is new</b> (about 25 minutes, part H needs a Windows log out for H7); after alpha.7: B22 to B30, D11 and part H. Your current setup is not changed for good by any of them: parts A to C change nothing in your BMS folder, part D writes only <code>Glass Forge.key</code>, which BMS ignores unless you pick it, and part E writes <code>RTTClient.ini</code> only when you click Apply, then puts it back (E8). Before part E, copy <code>Tools\RTTRemote\RTTClient.ini</code> and <code>User\Config\Falcon BMS User.cfg</code> somewhere safe to compare.</p>
 <div class="note"><b>When something is wrong (KO):</b> open <b>Settings</b>, tick <b>Detailed log</b>, do the step again, then click <b>Save debug report (.zip)</b>. Send that zip with the test number and one sentence on what you saw. It is the only file needed: it holds the logs, your settings and profile, the last report, <code>DeviceSorting.txt</code>, <code>Falcon BMS User.cfg</code>, the checked key file and <code>RTTClient.ini</code>.</div>
 <h3>A. Troubleshoot page</h3>
 <table class="tests">
@@ -1015,6 +1020,9 @@ table.tests td:last-child{width:60px}
 <tr><td>H2</td><td>Untick <b>Screens and RTT</b> and <b>Axes</b>, click <b>Continue</b>, open <b>Inputs</b>.</td><td>No Screens tab; no Axes section on Inputs. <code>RTTClient.ini</code> and <code>axismapping.dat</code> unchanged.</td><td></td></tr>
 <tr><td>H3</td><td>Quit, start again. Then <b>Modules</b>, tick them back, <b>Continue</b>.</td><td>No question at the second start (the choice is kept); everything is back after the change.</td><td></td></tr>
 <tr><td>H4</td><td>Virtual controls running (B19): <b>Modules</b>, untick <b>Virtual controls</b>, <b>Continue</b>.</td><td>The rules stop (no vJoy button stays pressed).</td><td></td></tr>
+<tr><td>H6</td><td>Look near the clock (open the <b>^</b> arrow if needed). Double-click the Glass Forge icon, then right-click it.</td><td>The page opens; the menu shows Open Glass Forge and Quit, and closes when you click elsewhere.</td><td></td></tr>
+<tr><td>H7</td><td><b>Settings</b>, tick <b>Start Glass Forge with Windows</b>. Log out of Windows and back in (or restart).</td><td>No page opens; the icon is near the clock; double-click opens Glass Forge. In Task Manager &rsaquo; Startup apps, &ldquo;Glass Forge&rdquo; is listed.</td><td></td></tr>
+<tr><td>H8</td><td>Untick it, then right-click the icon &rsaquo; <b>Quit</b>.</td><td>&ldquo;Glass Forge&rdquo; is gone from the startup list; the icon disappears; Glass Forge is no longer in Task Manager.</td><td></td></tr>
 <tr><td>H5</td><td>F-15C pilots: <b>Cockpit</b>, layout <b>F-15C</b>, key file <b>BMS - Auto-F15ABCD.key</b> (or yours). Open three panels, click switches, learn one.</td><td>The frames sit on the switches; states match your key file; learning works as on the F-16. Note any switch in the wrong place.</td><td></td></tr>
 </table>
 <p>Known limits: a switch already ON when Glass Forge starts appears only when it moves, except on WinWing boards, which report the position of their latched switches at start. When you learn a switch, always move it through all its positions: Glass Forge learns from the movements it sees.</p>
