@@ -1,14 +1,14 @@
 {
   "version": "0.1.0-alpha.9",
   "url": "https://github.com/FuchyBe/Glass-Forge/releases/download/v0.1.0-alpha.9/Glass-Forge.exe",
-  "sha256": "a558f4e1be89c9b9bdb0be32423bdc72efa02693418b06fc7df151cafe9c276f",
-  "notes": "Home screen 'What do you want to do?': turn on only the modules you use. F-15C cockpit (54 panels). Icon near the clock; option to start with Windows in the background.",
+  "sha256": "50c015adbf183fd87f26d6c307aa9d125d42894b9fdd0fd2ef40a61dcbaa6ff0",
+  "notes": "Home screen 'What do you want to do?': turn on only the modules you use. F-15C cockpit (54 panels). Icon near the clock; option to start with Windows in the background. Manual: tests in version order.",
   "date": "2026-12-04",
   "changelog": [
     {
       "version": "0.1.0-alpha.9",
       "date": "2026-12-04",
-      "notes": "Home screen 'What do you want to do?': turn on only the modules you use. F-15C cockpit (54 panels). Icon near the clock; option to start with Windows in the background."
+      "notes": "Home screen 'What do you want to do?': turn on only the modules you use. F-15C cockpit (54 panels). Icon near the clock; option to start with Windows in the background. Manual: tests in version order."
     },
     {
       "version": "0.1.0-alpha.8.1",
