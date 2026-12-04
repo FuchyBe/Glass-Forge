@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-<title>Glass Forge 0.1.0-alpha.8 - User manual</title>
+<title>Glass Forge 0.1.0-alpha.8.1 - User manual</title>
 <style>
 :root{--navy:#12202e;--ink:#1d2730;--dim:#5b6770;--line:#d5dce2;--soft:#f3f6f8;--blue:#2e7dd1;--amber:#c97f0a;--red:#cc3b3b;--green:#1c8a58}
 @page{size:A4;margin:16mm 15mm 18mm}
@@ -81,7 +81,7 @@ table.tests td:last-child{width:60px}
 <div class="cover">
   <h1 style="display:flex;align-items:center;gap:14px"><img src="img/icon.svg" alt="" width="54" height="54" style="border-radius:12px">GLASS FORGE</h1>
   <p style="font-style:italic;color:#8a96a0;margin:4px 0 10px">One Forge to map them all, one Forge to find them, one Forge to light them all and in the cockpit bind them.</p>
-  <p>User manual - version 0.1.0-alpha.8</p>
+  <p>User manual - version 0.1.0-alpha.8.1</p>
   <p>See your F-16 cockpit, learn your switches on the real boards, place your RTT displays, troubleshoot your Falcon BMS key file.</p>
   <span class="tag">BMS Glass family - Fuchs-Be - free, Windows</span>
 </div>
@@ -288,6 +288,7 @@ table.tests td:last-child{width:60px}
 <img src="img/cockpit-panel.png" alt="Panel view with a selected switch">
 <figcaption><b>Figure 5.</b> Panel view of the landing gear panel. The selected switch (white frame) is the LG Handle: UP is BMS 584 on line 1569, DN is BMS 585 on line 1570.</figcaption>
 </figure>
+<p><b>Boards of this panel</b> (bottom right, Panel view, nothing selected): one card per board that holds a switch of the panel, with its BMS device number and button range, its USB ids, its FreeJoy file if any, the axes BMS uses on it (live bar and <b>Check direction</b>) and its button grid, live. The buttons of the panel are outlined in blue; hover a square to see its pin (FreeJoy). A board appears once a switch of the panel is mapped or learned on it and the board is plugged in.</p>
 
 <h3>Learn this switch</h3>
 <p>You can learn a switch from the Cockpit tab (select it, click <span class="btn p">Learn this switch</span>) or from a Troubleshoot card (<span class="btn">Learn this switch</span> next to <span class="btn">Mark as intended</span>): the page then jumps to that switch in the Cockpit tab. Your boards must be plugged in.</p>
@@ -897,7 +898,7 @@ table.tests td:last-child{width:60px}
   <li>Glass Forge is part of the BMS Glass family, by Fuchs-Be. It is free for life and free software, under the GNU General Public License v3 (GPL-3.0): its source code is public on GitHub.</li>
 </ul>
 <h2 id="tests" class="pb"><span class="n">15</span>Test checklist (alpha.8)</h2>
-<p>Thank you for testing. Do these checks on your own cockpit, in order, and note OK or KO for each. About 75 minutes. <b>If you already tested alpha.7, only B22 to B30 are new</b> (about 20 minutes). Your current setup is not changed for good by any of them: parts A to C change nothing in your BMS folder, part D writes only <code>Glass Forge.key</code>, which BMS ignores unless you pick it, and part E writes <code>RTTClient.ini</code> only when you click Apply, then puts it back (E8). Before part E, copy <code>Tools\RTTRemote\RTTClient.ini</code> and <code>User\Config\Falcon BMS User.cfg</code> somewhere safe to compare.</p>
+<p>Thank you for testing. Do these checks on your own cockpit, in order, and note OK or KO for each. About 75 minutes. <b>If you already tested alpha.7, only B22 to B30 and D11 are new</b> (about 20 minutes). Your current setup is not changed for good by any of them: parts A to C change nothing in your BMS folder, part D writes only <code>Glass Forge.key</code>, which BMS ignores unless you pick it, and part E writes <code>RTTClient.ini</code> only when you click Apply, then puts it back (E8). Before part E, copy <code>Tools\RTTRemote\RTTClient.ini</code> and <code>User\Config\Falcon BMS User.cfg</code> somewhere safe to compare.</p>
 <div class="note"><b>When something is wrong (KO):</b> open <b>Settings</b>, tick <b>Detailed log</b>, do the step again, then click <b>Save debug report (.zip)</b>. Send that zip with the test number and one sentence on what you saw. It is the only file needed: it holds the logs, your settings and profile, the last report, <code>DeviceSorting.txt</code>, <code>Falcon BMS User.cfg</code>, the checked key file and <code>RTTClient.ini</code>.</div>
 <h3>A. Troubleshoot page</h3>
 <table class="tests">
@@ -983,6 +984,7 @@ table.tests td:last-child{width:60px}
 <tr><td>D8</td><td>Click <b>Preview Glass Forge.key</b>.</td><td>Only the lines of the learned switches are added (+) or removed (-). Every other line of your key file is untouched.</td><td></td></tr>
 <tr><td>D9</td><td>Click <b>Apply</b>. Start BMS, <b>Setup &rsaquo; Controllers</b>, pick <b>Glass Forge</b>, fly.</td><td><code>Glass Forge.key</code> exists in <code>User\Config</code>. In the cockpit the learned switches work in every position, with the cockpit sound.</td><td></td></tr>
 <tr><td>D10</td><td><b>Settings</b>, <b>Files changed by Glass Forge</b>, then <b>Undo everything Glass Forge did</b>. Compare your own key file with your backup.</td><td><code>Glass Forge.key</code> is gone (the list says so). Your own key file has the same date and content as before: it never changed.</td><td></td></tr>
+<tr><td>D11</td><td>Click a panel with mapped switches (CMDS, for example) and select no switch. Look bottom right, then flip a switch of the panel and move an axis of that board.</td><td><b>Boards of this panel</b> lists the right board(s); the panel's buttons are outlined; the pressed button lights up and the axis bar follows.</td><td></td></tr>
 </table>
 <h3>E. Screens and RTT</h3>
 <table class="tests">
