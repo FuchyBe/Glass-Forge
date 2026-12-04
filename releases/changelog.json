@@ -1,5 +1,10 @@
 [
   {
+    "version": "0.1.0-alpha.8",
+    "date": "2026-12-04",
+    "notes": "FreeJoy boards (read only): import the .cfg files saved by the FreeJoy Configurator; the pin behind every button shows in the Live list, the board grid and the Cockpit page. Includes alpha.7.2 (identical boards told apart by DirectInput instance; rotary already in its first position)."
+  },
+  {
     "version": "0.1.0-alpha.7.2",
     "date": "2026-12-04",
     "notes": "Identical boards told apart by their DirectInput instance; rotary already in its first position learned in one notch."
