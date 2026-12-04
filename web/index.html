@@ -130,6 +130,8 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
 .grid i{height:9px;border-radius:2px;background:#222a31}
 .grid i.on{background:var(--ok)}
 .grid i.out{background:#3a1717}
+.grid i.mine{box-shadow:inset 0 0 0 1px #6aa9ff}
+#pboards{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 #hits{display:flex;flex-direction:column;gap:4px;max-height:60vh;overflow:auto}
 .hit{display:grid;grid-template-columns:70px 1fr;gap:10px;padding:8px 10px;border-radius:8px;background:#141b20;border:1px solid var(--line);font-size:13px}
 .hit .t{font:12px var(--mono);color:var(--dim)}
@@ -516,10 +518,37 @@ async function drawRight() {
     h += '<div class="label">Your cockpit</div><div class="kv">Pick a panel on the picture or in the list. Panels are coloured by the state of their switches in ' + esc(ck.keyFile || 'your key file') + '.</div>';
   }
   h += await ownKeyBox();
+  if (!ckSel && ckView === 'panel' && panel) h += '<div id="pboards"></div>';
   R.innerHTML = h;
+  if ($('pboards')) drawPanelBoards(panel);
   R.querySelectorAll('button[data-f]').forEach(b => b.onclick = () => { ckSel = b.dataset.f; drawStage(); drawRight(); });
   if ($('learnbtn')) $('learnbtn').onclick = () => learnCmd('start', ckSel);
   bindOwnKey();
+}
+// Panel view: the boards wired to the switches of this panel, with their
+// axes and a live button grid (the panel's buttons outlined).
+async function drawPanelBoards(panel) {
+  const [st, axes] = await Promise.all([fetch('/api/input/state').then(r => r.json()), fetch('/api/input/axes').then(r => r.json())]);
+  inState = st; ax = axes;
+  const el = $('pboards'); if (!el) return;
+  const bpd = ck.bpd || st.buttonsPerDevice || 32, sh = ck.shift || 0, mine = {};
+  ck.S.filter(x => x.panel === panel.id).forEach(x => (stOf(x).positions || []).forEach(p => (p.buttons || []).forEach(b => {
+    const n = sh > 0 && b >= sh ? b - sh : b;
+    for (const d of st.devices || []) if (d.slot.index >= 0 && !d.slot.ambiguous && n >= d.first && n < d.first + bpd) (mine[d.id] = mine[d.id] || new Set()).add(n - d.first);
+  })));
+  const devs = (st.devices || []).filter(d => mine[d.id]);
+  el.innerHTML = '<div class="label">Boards of this panel</div>' + (devs.length ? devs.map(d => {
+    const n = Math.max(d.buttons, 16), cells = [];
+    for (let i = 0; i < n; i++) cells.push('<i data-b="' + i + '" title="button ' + (i + 1) + (d.pins && d.pins[i] ? ' — ' + esc(d.pins[i]) : '') + '" class="' + (d.pressed.includes(i) ? 'on ' : '') + (mine[d.id].has(i) ? 'mine ' : '') + (i >= bpd ? 'out' : '') + '"></i>');
+    const ad = (axes.devices || []).find(x => x.id === d.id), used = ad ? ad.axes.filter(a => a.bms.length) : [];
+    return '<div class="board' + (d.connected ? '' : ' off') + '" data-pdev="' + esc(d.id) + '"><b><span class="dot"></span>' + esc(d.label || d.product || 'Unnamed board') + '</b>' +
+      '<div class="kv">BMS device ' + (d.slot.index + 1) + ' · buttons ' + d.first + '–' + (d.first + bpd - 1) + ' · ' + mine[d.id].size + ' used by this panel</div>' +
+      '<div class="kv">' + d.vid.toString(16).toUpperCase().padStart(4, '0') + ':' + d.pid.toString(16).toUpperCase().padStart(4, '0') + ' · ' + (d.serial ? 'serial ' + esc(d.serial) : 'no serial number') + ' · ' + d.buttons + ' buttons' + (d.freejoy ? ' · FreeJoy ' + esc(d.freejoy) : '') + '</div>' +
+      used.map(a => '<div class="ax" data-ax="' + esc(axKey(d.id, a.index)) + '"><span class="an">' + esc(a.name || 'axis ' + (a.index + 1)) + '</span><span class="ab">' + a.bms.map(k => esc(ax.names[k])).join(' + ') + (a.invert ? ' <span class="kv">(inverted)</span>' : '') + '</span><div class="track"><div class="rng"></div><div class="fill"></div><span class="pct"></span></div><div class="ai"></div></div>').join('') +
+      '<div class="grid">' + cells.join('') + '</div></div>';
+  }).join('') : '<div class="kv">No plugged board holds a button of this panel (learn or map its switches first).</div>');
+  devs.forEach(d => { const ad = (axes.devices || []).find(x => x.id === d.id); if (ad) ad.axes.forEach(a => drawAxis(ad, a)); });
+  el.querySelectorAll('[data-chk]').forEach(b => b.onclick = () => startChk(b.dataset.chk));
 }
 async function ownKeyBox() {
   const l = await (await fetch('/api/learn')).json();
@@ -588,6 +617,7 @@ function startStream() {
 // view) lights up when one of its buttons is pressed or released.
 let toastT = null;
 function cockpitHit(h) {
+  if (h.kind === 'button' && $('pboards')) { const c = $('pboards').querySelector('[data-pdev="' + CSS.escape(h.device) + '"] i[data-b="' + h.index + '"]'); if (c) c.classList.toggle('on', h.value === 1); }
   if (!ck || h.kind !== 'button' || h.bms < 0 || $('tab-cockpit').hidden) return;
   const list = ((h.value ? ck.press : ck.release) || {})[h.bms] || [];
   if (!list.length) return;
@@ -851,7 +881,7 @@ function drawAxes() {
     '<div class="kv">' + (d.slot.index < 0 ? 'Not in DeviceSorting.txt' : d.slots && d.slots.length > 1 ? '<span class="w">BMS device ' + d.slots.map(i => i + 1).join(' or ') + ': same model plugged ' + d.slots.length + ' times, BMS cannot tell them apart and may swap them</span>' : 'BMS device ' + (d.slot.index + 1) + (d.slot.byOrder ? ' <span class="kv">(identical boards, told apart by DirectInput instance ' + esc(d.slot.instance) + ')</span>' : '')) + (d.launcher ? ' · Invert read from the Alternative Launcher' : ' · no Alternative Launcher file found: Invert unknown') + '</div>' +
     (u => u.map(a => axRow(d, a)).join('') + (d.axes.length > u.length ? '<details><summary>' + (d.axes.length - u.length) + ' axis/axes not used by BMS</summary>' + d.axes.filter(a => !a.bms.length).map(a => axRow(d, a)).join('') + '</details>' : ''))(d.axes.filter(a => a.bms.length)) + '</div>').join('') ||
     '<div class="kv">No axis on the plugged boards.</div>');
-  function axRow(d, a) { return '<div class="ax" id="ax-' + esc(axKey(d.id, a.index)) + '"><span class="an">' + esc(a.name || 'axis ' + (a.index + 1)) + '</span>' +
+  function axRow(d, a) { return '<div class="ax" data-ax="' + esc(axKey(d.id, a.index)) + '"><span class="an">' + esc(a.name || 'axis ' + (a.index + 1)) + '</span>' +
       '<span class="ab' + (a.bms.length ? '' : ' none') + '">' + (a.cand ? Object.entries(a.cand).map(([si, ns]) => ns.map(n => esc(ax.names[n])).join(' + ') + ' <span class="kv">(if BMS device ' + (+si + 1) + ')</span>').join(' · ') : a.bms.length ? a.bms.map(n => esc(ax.names[n])).join(' + ') + (a.invert ? ' <span class="kv">(inverted)</span>' : '') : 'not used by BMS') + '</span>' +
       '<div class="track' + (inState && inState.sim ? ' sim' : '') + '" data-dev="' + esc(d.id) + '" data-i="' + a.index + '"><div class="rng"></div><div class="fill"></div><span class="pct"></span></div><div class="ai"></div></div>'; }
   ax.devices.forEach(d => d.axes.forEach(a => drawAxis(d, a)));
@@ -877,8 +907,9 @@ function axIssues(a) {
   return out.join('');
 }
 function drawAxis(d, a) {
-  const el = $('ax-' + axKey(d.id, a.index));
-  if (!el) return;
+  document.querySelectorAll('[data-ax="' + CSS.escape(axKey(d.id, a.index)) + '"]').forEach(el => drawAxisEl(el, a));
+}
+function drawAxisEl(el, a) {
   const v = bmsVal(a), t = el.querySelector('.track');
   if (v >= 0) {
     const lo = a.invert ? AXFULL - a.stat.max : a.stat.min, hi = a.invert ? AXFULL - a.stat.min : a.stat.max;
@@ -890,7 +921,7 @@ function drawAxis(d, a) {
   if (ai.innerHTML !== h) { ai.innerHTML = h; ai.querySelectorAll('[data-chk]').forEach(b => b.onclick = () => startChk(b.dataset.chk)); }
 }
 function axisFrame(list) {
-  if (!ax || $('tab-inputs').hidden) return;
+  if (!ax || ($('tab-inputs').hidden && !$('pboards'))) return;
   for (const s of list) {
     const [d, a] = axFind(s.device, s.index);
     if (!a) { clearTimeout(axisFrame.t); axisFrame.t = setTimeout(loadAxes, 500); continue; }

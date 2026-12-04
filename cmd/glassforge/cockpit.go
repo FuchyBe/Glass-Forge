@@ -136,8 +136,10 @@ func (s *server) apiCockpit(w http.ResponseWriter, r *http.Request) {
 	data["states"] = out
 	data["press"], data["release"] = s.hitMap(res)
 	key := ""
+	data["bpd"], data["shift"] = 32, 0
 	if res != nil && res.Report != nil {
 		key = res.Report.KeyFile
+		data["bpd"], data["shift"] = res.Report.ButtonsPerDev, res.Report.ShiftMagnitude
 	}
 	data["keyFile"] = key
 	data["ownKey"] = strings.EqualFold(key, OwnKey)
