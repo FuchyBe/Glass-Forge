@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-<title>Glass Forge 0.1.0-alpha.9 - User manual</title>
+<title>Glass Forge 0.1.0-alpha.10 - User manual</title>
 <style>
 :root{--navy:#12202e;--ink:#1d2730;--dim:#5b6770;--line:#d5dce2;--soft:#f3f6f8;--blue:#2e7dd1;--amber:#c97f0a;--red:#cc3b3b;--green:#1c8a58}
 @page{size:A4;margin:16mm 15mm 18mm}
@@ -84,7 +84,7 @@ table.tests td:last-child{width:60px}
 <div class="cover">
   <h1 style="display:flex;align-items:center;gap:14px"><img src="img/icon.svg" alt="" width="54" height="54" style="border-radius:12px">GLASS FORGE</h1>
   <p style="font-style:italic;color:#8a96a0;margin:4px 0 10px">One Forge to map them all, one Forge to find them, one Forge to light them all and in the cockpit bind them.</p>
-  <p>User manual - version 0.1.0-alpha.9</p>
+  <p>User manual - version 0.1.0-alpha.10</p>
   <p>See your F-16 or F-15C cockpit, learn your switches on the real boards, place your RTT displays, troubleshoot your Falcon BMS key file.</p>
   <span class="tag">BMS Glass family - Fuchs-Be - free, Windows</span>
 </div>
@@ -98,7 +98,7 @@ table.tests td:last-child{width:60px}
     <li><a href="#page">The Troubleshoot page</a></li>
     <li><a href="#findings">Findings and how to fix them</a></li>
     <li><a href="#cockpit">The Cockpit page and learning a switch</a></li>
-    <li><a href="#screens">The Screens page</a></li>
+    <li><a href="#screens">The Screens and Instruments pages</a></li>
     <li><a href="#inputs">The Inputs page</a></li>
     <li><a href="#numbering">DX button numbering</a></li>
     <li><a href="#switches">Switches and the 0x42 release</a></li>
@@ -428,7 +428,7 @@ table.tests td:last-child{width:60px}
 </figure>
 <div class="tip"><b>Undo.</b> <b>Settings &rsaquo; Files changed by Glass Forge</b> lists every file Glass Forge wrote, with <b>Restore</b> (or <b>Remove</b> when the file did not exist before) and <b>Undo everything Glass Forge did</b>. See section 10.</div>
 
-<h2 id="screens" class="pb"><span class="n">6</span>The Screens page</h2>
+<h2 id="screens" class="pb"><span class="n">6</span>The Screens and Instruments pages</h2>
 <p><b>Screens</b> places the BMS <b>RTT displays</b> (the MFDs, HUD, PFL, DED, RWR and HMS that BMS can show in their own windows) on your monitors. It draws your Windows desktop to scale, shows where <code>RTTClient.ini</code> puts each display, and lets you move them with the mouse. The result is written in <code>Tools\RTTRemote\RTTClient.ini</code>, the file the BMS RTT client reads, and only when you click <b>Apply</b>.</p>
 <figure>
 <img src="img/screens.png" alt="The Screens tab">
@@ -483,6 +483,18 @@ table.tests td:last-child{width:60px}
 <figcaption><b>Figure 12.</b> A Helios profile imported. MFDRIGHT is at 535,2264 in Helios and at 539,2266 in RTTClient.ini: the file was adjusted by hand after Helios wrote it. The Helios instruments are listed but not imported yet.</figcaption>
 </figure>
 <div class="tip"><b>Undo.</b> Each Apply is listed in <b>Settings &rsaquo; Files changed by Glass Forge</b> ("RTT layout from the Screens page", "g_bExportRTTTextures for RTT"). <b>Restore</b> puts one file back; <b>Undo everything Glass Forge did</b> puts back every file, byte for byte. See section 10.</div>
+
+<h3>The Instruments page: the RWR window (alpha.10)</h3>
+<p>Turn on <b>Instruments</b> on the home screen (<span class="btn">Modules</span> at the top), then open the <b>Instruments</b> tab. Glass Forge reads Falcon BMS's shared memory (read only, like BMS Glass or Helios) and draws the F-16 RWR (azimuth indicator) in its own window.</p>
+<ul>
+  <li>The status line says whether BMS is found: &ldquo;Waiting for Falcon BMS&rdquo;, &ldquo;BMS is running: RWR power off&rdquo;, or &ldquo;BMS is flying: RWR on, n contact(s)&rdquo;. The scope stays dark until the RWR has power in the cockpit.</li>
+  <li><b>Preview</b>, on the right, shows the scope live, window or not.</li>
+  <li><b>Show the RWR window</b> opens it. Pick the monitor, click <b>Centre on it</b> or type <b>Left</b>, <b>Top</b> and <b>Size</b> (a square, in Windows desktop pixels: the main monitor starts at 0,0; a monitor on its left has negative values), set <b>Brightness</b>, click <b>Apply</b>.</li>
+  <li>The window has no border, stays on top, has no taskbar button and <b>never takes the focus</b>: clicking or touching it leaves the keyboard and mouse to BMS.</li>
+  <li>While it is shown, Glass Forge keeps running in the background (icon near the clock), even with no page open. Untick the option, or turn the module off, to close it.</li>
+  <li>Best placed on a cockpit monitor that is not the one BMS runs on in exclusive full screen; with BMS in borderless window mode it may also sit over BMS.</li>
+</ul>
+<p>Symbols as in the F-16: threat labels by bearing, closer to the centre when more lethal, a diamond around the priority threat, a hat over airborne threats, a chevron under new ones, a circle around a threat guiding a missile, flashing at launch. Nothing is written in your BMS folder.</p>
 
 <h2 id="inputs" class="pb"><span class="n">7</span>The Inputs page</h2>
 <p>Click <b>Inputs</b> in the top bar. Flip a switch or press a button on your cockpit: Glass Forge shows at once what BMS will see. Your boards keep working in BMS and Helios at the same time; Glass Forge only listens.</p>
@@ -903,7 +915,7 @@ table.tests td:last-child{width:60px}
 </ul>
 <h3>Limits of alpha.9</h3>
 <ul>
-  <li>This is an alpha. The Cockpit page (F-16 and F-15C, from the BMS layout images), switch learning, <code>Glass Forge.key</code>, the Screens page (RTT displays only), the Helios import (read only), the Troubleshoot page, the Inputs page (with axes and virtual controls) and the settings drawer exist. Instruments, touch panels and outputs are planned for later versions.</li>
+  <li>This is an alpha. The Cockpit page (F-16 and F-15C, from the BMS layout images), switch learning, <code>Glass Forge.key</code>, the Screens page (RTT displays only), the Helios import (read only), the Troubleshoot page, the Inputs page (with axes, virtual controls and FreeJoy), the RWR window and the settings drawer exist. Other instruments, touch panels and outputs are planned for later versions.</li>
   <li>The Screens page reads the monitors from Windows. A monitor added or moved while Glass Forge runs appears when you open the tab again or click <b>Discard my edits</b>.</li>
   <li>The Linux build used for the screenshots in this manual is a test build. The release is a Windows app.</li>
   <li>The interface is in English for now.</li>
@@ -921,15 +933,15 @@ table.tests td:last-child{width:60px}
 <p>Where Glass Forge is going, so you know what your tests prepare. The order may change with your feedback; each step comes as a new alpha with its own tests. The goal at the end: <b>Falcon BMS and Glass Forge only</b>, with no other program to keep running. Glass Forge stays free for life (GPL-3.0).</p>
 <table>
 <tr><th>Step</th><th>What it brings</th></tr>
-<tr><td><b>Done</b> (alpha.2 to alpha.9)</td><td>Key file troubleshoot, live inputs, board memory, cockpit layouts (F-16, F-15C) and switch learning into <code>Glass Forge.key</code>, RTT screens and Helios import, axes, virtual controls (Joystick Gremlin replacement), FreeJoy pins, modules, icon near the clock.</td></tr>
+<tr><td><b>Done</b> (alpha.2 to alpha.10)</td><td>Key file troubleshoot, live inputs, board memory, cockpit layouts (F-16, F-15C) and switch learning into <code>Glass Forge.key</code>, RTT screens and Helios import, axes, virtual controls (Joystick Gremlin replacement), FreeJoy pins, modules, icon near the clock, the RWR in its own window.</td></tr>
 <tr><td><b>Phase 1, end: inputs</b></td><td>Copy and edit FreeJoy setups from Glass Forge (Preview, Apply, Undo). Keyboard encoders (I-PAC, X-keys&hellip;). A <b>without launcher</b> option: Glass Forge manages axes, key file, <code>Falcon BMS User.cfg</code> and starts BMS, only if you choose it. Import of other tools' setups (F4ToPokeys, LO-IOCP, FAST, MFD Extractor).</td></tr>
-<tr><td><b>Phase 2: screens and instruments</b></td><td>Instruments drawn by Glass Forge to replace Helios (clean vector style, or the BMS cockpit skin as an option), the RWR in its own window, touch panels that never take the focus from BMS, a multi-screen editor. These run while you fly: Glass Forge waits near the clock.</td></tr>
+<tr><td><b>Phase 2: screens and instruments</b></td><td>Started in alpha.10 with the RWR window. Next: instruments drawn by Glass Forge to replace Helios (clean vector style, or the BMS cockpit skin as an option), touch panels that never take the focus from BMS, a multi-screen editor. These run while you fly: Glass Forge waits near the clock.</td></tr>
 <tr><td><b>Phase 3: outputs</b></td><td>Real gauges (X27.168 stepper motors), lights (MAX7219), DED and CMDS displays (256&times;64 OLED), on boards with a firmware supplied and flashed by Glass Forge. Import of F4ToSerial, BMSAIT and DEDuino setups, so nobody starts again from zero.</td></tr>
 </table>
 <p>Ideas and wishes are welcome: open an issue on <code>github.com/FuchyBe/Glass-Forge/issues</code> or tell Fabian.</p>
 
 <h2 id="tests" class="pb"><span class="n">16</span>Test checklist (alpha.9)</h2>
-<p>Thank you for testing. <b>Part 1</b> holds the base tests; <b>Part 2</b> the tests added by each version, oldest first. A new tester does everything, in order (about 2 hours; skip what you do not use: FreeJoy, Joystick Gremlin, F-15C). <b>If you already tested a version, start with the first section after it</b>: after alpha.8.1, only <b>Alpha.9</b> (about 25 minutes, with a Windows log out for H7); after alpha.8, Alpha.8.1 and Alpha.9; after alpha.7, from Alpha.7.2. Note OK or KO for each test, with its number. Your current setup is not changed for good by any of them: A to C change nothing in your BMS folder; D writes only <code>Glass Forge.key</code>, which BMS ignores unless you pick it; E writes <code>RTTClient.ini</code> only when you click Apply, then puts it back (E8); H7 adds Glass Forge to the Windows startup list and H8 removes it. Before E, copy <code>Tools\RTTRemote\RTTClient.ini</code> and <code>User\Config\Falcon BMS User.cfg</code> somewhere safe to compare.</p>
+<p>Thank you for testing. <b>Part 1</b> holds the base tests; <b>Part 2</b> the tests added by each version, oldest first. A new tester does everything, in order (about 2 hours; skip what you do not use: FreeJoy, Joystick Gremlin, F-15C). <b>If you already tested a version, start with the first section after it</b>: after alpha.9, only <b>Alpha.10</b> (about 30 minutes, BMS needed); after alpha.8.1, Alpha.9 and Alpha.10; after alpha.8, from Alpha.8.1; after alpha.7, from Alpha.7.2. Note OK or KO for each test, with its number. Your current setup is not changed for good by any of them: A to C change nothing in your BMS folder; D writes only <code>Glass Forge.key</code>, which BMS ignores unless you pick it; E writes <code>RTTClient.ini</code> only when you click Apply, then puts it back (E8); H7 adds Glass Forge to the Windows startup list and H8 removes it; I1 to I7 only read BMS. Before E, copy <code>Tools\RTTRemote\RTTClient.ini</code> and <code>User\Config\Falcon BMS User.cfg</code> somewhere safe to compare.</p>
 <div class="note"><b>When something is wrong (KO):</b> open <b>Settings</b>, tick <b>Detailed log</b>, do the step again, then click <b>Save debug report (.zip)</b>. Send that zip with the test number and one sentence on what you saw. It is the only file needed: it holds the logs, your settings and profile, the last report, <code>DeviceSorting.txt</code>, <code>Falcon BMS User.cfg</code>, the checked key file and <code>RTTClient.ini</code>.</div>
 <h3>Part 1. Base tests (alpha.2 to alpha.5)</h3>
 <p><b>Reading the steps.</b> <b>Top bar</b>: the dark bar at the top of the page (tabs <b>Cockpit</b>, <b>Screens</b>, <b>Troubleshoot</b>, <b>Inputs</b>; the <b>Key file</b> list; <b>Run checks again</b>; then the version, <b>Help</b>, <b>Modules</b>, <b>Settings</b> and <b>Quit</b>). <b>Settings drawer</b>: click <b>Settings</b>; the drawer opens on the right and <b>Close</b> hides it. <b>Left column</b> and <b>right column</b>: the two side columns of the Cockpit tab; on Screens the right column lists the RTT displays, on Inputs it is <b>Your boards</b>. <code>Falcon BMS 4.38</code> stands for your BMS folder (the one shown in the <b>BMS folder</b> field of <b>Troubleshoot</b>). <b>File date</b>: open the folder in File Explorer, choose <b>View &rsaquo; Details</b> and read the column <b>Date modified</b> (with the minute); write it down before the test and compare after. <b>Quit</b> and &ldquo;start again&rdquo; mean: click <b>Quit</b> in the top bar, then double-click <code>Glass-Forge.exe</code>.</p>
@@ -937,7 +949,7 @@ table.tests td:last-child{width:60px}
 <p>Have <code>Glass-Forge.exe</code> in a folder of your choice. BMS can stay closed.</p>
 <table class="tests">
 <tr><th>#</th><th>Test</th><th>Expected</th><th>OK / KO</th></tr>
-<tr><td>A1</td><td>Have <code>Glass-Forge.exe</code> in any folder (there is no installer). Double-click it. If Windows SmartScreen warns, click <b>More info</b>, then <b>Run anyway</b>.</td><td>Within 3 s your browser opens on <code>http://127.0.0.1:8722</code>. The page shows the Glass Forge title and the tabs <b>Cockpit</b>, <b>Troubleshoot</b>, <b>Inputs</b> (and <b>Screens</b> if that module is on) in the top bar, and the version at the right of the top bar (for example <b>v0.1.0-alpha.9</b>). On a very first start the home screen <b>What do you want to do?</b> shows first: click <b>Continue</b>.</td><td></td></tr>
+<tr><td>A1</td><td>Have <code>Glass-Forge.exe</code> in any folder (there is no installer). Double-click it. If Windows SmartScreen warns, click <b>More info</b>, then <b>Run anyway</b>.</td><td>Within 3 s your browser opens on <code>http://127.0.0.1:8722</code>. The page shows the Glass Forge title and the tabs <b>Cockpit</b>, <b>Troubleshoot</b>, <b>Inputs</b> (and <b>Screens</b> if that module is on) in the top bar, and the version at the right of the top bar (for example <b>v0.1.0-alpha.10</b>). On a very first start the home screen <b>What do you want to do?</b> shows first: click <b>Continue</b>.</td><td></td></tr>
 <tr><td>A2</td><td>1. With Glass Forge still running, double-click <code>Glass-Forge.exe</code> a second time.<br>2. Press <b>Ctrl+Shift+Esc</b> to open Task Manager; on the <b>Processes</b> tab (or <b>Details</b>) look for <b>Glass-Forge.exe</b>.</td><td>The page of the copy that already runs opens (a new browser tab on the same address). Task Manager lists only one <b>Glass-Forge.exe</b>.</td><td></td></tr>
 <tr><td>A3</td><td>1. Click the <b>Troubleshoot</b> tab (top bar) and read the <b>BMS folder</b> field under the top bar.<br>2. In the top bar, open the <b>Key file</b> list.<br>3. In File Explorer, open <code>Falcon BMS 4.38\User\Config</code> (your BMS folder) and look at the <code>.key</code> files.</td><td>The <b>BMS folder</b> field holds your BMS folder without you typing anything. The <b>Key file</b> list shows every <code>.key</code> file of <code>User\Config</code>, the same names as in Explorer. (If the folder is not found, type it in the field, click <b>Use this folder</b>, and note it as KO.)</td><td></td></tr>
 <tr><td>A4</td><td>Stay on <b>Troubleshoot</b>, with your usual key file chosen in the <b>Key file</b> list (top bar). Look at the chips (<b>error(s)</b>, <b>to review</b>, <b>check(s) passed</b>) and read each amber card: title, explanation and, at the bottom left, the key file name and line numbers. Open that key file in a text editor, go to those lines and check them on your cockpit.</td><td>Each card describes something real at the lines it names. Note any false alarm, and any known problem of your key file that no card shows. (No amber card at all and nothing wrong in your key file is also a pass.)</td><td></td></tr>
@@ -1051,6 +1063,18 @@ table.tests td:last-child{width:60px}
 <tr><td>H6</td><td>Look for the Glass Forge icon in the Windows notification area (bottom right of the taskbar, near the clock; click the <b>^</b> arrow if it is hidden). Double-click the icon, then right-click it.</td><td>The double-click opens the Glass Forge page in your browser. The right-click menu shows <b>Open Glass Forge</b> and <b>Quit</b>, and closes when you click elsewhere (do not click <b>Quit</b> yet).</td><td></td></tr>
 <tr><td>H7</td><td>1. In the top bar click <b>Settings</b>. In the drawer, under <b>Start</b>, tick <b>Start Glass Forge with Windows, in the background (icon near the clock)</b>.<br>2. Log out of Windows and back in (or restart).<br>3. Press <b>Ctrl+Shift+Esc</b> and open <b>Startup apps</b> (Windows 10: the <b>Startup</b> tab).</td><td>After logging in no browser page opens, but the icon is near the clock; double-clicking it opens Glass Forge. Task Manager lists <b>Glass Forge</b> in the startup list (status <b>Enabled</b>).</td><td></td></tr>
 <tr><td>H8</td><td>1. Open Glass Forge (double-click the icon), click <b>Settings</b>, untick <b>Start Glass Forge with Windows&hellip;</b>, click <b>Close</b>.<br>2. Look at <b>Startup apps</b> in Task Manager.<br>3. Right-click the icon near the clock and click <b>Quit</b>.</td><td>&ldquo;Glass Forge&rdquo; is gone from the startup list; after <b>Quit</b> the icon disappears and <b>Glass-Forge.exe</b> is no longer in Task Manager.</td><td></td></tr>
+</table>
+<h4>Alpha.10 — RWR window</h4>
+<p>Have Falcon BMS installed; for I5 and I6, a second monitor helps. Before: in the top bar, <b>Modules</b>, tick <b>Instruments</b>, <b>Continue</b>.</p>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Expected</th><th>OK / KO</th></tr>
+<tr><td>I1</td><td>1. BMS closed: in the top bar, click the <b>Instruments</b> tab.<br>2. Read the status line under <b>RWR window</b>.</td><td>&ldquo;Waiting for Falcon BMS&rdquo;; the <b>Preview</b> on the right is black.</td><td></td></tr>
+<tr><td>I2</td><td>1. Start BMS, enter a ramp start in an F-16, cockpit cold.<br>2. Then start the jet until the RWR has power (AUX on the threat panel, or EWS/RWR power).</td><td>Cold: &ldquo;BMS is running: RWR power off&rdquo;, scope dark. Powered: &ldquo;BMS is flying: RWR on&rdquo;, rings and aircraft symbol in the <b>Preview</b>.</td><td></td></tr>
+<tr><td>I3</td><td>1. Fly (or use a training mission) where radars look at you.<br>2. Compare the <b>Preview</b> with the RWR in the BMS cockpit.</td><td>Same symbols at the same bearings and distances from the centre; the priority one with a diamond; launch flashes at the same time.</td><td></td></tr>
+<tr><td>I4</td><td>1. Tick <b>Show the RWR window</b>.<br>2. Choose your monitor in <b>Monitor</b>, click <b>Centre on it</b>, then <b>Apply</b>.</td><td>A square RWR window, no border, on that monitor; no Glass Forge button in the taskbar or in Alt+Tab.</td><td></td></tr>
+<tr><td>I5</td><td>1. BMS in flight, in front: click (or touch) the RWR window several times.<br>2. Fly with the keyboard and the mouse right after.</td><td>BMS keeps the focus: keys and mouse still go to BMS; BMS does not minimise or leave full screen. Note your BMS display mode (full screen or borderless window).</td><td></td></tr>
+<tr><td>I6</td><td>1. Change <b>Left</b>, <b>Top</b> or <b>Size</b>, <b>Apply</b>; try a monitor on the left of the main one if you have one.<br>2. Close every Glass Forge page in the browser and wait 2 minutes.</td><td>The window moves and resizes; Glass Forge keeps running (icon near the clock) and the RWR keeps updating.</td><td></td></tr>
+<tr><td>I7</td><td>1. Untick <b>Show the RWR window</b>.<br>2. In the top bar, <b>Modules</b>, untick <b>Instruments</b>, <b>Continue</b>.</td><td>The window closes; the Instruments tab disappears. No file changed in your BMS folder.</td><td></td></tr>
 </table>
 <p>Known limits: a switch already ON when Glass Forge starts appears only when it moves, except on WinWing boards, which report the position of their latched switches at start. When you learn a switch, always move it through all its positions: Glass Forge learns from the movements it sees.</p>
 

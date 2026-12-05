@@ -8,7 +8,7 @@ import (
 
 // Modules chosen on the home screen (kept in the profile). The page shows
 // only those; turning off "virtual" stops the rules.
-var knownModules = map[string]bool{"core": true, "axes": true, "freejoy": true, "virtual": true, "screens": true}
+var knownModules = map[string]bool{"core": true, "axes": true, "freejoy": true, "virtual": true, "screens": true, "instruments": true}
 
 // suggestModules is what the home screen ticks for a profile that never
 // chose: what this user already uses.
@@ -50,6 +50,7 @@ func (s *server) apiModules(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		s.in.virt.apply(s.prof.Get())
+		s.applyInstruments()
 	}
 	p := s.prof.Get()
 	writeJSON(w, map[string]any{"modules": p.Modules, "suggest": suggestModules(p)})

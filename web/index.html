@@ -181,7 +181,7 @@ table.ht td.d{color:var(--warn)}table.ht td.same{color:var(--ok)}
 <body>
 <header>
   <h1 title="One Forge to map them all, one Forge to find them, one Forge to light them all and in the cockpit bind them." style="display:flex;align-items:center;gap:10px"><img src="/icon.svg" alt="" width="28" height="28" style="border-radius:7px">GLASS FORGE</h1>
-  <nav class="tabs"><button class="tab on" data-tab="cockpit">Cockpit</button><button class="tab" data-tab="screens" data-mod="screens">Screens</button><button class="tab" data-tab="check">Troubleshoot</button><button class="tab" data-tab="inputs">Inputs</button></nav>
+  <nav class="tabs"><button class="tab on" data-tab="cockpit">Cockpit</button><button class="tab" data-tab="screens" data-mod="screens">Screens</button><button class="tab" data-tab="inst" data-mod="instruments">Instruments</button><button class="tab" data-tab="check">Troubleshoot</button><button class="tab" data-tab="inputs">Inputs</button></nav>
   <label class="label" for="key">Key file</label>
   <select id="key"></select>
   <button class="primary" id="run">Run checks again</button>
@@ -217,6 +217,26 @@ table.ht td.d{color:var(--warn)}table.ht td.same{color:var(--ok)}
   </div>
   <aside class="cright" id="cright"></aside>
   <div id="ctoast"></div>
+</main>
+<main id="tab-inst" hidden>
+  <section class="card" style="flex:1;min-width:520px">
+    <div class="bar"></div>
+    <div style="flex:1">
+      <h2>RWR window</h2>
+      <p class="kv">Glass Forge draws the RWR from Falcon BMS, in its own window on the monitor of your choice. The window never takes the focus: BMS keeps the keyboard and the mouse. Glass Forge keeps running while it is shown (icon near the clock).</p>
+      <div class="row"><b id="ibms">…</b><span class="grow"></span></div>
+      <div class="row"><label class="tog"><input type="checkbox" id="ion"> Show the RWR window</label></div>
+      <div class="row">Monitor <select id="imon"></select> <button class="small" id="icentre">Centre on it</button></div>
+      <div class="row">Left <input id="ix" type="number" style="width:90px"> Top <input id="iy" type="number" style="width:90px"> Size <input id="isize" type="number" min="120" max="2000" style="width:90px"> px</div>
+      <div class="row">Brightness <input id="ibright" type="range" min="0.2" max="1" step="0.05" style="width:200px"><span class="grow"></span><button class="primary" id="iapply">Apply</button></div>
+      <div class="kv" id="ierr"></div>
+      <p class="kv">Positions are in Windows desktop pixels: the main monitor starts at 0,0; a monitor on its left has negative values. Nothing is written in your BMS folder.</p>
+    </div>
+  </section>
+  <section class="card" style="width:460px">
+    <div class="bar"></div>
+    <div><div class="label">Preview</div><img id="iprev" alt="RWR preview" style="width:400px;height:400px;background:#000;border-radius:8px;display:block"></div>
+  </section>
 </main>
 <main id="tab-screens" hidden>
   <div class="smain">
@@ -443,9 +463,11 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   $('tab-inputs').hidden = t.dataset.tab !== 'inputs';
   $('tab-cockpit').hidden = t.dataset.tab !== 'cockpit';
   $('tab-screens').hidden = t.dataset.tab !== 'screens';
+  $('tab-inst').hidden = t.dataset.tab !== 'inst';
   if (t.dataset.tab === 'cockpit') loadCockpit();
   if (t.dataset.tab === 'screens') { if (sc) drawDesk(); else loadScreens(); }
   if (t.dataset.tab === 'inputs') loadInputs();
+  if (t.dataset.tab === 'inst') loadInst();
 });
 // ---------- Home: modules ----------
 const MODULES = [
@@ -454,7 +476,7 @@ const MODULES = [
   {id: 'freejoy', name: 'FreeJoy boards', run: 'setup', text: 'Import the FreeJoy Configurator files: the pin behind every button, on the cockpit and in Inputs.'},
   {id: 'virtual', name: 'Virtual controls (vJoy)', run: 'flight', text: 'What Joystick Gremlin does: pots read as rotary steps, long presses, buttons sending keys. Glass Forge must run while you fly.'},
   {id: 'screens', name: 'Screens and RTT', run: 'setup', text: 'Place the MFDs, HUD, DED, RWR… exported by BMS on your monitors (RTTClient.ini), import from Helios.'},
-  {id: 'instruments', name: 'Instruments and touch panels', later: true, run: 'flight', text: 'Gauges and panels drawn by Glass Forge, replacing Helios. Coming in a later version.'},
+  {id: 'instruments', name: 'Instruments', run: 'flight', text: 'The RWR from BMS in its own window on a cockpit monitor, never taking the focus. More instruments and touch panels will follow.'},
   {id: 'outputs', name: 'Outputs', later: true, run: 'flight', text: 'Real gauges, lights, DED and CMDS on your own boards. Coming in a later version.'},
 ];
 let mods = null, modPick = null;
@@ -489,6 +511,31 @@ $('modok').onclick = async () => {
   $('tab-home').hidden = true;
   document.querySelector('.tab[data-tab=cockpit]').click();
 };
+// ---------- Instruments ----------
+let inst = null, instTimer = null;
+async function loadInst() {
+  inst = await (await fetch('/api/instruments')).json();
+  const c = inst.rwr;
+  $('ion').checked = c.on; $('ix').value = c.x; $('iy').value = c.y; $('isize').value = c.size; $('ibright').value = c.bright;
+  $('imon').innerHTML = (inst.monitors || []).map((m, i) => '<option value="' + i + '">' + esc(m.Name || 'Monitor ' + (i + 1)) + (m.Primary ? ' (main)' : '') + ' · ' + (m.Rect.Max.X - m.Rect.Min.X) + '×' + (m.Rect.Max.Y - m.Rect.Min.Y) + ' at ' + m.Rect.Min.X + ',' + m.Rect.Min.Y + '</option>').join('') || '<option>Monitors are listed on Windows</option>';
+  instStatus();
+  clearInterval(instTimer);
+  instTimer = setInterval(() => { if ($('tab-inst').hidden) { clearInterval(instTimer); return; } $('iprev').src = '/api/rwr.png?t=' + Date.now(); fetch('/api/instruments').then(r => r.json()).then(j => { inst = j; instStatus(); }); }, 500);
+}
+function instStatus() {
+  $('ibms').textContent = inst.bms ? (inst.power ? 'BMS is flying: RWR on, ' + inst.contacts + ' contact(s)' : 'BMS is running: RWR power off') + (inst.sim ? ' (demo data)' : '') : 'Waiting for Falcon BMS (the scope stays dark until you are in the cockpit).';
+  $('ierr').textContent = inst.windowError ? 'The window could not open: ' + inst.windowError : (inst.window ? 'The RWR window is shown.' : '');
+}
+$('icentre').onclick = () => {
+  const m = (inst.monitors || [])[+$('imon').value]; if (!m) return;
+  const size = +$('isize').value || 400;
+  $('ix').value = Math.round((m.Rect.Min.X + m.Rect.Max.X - size) / 2); $('iy').value = Math.round((m.Rect.Min.Y + m.Rect.Max.Y - size) / 2);
+};
+$('iapply').onclick = async () => {
+  await post('/api/instruments', {on: $('ion').checked, x: +$('ix').value, y: +$('iy').value, size: +$('isize').value, bright: +$('ibright').value});
+  loadInst();
+};
+$('ion').onchange = () => $('iapply').click();
 // ---------- Cockpit ----------
 let ck = null, ckView = 'full', ckPanel = null, ckSel = null, lstate = null, ckLayout = null;
 const statusRank = {partial: 0, toggle: 0, none: 1, unknown: 2, mapped: 3, learned: 4};

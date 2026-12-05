@@ -12,6 +12,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"glassforge/internal/overlay"
 	"glassforge/internal/tray"
 	"io"
 	"log"
@@ -103,6 +104,9 @@ func main() {
 	s.in.onHit = s.learn.feed
 	s.in.configure(s.set.BMSDir, s.set.KeyFile)
 	s.in.start()
+	overlay.EnableDPI()
+	s.inst.sim = *sim
+	s.applyInstruments()
 
 	ln, err := listen(*port)
 	if err != nil {
@@ -149,10 +153,11 @@ func main() {
 		case <-s.quit:
 			log.Printf("quit")
 			s.in.virt.shutdown()
+			s.inst.shutdown()
 			return
 		case <-tick.C:
 			if idle := s.idle(); idle > 90*time.Second {
-				if s.in.virt.running() || *background {
+				if s.in.virt.running() || s.inst.running() || *background {
 					continue // the virtual controls (or a start with Windows) keep Glass Forge running without a page
 				}
 				log.Printf("no page for %s, quit", idle.Round(time.Second))
