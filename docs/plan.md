@@ -82,10 +82,10 @@ présenté en modules pour ne pas effrayer :
   `RTTClient.ini`), RWR détachable repris de Glass.
 - Instruments vectoriels (option « skin BMS »), panneaux tactiles :
   remplacement de Helios.
-- Premier écran demandé (Fabian, 04/12/2026) : planche F-15C sur un 17"
-  1280 × 1024 — VSD, MPCD, TEWS (vrais écrans BMS), ADI, HSI, anémomètre,
-  altimètre, AOA, VVI, jauges moteur L/R, carburant, voyants, train.
-  Maquette : https://claude.ai/artifact/9MWXhbPiXHnDr2XVk9Z6VB
+- Planche F-15C sur un 17" 1280 × 1024 (VSD, MPCD, TEWS, ADI, HSI, jauges…) :
+  **reportée, plus tard en option** (Fabian, 06/12/2026). Ne plus
+  l'annoncer aux testeurs. Maquette gardée :
+  https://claude.ai/artifact/9MWXhbPiXHnDr2XVk9Z6VB
 - Option tactile : fenêtre native WS_EX_NOACTIVATE (BMS garde le focus),
   un toucher envoie un bouton vJoy ou une touche ; BMS en fenêtre sans
   bordure ; option pour remettre le curseur en place.
