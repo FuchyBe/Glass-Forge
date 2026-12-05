@@ -91,7 +91,7 @@ table.tests td:last-child{width:60px}
 
 <nav class="toc" aria-label="Contents">
   <b>Contents</b>
-  <ol>
+  <ol start="0">
     <li><a href="#keep">Before you test: which programs to keep</a></li>
     <li><a href="#start">Start and quit</a></li>
     <li><a href="#how">How Glass Forge works</a></li>
@@ -107,6 +107,7 @@ table.tests td:last-child{width:60px}
     <li><a href="#updates">Updates</a></li>
     <li><a href="#debug">Debug and bug reports</a></li>
     <li><a href="#limits">Your setup stays safe, limits and credits</a></li>
+    <li><a href="#next">What comes next</a></li>
     <li><a href="#tests">Test checklist (alpha.9)</a></li>
   </ol>
 </nav>
@@ -908,7 +909,7 @@ table.tests td:last-child{width:60px}
   <li>The interface is in English for now.</li>
   <li>Virtual controls: axis, button and tempo rules and keys are imported from Joystick Gremlin; hats, other modes, conditions and keyboard inputs are not (they are listed at import). Rules are created by import only for now.</li>
   <li>FreeJoy: read from the <code>.cfg</code> files only (firmware 1.7). Copying or editing a FreeJoy setup is planned for later.</li>
-  <li>Learning needs your real boards. A switch is learned on the buttons Glass Forge sees; WinWing boards report their latched switches at start; other boards may show them only when they move (known limits, section 15), so always move the switch through all its positions.</li>
+  <li>Learning needs your real boards. A switch is learned on the buttons Glass Forge sees; WinWing boards report their latched switches at start; other boards may show them only when they move, so always move the switch through all its positions.</li>
 </ul>
 <h3>Credits</h3>
 <ul>
@@ -916,7 +917,18 @@ table.tests td:last-child{width:60px}
   <li>Falcon BMS is made by Benchmark Sims. Glass Forge is an independent tool and is not part of Falcon BMS.</li>
   <li>Glass Forge is part of the BMS Glass family, by Fuchs-Be. It is free for life and free software, under the GNU General Public License v3 (GPL-3.0): its source code is public on GitHub.</li>
 </ul>
-<h2 id="tests" class="pb"><span class="n">15</span>Test checklist (alpha.9)</h2>
+<h2 id="next"><span class="n">15</span>What comes next</h2>
+<p>Where Glass Forge is going, so you know what your tests prepare. The order may change with your feedback; each step comes as a new alpha with its own tests. The goal at the end: <b>Falcon BMS and Glass Forge only</b>, with no other program to keep running. Glass Forge stays free for life (GPL-3.0).</p>
+<table>
+<tr><th>Step</th><th>What it brings</th></tr>
+<tr><td><b>Done</b> (alpha.2 to alpha.9)</td><td>Key file troubleshoot, live inputs, board memory, cockpit layouts (F-16, F-15C) and switch learning into <code>Glass Forge.key</code>, RTT screens and Helios import, axes, virtual controls (Joystick Gremlin replacement), FreeJoy pins, modules, icon near the clock.</td></tr>
+<tr><td><b>Phase 1, end: inputs</b></td><td>Copy and edit FreeJoy setups from Glass Forge (Preview, Apply, Undo). Keyboard encoders (I-PAC, X-keys&hellip;). A <b>without launcher</b> option: Glass Forge manages axes, key file, <code>Falcon BMS User.cfg</code> and starts BMS, only if you choose it. Import of other tools' setups (F4ToPokeys, LO-IOCP, FAST, MFD Extractor).</td></tr>
+<tr><td><b>Phase 2: screens and instruments</b></td><td>Instruments drawn by Glass Forge to replace Helios (clean vector style, or the BMS cockpit skin as an option), the RWR in its own window, touch panels that never take the focus from BMS (first one: an F-15C instrument panel for a 17&Prime; 1280&times;1024 touch screen), a multi-screen editor. These run while you fly: Glass Forge waits near the clock.</td></tr>
+<tr><td><b>Phase 3: outputs</b></td><td>Real gauges (X27.168 stepper motors), lights (MAX7219), DED and CMDS displays (256&times;64 OLED), on boards with a firmware supplied and flashed by Glass Forge. Import of F4ToSerial, BMSAIT and DEDuino setups, so nobody starts again from zero.</td></tr>
+</table>
+<p>Ideas and wishes are welcome: open an issue on <code>github.com/FuchyBe/Glass-Forge/issues</code> or tell Fabian.</p>
+
+<h2 id="tests" class="pb"><span class="n">16</span>Test checklist (alpha.9)</h2>
 <p>Thank you for testing. <b>Part 1</b> holds the base tests; <b>Part 2</b> the tests added by each version, oldest first. A new tester does everything, in order (about 2 hours; skip what you do not use: FreeJoy, Joystick Gremlin, F-15C). <b>If you already tested a version, start with the first section after it</b>: after alpha.8.1, only <b>Alpha.9</b> (about 25 minutes, with a Windows log out for H7); after alpha.8, Alpha.8.1 and Alpha.9; after alpha.7, from Alpha.7.2. Note OK or KO for each test, with its number. Your current setup is not changed for good by any of them: A to C change nothing in your BMS folder; D writes only <code>Glass Forge.key</code>, which BMS ignores unless you pick it; E writes <code>RTTClient.ini</code> only when you click Apply, then puts it back (E8); H7 adds Glass Forge to the Windows startup list and H8 removes it. Before E, copy <code>Tools\RTTRemote\RTTClient.ini</code> and <code>User\Config\Falcon BMS User.cfg</code> somewhere safe to compare.</p>
 <div class="note"><b>When something is wrong (KO):</b> open <b>Settings</b>, tick <b>Detailed log</b>, do the step again, then click <b>Save debug report (.zip)</b>. Send that zip with the test number and one sentence on what you saw. It is the only file needed: it holds the logs, your settings and profile, the last report, <code>DeviceSorting.txt</code>, <code>Falcon BMS User.cfg</code>, the checked key file and <code>RTTClient.ini</code>.</div>
 <h3>Part 1. Base tests (alpha.2 to alpha.5)</h3>

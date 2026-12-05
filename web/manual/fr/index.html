@@ -92,7 +92,7 @@ table.tests td:last-child{width:60px}
 
 <nav class="toc" aria-label="Sommaire">
   <b>Sommaire</b>
-  <ol>
+  <ol start="0">
     <li><a href="#keep">Avant de tester : quels programmes garder</a></li>
     <li><a href="#start">Démarrer et quitter</a></li>
     <li><a href="#how">Comment fonctionne Glass Forge</a></li>
@@ -108,6 +108,7 @@ table.tests td:last-child{width:60px}
     <li><a href="#updates">Mises à jour</a></li>
     <li><a href="#debug">Debug et rapports de bug</a></li>
     <li><a href="#limits">Votre installation reste intacte, limites et crédits</a></li>
+    <li><a href="#next">La suite du projet</a></li>
     <li><a href="#tests">Liste de tests (alpha.9)</a></li>
   </ol>
 </nav>
@@ -909,7 +910,7 @@ table.tests td:last-child{width:60px}
   <li>L'interface est en anglais pour l'instant.</li>
   <li>Contrôles virtuels : les règles d'axe, de bouton et de tempo ainsi que les touches sont importées de Joystick Gremlin ; les chapeaux (hats), les autres modes, les conditions et les entrées clavier ne le sont pas (ils sont listés à l'import). Pour l'instant, les règles ne se créent que par import.</li>
   <li>FreeJoy : lu à partir des fichiers <code>.cfg</code> seulement (firmware 1.7). Copier ou modifier une configuration FreeJoy est prévu pour plus tard.</li>
-  <li>L'apprentissage demande vos vraies cartes. Un interrupteur est appris sur les boutons que Glass Forge voit ; les cartes WinWing signalent leurs interrupteurs à position fixe au démarrage ; d'autres cartes ne les montrent que lorsqu'ils bougent (limites connues, section 15), alors manœuvrez toujours l'interrupteur dans toutes ses positions.</li>
+  <li>L'apprentissage demande vos vraies cartes. Un interrupteur est appris sur les boutons que Glass Forge voit ; les cartes WinWing signalent leurs interrupteurs à position fixe au démarrage ; d'autres cartes ne les montrent que lorsqu'ils bougent, alors manœuvrez toujours l'interrupteur dans toutes ses positions.</li>
 </ul>
 <h3>Crédits</h3>
 <ul>
@@ -917,7 +918,18 @@ table.tests td:last-child{width:60px}
   <li>Falcon BMS est réalisé par Benchmark Sims. Glass Forge est un outil indépendant et ne fait pas partie de Falcon BMS.</li>
   <li>Glass Forge fait partie de la famille BMS Glass, par Fuchs-Be. Il est gratuit à vie et libre, sous la GNU General Public License v3 (GPL-3.0) : son code source est public sur GitHub.</li>
 </ul>
-<h2 id="tests" class="pb"><span class="n">15</span>Liste de tests (alpha.9)</h2>
+<h2 id="next"><span class="n">15</span>La suite du projet</h2>
+<p>Où va Glass Forge, pour que vous sachiez ce que vos tests préparent. L'ordre peut changer selon vos retours ; chaque étape arrive dans une nouvelle alpha avec ses propres tests. Le but final : <b>Falcon BMS et Glass Forge, rien d'autre</b>, aucun autre programme à garder ouvert. Glass Forge reste gratuit à vie (GPL-3.0).</p>
+<table>
+<tr><th>Étape</th><th>Ce qu'elle apporte</th></tr>
+<tr><td><b>Fait</b> (alpha.2 à alpha.9)</td><td>Troubleshoot du key file, entrées en direct, mémoire des cartes, planches du cockpit (F-16, F-15C) et apprentissage des interrupteurs dans <code>Glass Forge.key</code>, écrans RTT et import Helios, axes, contrôles virtuels (remplace Joystick Gremlin), broches FreeJoy, modules, icône près de l'horloge.</td></tr>
+<tr><td><b>Fin de la phase 1 : entrées</b></td><td>Copier et modifier les configurations FreeJoy depuis Glass Forge (Preview, Apply, retour arrière). Encodeurs clavier (I-PAC, X-keys&hellip;). Une option <b>sans launcher</b> : Glass Forge gère les axes, le key file, <code>Falcon BMS User.cfg</code> et lance BMS, seulement si vous le choisissez. Import des configurations d'autres outils (F4ToPokeys, LO-IOCP, FAST, MFD Extractor).</td></tr>
+<tr><td><b>Phase 2 : écrans et instruments</b></td><td>Instruments dessinés par Glass Forge pour remplacer Helios (style vectoriel net, ou le skin du cockpit BMS en option), le RWR dans sa propre fenêtre, des panneaux tactiles qui ne prennent jamais le focus à BMS (premier : une planche d'instruments de F-15C pour écran tactile 17&Prime; 1280&times;1024), un éditeur multi-écrans. Ils tournent pendant le vol : Glass Forge attend près de l'horloge.</td></tr>
+<tr><td><b>Phase 3 : sorties</b></td><td>Vraies jauges (moteurs pas à pas X27.168), voyants (MAX7219), afficheurs DED et CMDS (OLED 256&times;64), sur des cartes avec un firmware fourni et flashé par Glass Forge. Import des configurations F4ToSerial, BMSAIT et DEDuino, pour ne pas repartir de zéro.</td></tr>
+</table>
+<p>Idées et souhaits bienvenus : ouvrez une issue sur <code>github.com/FuchyBe/Glass-Forge/issues</code> ou dites-le à Fabian.</p>
+
+<h2 id="tests" class="pb"><span class="n">16</span>Liste de tests (alpha.9)</h2>
 <p>Merci de tester. La <b>Partie 1</b> contient les tests de base ; la <b>Partie 2</b> les tests ajoutés par chaque version, du plus ancien au plus récent. Un nouveau testeur fait tout, dans l'ordre (environ 2 heures ; passez ce que vous n'utilisez pas : FreeJoy, Joystick Gremlin, F-15C). <b>Si vous avez déjà testé une version, commencez par la première section qui la suit</b> : après alpha.8.1, seulement <b>Alpha.9</b> (environ 25 minutes, avec une déconnexion de Windows pour H7) ; après alpha.8, Alpha.8.1 et Alpha.9 ; après alpha.7, à partir d'Alpha.7.2. Notez OK ou KO pour chaque test, avec son numéro. Aucun de ces tests ne change définitivement votre installation actuelle : A à C ne changent rien dans votre dossier BMS ; D n'écrit que <code>Glass Forge.key</code>, que BMS ignore si vous ne le choisissez pas ; E n'écrit <code>RTTClient.ini</code> que quand vous cliquez sur Apply, puis le remet en place (E8) ; H7 ajoute Glass Forge à la liste de démarrage de Windows et H8 l'en retire. Avant E, copiez <code>Tools\RTTRemote\RTTClient.ini</code> et <code>User\Config\Falcon BMS User.cfg</code> dans un endroit sûr pour comparer.</p>
 <div class="note"><b>Quand quelque chose ne va pas (KO) :</b> ouvrez <b>Settings</b>, cochez <b>Detailed log</b>, refaites l'étape, puis cliquez sur <b>Save debug report (.zip)</b>. Envoyez ce zip avec le numéro du test et une phrase sur ce que vous avez vu. C'est le seul fichier nécessaire : il contient les logs, vos réglages et votre profil, le dernier rapport, <code>DeviceSorting.txt</code>, <code>Falcon BMS User.cfg</code>, le key file vérifié et <code>RTTClient.ini</code>.</div>
 <h3>Partie 1. Tests de base (alpha.2 à alpha.5)</h3>
