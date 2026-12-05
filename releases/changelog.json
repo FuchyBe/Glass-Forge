@@ -1,5 +1,10 @@
 [
   {
+    "version": "0.1.0-alpha.10",
+    "date": "2026-12-06",
+    "notes": "Instruments module: the RWR from Falcon BMS in its own window on a cockpit monitor, never taking the focus from BMS (Instruments tab: monitor, position, size, brightness, live preview)."
+  },
+  {
     "version": "0.1.0-alpha.9",
     "date": "2026-12-05",
     "notes": "Home screen 'What do you want to do?': turn on only the modules you use. F-15C cockpit (54 panels). Icon near the clock; option to start with Windows in the background. Manual in French and English, tests step by step in version order, what comes next."
