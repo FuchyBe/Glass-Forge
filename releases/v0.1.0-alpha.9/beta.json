@@ -1,14 +1,14 @@
 {
   "version": "0.1.0-alpha.9",
   "url": "https://github.com/FuchyBe/Glass-Forge/releases/download/v0.1.0-alpha.9/Glass-Forge.exe",
-  "sha256": "ac15ad054b8f87acf2f2bddc6240d901c0a0f0186b5e22a9006feb2e04fdfe2a",
-  "notes": "Home screen 'What do you want to do?': turn on only the modules you use. F-15C cockpit (54 panels). Icon near the clock; option to start with Windows in the background. Manual in French and English, tests step by step in version order.",
-  "date": "2026-12-04",
+  "sha256": "d3ae330b14113471899583a16c3710b9d2a7bd88fc98637fe901ff60087c7cf4",
+  "notes": "Home screen 'What do you want to do?': turn on only the modules you use. F-15C cockpit (54 panels). Icon near the clock; option to start with Windows in the background. Manual in French and English, tests step by step in version order, what comes next.",
+  "date": "2026-12-05",
   "changelog": [
     {
       "version": "0.1.0-alpha.9",
-      "date": "2026-12-04",
-      "notes": "Home screen 'What do you want to do?': turn on only the modules you use. F-15C cockpit (54 panels). Icon near the clock; option to start with Windows in the background. Manual in French and English, tests step by step in version order."
+      "date": "2026-12-05",
+      "notes": "Home screen 'What do you want to do?': turn on only the modules you use. F-15C cockpit (54 panels). Icon near the clock; option to start with Windows in the background. Manual in French and English, tests step by step in version order, what comes next."
     },
     {
       "version": "0.1.0-alpha.8.1",
