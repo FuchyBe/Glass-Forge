@@ -48,3 +48,16 @@ func TestPushButtonWithRelease(t *testing.T) {
 		t.Fatalf("%+v", cfg)
 	}
 }
+
+// COMM 1 / COMM 2 volume knobs are learned like MSL and THREAT: Volume
+// Incr. and Volume Decr., not Power On / Power Off.
+func TestVolumeKnobSteps(t *testing.T) {
+	f := fam("AUDIO1: COMM 1 Knob", "Volume Incr.", "SimStepComm1VolumeUp", "Volume Decr.", "SimStepComm1VolumeDown", "Power On", "SimComm1PowerOn", "Power Off", "SimComm1PowerOff")
+	cfg := sessionConfig(f)
+	if len(cfg.Positions) != 2 || cfg.Positions[0].Callback != "SimStepComm1VolumeUp" || cfg.Positions[1].Callback != "SimStepComm1VolumeDown" {
+		t.Fatalf("%+v", cfg.Positions)
+	}
+	if p := switchPositions(f); len(p) != 2 || p[1].Callback != "SimStepComm1VolumeDown" {
+		t.Fatalf("cockpit: %+v", p)
+	}
+}

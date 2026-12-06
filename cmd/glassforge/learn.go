@@ -80,7 +80,42 @@ func (s *server) family(name string) (*catalog.Family, error) {
 	return nil, fmt.Errorf("unknown switch %q", name)
 }
 
+// volumeSteps: a knob that has both Power On/Off and Volume Incr./Decr.
+// commands (AUDIO1 COMM 1 and COMM 2) is learned like MSL and THREAT, as
+// two buttons, Volume Incr. and Volume Decr. (Fabian, 06/12/2026): builders
+// wire an encoder there.
+func volumeSteps(f *catalog.Family) []catalog.Position {
+	var inc, dec *catalog.Position
+	for i := range f.Positions {
+		lb := strings.ToLower(f.Positions[i].Label)
+		switch {
+		case strings.Contains(lb, "volume incr") && inc == nil:
+			inc = &f.Positions[i]
+		case strings.Contains(lb, "volume decr") && dec == nil:
+			dec = &f.Positions[i]
+		}
+	}
+	if inc == nil || dec == nil {
+		return nil
+	}
+	return []catalog.Position{*inc, *dec}
+}
+
+// switchPositions: the positions shown and learned for a family.
+func switchPositions(f *catalog.Family) []catalog.Position {
+	if v := volumeSteps(f); v != nil {
+		return v
+	}
+	if pos := f.Explicit(); len(pos) > 0 {
+		return pos
+	}
+	return f.Positions
+}
+
 func sessionConfig(f *catalog.Family) learn.Config {
+	if v := volumeSteps(f); v != nil {
+		return learn.Config{Family: f.Name, Mode: learn.Latching, Positions: []learn.Position{{Label: v[0].Label, Callback: v[0].Callback}, {Label: v[1].Label, Callback: v[1].Callback}}}
+	}
 	cfg := learn.Config{Family: f.Name, Mode: learn.Latching}
 	for _, p := range f.Explicit() {
 		cfg.Positions = append(cfg.Positions, learn.Position{Label: p.Label, Callback: p.Callback})
@@ -171,7 +206,7 @@ func (l *learner) viewLocked() learnView {
 		c := sessionConfig(f)
 		v.Positions = c.Positions
 		v.Mode = map[learn.Mode]string{learn.Latching: "latching", learn.Momentary: "momentary"}[c.Mode]
-		if c.Mode == learn.Latching && len(f.Explicit()) <= 1 {
+		if c.Mode == learn.Latching && (len(f.Explicit()) <= 1 || volumeSteps(f) != nil) {
 			v.Mode = "one button per position"
 		}
 		v.CanAtFirst = c.Mode == learn.Latching && idx == 0 && len(v.Result) == 0 && v.Error == "" && !v.AtFirst

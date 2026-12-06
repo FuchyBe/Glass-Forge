@@ -100,10 +100,7 @@ func (s *server) apiCockpit(w http.ResponseWriter, r *http.Request) {
 		for _, f := range res.Catalog.Families {
 			st := switchState{Family: f.Name, Learned: learned[f.Name] || klearned[f.Name], Finding: finding[f.Name]}
 			mapped := 0
-			pos := f.Explicit()
-			if len(pos) == 0 {
-				pos = f.Positions
-			}
+			pos := switchPositions(f)
 			for _, p := range pos {
 				ps := positionState{Label: p.Label, Callback: p.Callback}
 				if learned[f.Name] { // what Glass Forge.key holds
