@@ -1,14 +1,14 @@
 {
   "version": "0.1.0-alpha.10",
   "url": "https://github.com/FuchyBe/Glass-Forge/releases/download/v0.1.0-alpha.10/Glass-Forge.exe",
-  "sha256": "1c6485448b449bf1d9540b6a8725e2da7bcc598857f9ffb768803ed6bfd9ed54",
-  "notes": "Instruments module: the RWR from Falcon BMS in its own window on a cockpit monitor, never taking the focus from BMS (Instruments tab: monitor, position, size, brightness, live preview).",
+  "sha256": "ce41e2927968d5141da5b8c70e8634b86beb85bb76a7b19766f7facd7fed5266",
+  "notes": "Keyboard boards: PoKeys and IOCards/SIOC (through Lo_IOCP) keys read without interception, PoKeys .pkc and SIOC scripts imported, every input explained with its BMS command, switches learned from keystrokes, keys shown on the cockpit. Instruments module: the RWR in its own window, never taking the focus from BMS. Manual: chapter on boards and importing their setups.",
   "date": "2026-12-06",
   "changelog": [
     {
       "version": "0.1.0-alpha.10",
       "date": "2026-12-06",
-      "notes": "Instruments module: the RWR from Falcon BMS in its own window on a cockpit monitor, never taking the focus from BMS (Instruments tab: monitor, position, size, brightness, live preview)."
+      "notes": "Keyboard boards: PoKeys and IOCards/SIOC (through Lo_IOCP) keys read without interception, PoKeys .pkc and SIOC scripts imported, every input explained with its BMS command, switches learned from keystrokes, keys shown on the cockpit. Instruments module: the RWR in its own window, never taking the focus from BMS. Manual: chapter on boards and importing their setups."
     },
     {
       "version": "0.1.0-alpha.9",

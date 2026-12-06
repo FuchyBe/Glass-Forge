@@ -2,7 +2,7 @@
   {
     "version": "0.1.0-alpha.10",
     "date": "2026-12-06",
-    "notes": "Instruments module: the RWR from Falcon BMS in its own window on a cockpit monitor, never taking the focus from BMS (Instruments tab: monitor, position, size, brightness, live preview)."
+    "notes": "Keyboard boards: PoKeys and IOCards/SIOC (through Lo_IOCP) keys read without interception, PoKeys .pkc and SIOC scripts imported, every input explained with its BMS command, switches learned from keystrokes, keys shown on the cockpit. Instruments module: the RWR in its own window, never taking the focus from BMS. Manual: chapter on boards and importing their setups."
   },
   {
     "version": "0.1.0-alpha.9",
