@@ -1,5 +1,10 @@
 [
   {
+    "version": "0.1.0-alpha.11.1",
+    "date": "2026-12-06",
+    "notes": "New support links: Ko-fi and Discord. Help menu (User manual, Ko-fi, Discord, About Glass Forge). COMM 1 and COMM 2 volume knobs learned as Volume Incr./Decr., like MSL and THREAT."
+  },
+  {
     "version": "0.1.0-alpha.11",
     "date": "2026-12-06",
     "notes": "Glass Forge now opens in its own window (WebView2, the Edge engine built into Windows 10 and 11) instead of a browser tab. Browser still available as an option, and used automatically if WebView2 is missing."
