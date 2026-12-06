@@ -116,8 +116,10 @@ func main() {
 		if *background {
 			return // started with Windows while a copy already runs
 		}
-		log.Printf("already running: opening its page")
-		openBrowser(fmt.Sprintf("http://127.0.0.1:%d/", DefaultPort))
+		log.Printf("already running: showing its window")
+		if !askRunningCopy(DefaultPort) { // an older copy: its page in the browser
+			openBrowser(fmt.Sprintf("http://127.0.0.1:%d/", DefaultPort))
+		}
 		return
 	}
 	s.port = ln.Addr().(*net.TCPAddr).Port
@@ -125,7 +127,8 @@ func main() {
 	log.Printf("page: %s", url)
 	srv := &http.Server{Handler: localOnly(s.routes()), ErrorLog: log.Default(), ReadHeaderTimeout: 10 * time.Second}
 	go srv.Serve(ln)
-	stopTray, err := tray.Start("Glass Forge", func() { openBrowser(url) }, func() { s.stop() })
+	s.background = *background
+	stopTray, err := tray.Start("Glass Forge", func() { s.showUI() }, func() { s.stop() })
 	if err != nil {
 		log.Printf("tray: %v", err)
 	}
@@ -133,9 +136,7 @@ func main() {
 	if *background {
 		log.Printf("background start: page not opened")
 	} else if !*noBrowser {
-		if err := openBrowser(url); err != nil {
-			log.Printf("browser: %v", err)
-		}
+		s.showUI()
 	} else {
 		fmt.Println(url)
 	}
@@ -154,6 +155,7 @@ func main() {
 			log.Printf("quit")
 			s.in.virt.shutdown()
 			s.inst.shutdown()
+			s.closeUI()
 			return
 		case <-tick.C:
 			if idle := s.idle(); idle > 90*time.Second {

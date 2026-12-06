@@ -14,3 +14,9 @@ func openBrowser(url string) error {
 }
 
 func openFolder(dir string) error { return exec.Command("explorer", dir).Start() }
+
+// allowForeground lets the copy already running bring its window to the
+// front when this second launch asks it (Windows refuses it otherwise).
+func allowForeground() {
+	syscall.NewLazyDLL("user32.dll").NewProc("AllowSetForegroundWindow").Call(uintptr(0xFFFFFFFF)) // ASFW_ANY
+}

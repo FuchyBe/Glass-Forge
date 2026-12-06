@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"glassforge/internal/autostart"
+	"image"
 	"io"
 	"io/fs"
 	"log"
@@ -37,6 +38,9 @@ type settings struct {
 	DebugLog   bool   `json:"debugLog"`
 	AutoUpdate bool   `json:"autoUpdate"`
 	RWR        RWRWin `json:"rwr"` // RWR window (Instruments module)
+	// Glass Forge's own window: last place, or the browser instead.
+	Window     image.Rectangle `json:"window"`
+	UseBrowser bool            `json:"useBrowser"`
 }
 
 type updateState struct {
@@ -53,22 +57,24 @@ type updateState struct {
 }
 
 type server struct {
-	mu       sync.Mutex
-	data     string
-	set      settings
-	prof     *profile.Store
-	notice   string
-	port     int
-	manifest string
-	lastPing time.Time
-	quit     chan struct{}
-	quitOnce sync.Once
-	upd      updateState
-	updM     *update.Manifest
-	inst     instruments
-	last     *app.Result // last report, for the debug report
-	in       *inputs
-	learn    *learner
+	mu         sync.Mutex
+	data       string
+	set        settings
+	prof       *profile.Store
+	notice     string
+	port       int
+	manifest   string
+	lastPing   time.Time
+	quit       chan struct{}
+	quitOnce   sync.Once
+	upd        updateState
+	updM       *update.Manifest
+	inst       instruments
+	ui         uiWin
+	background bool        // started with Windows (-background)
+	last       *app.Result // last report, for the debug report
+	in         *inputs
+	learn      *learner
 }
 
 func newServer(data, manifest string) *server {
@@ -168,6 +174,7 @@ func (s *server) routes() http.Handler {
 	h("/api/input/clear", s.in.apiClear)
 	h("/api/input/axes", s.in.apiAxes)
 	h("/api/modules", s.apiModules)
+	h("/api/show", s.apiShow)
 	h("/api/instruments", s.apiInstruments)
 	h("/api/rwr.png", s.apiRWRPNG)
 	h("/api/keysources", s.in.apiKeySources)
@@ -315,6 +322,7 @@ func (s *server) apiSettings(w http.ResponseWriter, r *http.Request) {
 		DebugLog    *bool `json:"debugLog"`
 		AutoUpdate  *bool `json:"autoUpdate"`
 		WithWindows *bool `json:"withWindows"`
+		UseBrowser  *bool `json:"useBrowser"`
 	}
 	if err := readJSON(w, r, &b); err != nil {
 		httpErr(w, err)
@@ -327,6 +335,9 @@ func (s *server) apiSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	if b.AutoUpdate != nil {
 		s.set.AutoUpdate = *b.AutoUpdate
+	}
+	if b.UseBrowser != nil {
+		s.set.UseBrowser = *b.UseBrowser
 	}
 	if b.WithWindows != nil { // HKCU\...\Run "Glass Forge": the user's explicit choice, undone by unticking
 		exe, err := os.Executable()
