@@ -12,6 +12,7 @@ type Sim struct {
 	mu      sync.Mutex
 	order   []string
 	devices map[string]*simDevice
+	keys    *keyTracker
 	q       *eventQueue
 }
 
@@ -26,7 +27,7 @@ var _ Source = (*Sim)(nil)
 
 // NewSim returns an empty simulated source.
 func NewSim() *Sim {
-	return &Sim{devices: map[string]*simDevice{}, q: newEventQueue(EventBuffer)}
+	return &Sim{devices: map[string]*simDevice{}, keys: newKeyTracker(), q: newEventQueue(EventBuffer)}
 }
 
 func (s *Sim) emit(id string, k Kind, index, value int) {
@@ -59,9 +60,47 @@ func (s *Sim) Plug(d Device) {
 	s.emit(d.ID, Connect, 0, 0)
 }
 
+// SimPoKeys57U describes a simulated PoKeys57U whose keyboard interface
+// sends keystrokes (demo values for VID/PID and path), to Plug in the demo.
+func SimPoKeys57U() Device {
+	return Device{
+		ID:           "sim-pokeys57u",
+		Path:         `\\?\HID#VID_1DC3&PID_1001&MI_00#7&sim&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}`,
+		VID:          0x1DC3,
+		PID:          0x1001,
+		Product:      "PoKeys57U",
+		Manufacturer: "PoLabs",
+		Serial:       "31234",
+		Keyboard:     true,
+		Connected:    true,
+	}
+}
+
+// Key sends a keystroke from a device: scan is a DirectInput scan code
+// (DIK_*, 0..255). A down on a key already down (auto-repeat) and an up on a
+// key not down emit nothing; otherwise Key is emitted with the modifiers
+// held on all the simulated keyboards after the change.
+func (s *Sim) Key(id string, scan int, down bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	sd, ok := s.devices[id]
+	if !ok || !sd.dev.Connected || scan < 0 || scan > 0xFF {
+		return
+	}
+	emit, mods := s.keys.set(id, scan, down)
+	if !emit {
+		return
+	}
+	v := 0
+	if down {
+		v = 1
+	}
+	s.q.push(Event{Time: time.Now(), DeviceID: id, Kind: Key, Index: scan, Value: v, Mods: mods})
+}
+
 // Unplug disconnects a device: it stays in Devices() with Connected false,
-// its buttons are reset to released (without Button events) and Disconnect
-// is emitted.
+// its buttons and keys are reset to released (without Button or Key events)
+// and Disconnect is emitted.
 func (s *Sim) Unplug(id string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -73,6 +112,7 @@ func (s *Sim) Unplug(id string) {
 	for i := range sd.pressed {
 		sd.pressed[i] = false
 	}
+	s.keys.reset(id)
 	s.emit(id, Disconnect, 0, 0)
 }
 
@@ -162,13 +202,17 @@ func (s *Sim) Devices() []Device {
 // Events returns the event channel, closed by Close.
 func (s *Sim) Events() <-chan Event { return s.q.ch }
 
-// State returns a copy of the pressed buttons of a device (nil if unknown).
+// State returns a copy of the pressed buttons of a device (nil if unknown),
+// or for a keyboard its keys down by scan code (256 entries).
 func (s *Sim) State(id string) []bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	sd, ok := s.devices[id]
 	if !ok {
 		return nil
+	}
+	if sd.dev.Keyboard {
+		return keyState(s.keys, id)
 	}
 	return append([]bool(nil), sd.pressed...)
 }

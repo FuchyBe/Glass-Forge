@@ -283,6 +283,9 @@ table.ht td.d{color:var(--warn)}table.ht td.same{color:var(--ok)}
     <div id="virt" data-mod="virtual" style="display:flex;flex-direction:column;gap:8px"></div>
     <div class="row" data-mod="freejoy"><div class="label">FreeJoy boards</div><span class="kv">Read only: import the .cfg files saved by the FreeJoy Configurator and Glass Forge shows the pin behind every button. Nothing is sent to the boards.</span><span class="grow"></span><button class="small" id="fjimp">Import FreeJoy .cfg…</button><input type="file" id="fjfile" accept=".cfg" multiple hidden></div>
     <div id="fj" data-mod="freejoy" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="row"><div class="label">Keyboard boards</div><span class="kv">PoKeys in keyboard mode, IOCards through SIOC and Lo_IOCP, keyboard encoders: they send keys. Import their setup to see which command each input reaches. Read only.</span><span class="grow"></span><button class="small" id="ksimp">Import SIOC script or PoKeys file…</button><input type="file" id="ksfile" accept=".txt,.pkc" multiple hidden></div>
+    <div class="kv" id="kbds"></div>
+    <div id="ks" style="display:flex;flex-direction:column;gap:8px"></div>
     <div class="label">Live</div>
     <div id="hits"></div>
   </div>
@@ -607,7 +610,9 @@ window.addEventListener('resize', () => { if (!$('tab-cockpit').hidden && ck) dr
 $('lay').onchange = async () => { ckLayout = $('lay').value; localStorageSet('gf.layout', ckLayout); ckPanel = null; ckSel = null;
   ck = await (await fetch('/api/cockpit?layout=' + encodeURIComponent(ckLayout))).json(); applyVariant(); drawPanels(); drawStage(); drawRight(); };
 function posLine(p, i, cur) {
-  const map = p.buttons && p.buttons.length ? p.buttons.map((b, k) => 'BMS ' + b + (p.release[k] ? ' released' : '') + (p.pins && p.pins[k] ? ' <span class="pin">(' + esc(p.pins[k]) + ')</span>' : '')).join(', ') + (p.lines && p.lines.length ? ' <span class="t">line ' + p.lines.join(', ') + '</span>' : ' <span class="t">Glass Forge.key</span>') : '<span style="color:var(--warn)">no command</span>';
+  const keys = (p.keys || []).map(k => '<span class="pin">' + esc(k) + '</span>').join(', ');
+  let map = p.buttons && p.buttons.length ? p.buttons.map((b, k) => 'BMS ' + b + (p.release[k] ? ' released' : '') + (p.pins && p.pins[k] ? ' <span class="pin">(' + esc(p.pins[k]) + ')</span>' : '')).join(', ') + (p.lines && p.lines.length ? ' <span class="t">line ' + p.lines.join(', ') + '</span>' :  ' <span class="t">Glass Forge.key</span>') : keys ? '' : '<span style="color:var(--warn)">no command</span>';
+  if (keys) map += (map ? '<br>' : '') + 'key ' + keys;
   return '<div class="pos' + (cur ? ' cur' : '') + '"><b>' + esc(p.label) + '</b><span>' + map + '</span></div>';
 }
 async function drawRight() {
@@ -698,14 +703,16 @@ function drawLearn() {
   const done = L.phase === 'done';
   const cur = L.positions[L.current];
   let h = '<div class="label">Learning</div><h2 style="margin:0">' + esc(L.family.replace(/^[^:]*:\s*/, '')) + '</h2><div class="kv">' + esc(L.positions.length + ' position(s) · ' + L.mode) + '</div>';
-  h += '<div class="msg">' + (done ? 'All positions found. Save to keep them in your profile.' : L.phase === 'failed' ? esc(L.error) + ' — click Back and move the switch again.' :
+  if (L.keyboard) h += '<div class="msg">' + (done ? 'Every position sent a key. Save to keep them in your profile (nothing is written: your key file already maps these keys).' : 'Keystrokes: move the switch to <b>' + esc(cur ? cur.label : '') + '</b>. Glass Forge reads the key your board sends (PoKeys, IOCards/SIOC, keyboard encoder).') + '</div>';
+  else h += '<div class="msg">' + (done ? 'All positions found. Save to keep them in your profile.' : L.phase === 'failed' ? esc(L.error) + ' — click Back and move the switch again.' :
     (L.mode === 'momentary' ? 'Press the button on your cockpit.' : L.mode === 'one button per position' ? 'Press <b>' + esc(cur ? cur.label : '') + '</b> on your cockpit (each side of a rocker is its own button).' : 'Move the switch to <b>' + esc(cur ? cur.label : '') + '</b>.' + (L.phase === 'release-seen' ? ' No button was pressed: if the switch is in ' + esc(cur ? cur.label : '') + ' now, click Next (that position will be the release of the others).' : ' If this position presses no button, click Next.'))) + '</div>';
-  if (L.atFirst) h += '<div class="msg">Now turn it <b>one notch</b>, to <b>' + esc((L.positions[1] || {}).label || '') + '</b>: Glass Forge takes the button it leaves as <b>' + esc((L.positions[0] || {}).label || '') + '</b>.</div>';
+  if (!L.keyboard && !done && L.current === 0 && !Object.keys(L.captured).length) h += '<div class="kv">A board that sends keys (PoKeys in keyboard mode, IOCards/SIOC, keyboard encoder)? Just move the switch: Glass Forge reads its keystrokes.</div>';
+  if (L.keyboard) {} else if (L.atFirst) h += '<div class="msg">Now turn it <b>one notch</b>, to <b>' + esc((L.positions[1] || {}).label || '') + '</b>: Glass Forge takes the button it leaves as <b>' + esc((L.positions[0] || {}).label || '') + '</b>.</div>';
   else if (L.canAtFirst) h += '<div class="kv">Already in <b>' + esc((L.positions[0] || {}).label || '') + '</b>? <button class="link" data-a="atfirst">It is already there</button>, then turn it one notch.</div>';
   h += L.positions.map((p, i) => '<div class="pos' + (i === L.current && !done ? ' cur' : '') + (L.captured[p.label] ? ' got' : '') + '"><b>' + esc(p.label) + '</b><span>' + esc(L.captured[p.label] || (i < L.current ? 'captured ✓' : '…')) + '</span></div>').join('');
   (L.warnings || []).forEach(w => h += '<div class="kv" style="color:var(--warn)">' + esc(w) + '</div>');
   h += '<div class="row">' + (done ? '<button class="primary" data-a="save">Save</button>' : '<button class="primary" data-a="next">Next</button>') + '<button class="small" data-a="back">Back</button><button class="small" data-a="reset">Restart</button><button class="small" data-a="cancel">Cancel</button></div>';
-  if (done) h += '<div class="diff">' + (L.result || []).map(b => esc(b.Callback + ' ' + b.BMS + ' -1 -2 ' + (b.Release ? '0x42' : '0') + ' 0x0 0')).join('\n') + '</div>';
+  if (done && !L.keyboard) h += '<div class="diff">' + (L.result || []).map(b => esc(b.Callback + ' ' + b.BMS + ' -1 -2 ' + (b.Release ? '0x42' : '0') + ' 0x0 0')).join('\n') + '</div>';
   R.innerHTML = h;
   R.querySelectorAll('[data-a]').forEach(b => b.onclick = () => learnCmd(b.dataset.a, L.family));
 }
@@ -970,6 +977,7 @@ async function loadInputs() {
   loadAxes();
   loadVirt();
   loadFJ();
+  loadKS();
   startStream();
 }
 // Axes: one bar per axis, as BMS reads it, and the problems seen live.
@@ -1071,6 +1079,35 @@ setInterval(() => { // an axis held still sends nothing: finish the check here
 }, 200);
 // Virtual controls (vJoy / keys): import of a Joystick Gremlin profile, rules, live state.
 let vs = null, vIdent = null;
+// Keyboard boards: imported SIOC scripts and PoKeys files.
+let ksOpen = {};
+async function loadKS() {
+  const r = await (await fetch('/api/keysources')).json();
+  const kb = (inState && inState.keyboards) || [];
+  $('kbds').innerHTML = kb.length ? 'Keyboards seen: ' + kb.map(k => esc(k.name) + (k.connected ? '' : ' (unplugged)')).join(' · ') : '';
+  $('ks').innerHTML = (r.sources || []).map(v => {
+    const c = v.counts || {};
+    let h = '<div class="card"><div class="bar"></div><div style="flex:1"><b>' + esc(v.name) + '</b> <span class="kv">' + (v.kind === 'sioc' ? 'SIOC script' : 'PoKeys') + ' · ' + esc(v.file) + ' · ' + (c.ok || 0) + ' input(s) reach a command' + (c.problem ? ', <span style="color:var(--warn)">' + c.problem + ' problem(s)</span>' : '') + '</span>';
+    (v.notes || []).forEach(n => h += '<div class="kv">⚠ ' + esc(n) + '</div>');
+    h += '<details data-ksd="' + v.index + '"' + (ksOpen[v.index] ? ' open' : '') + '><summary>Inputs</summary><table class="fjt"><tr><th>Input</th><th>Key</th><th>Command in your key file</th></tr>' +
+      (v.rows || []).map(x => '<tr><td>' + esc(x.input) + (x.comment ? ' <span class="kv">' + esc(x.comment) + '</span>' : '') + '</td><td>' + esc(x.key || '') + '</td><td>' + (x.callback ? '<code>' + esc(x.callback) + '</code> ' + esc(x.desc || '') : '') + (x.problem ? '<div style="color:var(--warn)">' + esc(x.problem) + '</div>' : '') + '</td></tr>').join('') + '</table></details>';
+    h += '</div><button class="link" data-ksx="' + v.index + '">remove</button></div>';
+    return h;
+  }).join('');
+  $('ks').querySelectorAll('button[data-ksx]').forEach(e => e.onclick = async () => { if (confirm('Remove this file from Glass Forge? (the file on your disk is not touched)')) { await post('/api/keysources/set', {index: +e.dataset.ksx, delete: true}); loadKS(); } });
+  $('ks').querySelectorAll('details[data-ksd]').forEach(e => e.ontoggle = () => ksOpen[e.dataset.ksd] = e.open);
+}
+$('ksimp').onclick = () => $('ksfile').click();
+$('ksfile').onchange = async () => {
+  const fs = [...$('ksfile').files]; $('ksfile').value = '';
+  const errs = [];
+  for (const f of fs) {
+    const r = await fetch('/api/keysources/import?name=' + encodeURIComponent(f.name), {method: 'POST', body: f});
+    if (!r.ok) errs.push(f.name + ': ' + await apiErr(r));
+  }
+  if (errs.length) alert(errs.join('\n'));
+  loadKS();
+};
 // FreeJoy: imported .cfg files, one card per board.
 let fjOpen = {};
 async function loadFJ() {
@@ -1217,11 +1254,11 @@ function drawIssues() {
   $('issues').innerHTML = (inState.issues || []).map(i => '<div class="card warning"><div class="bar"></div><div><b>' + esc(i.title) + (i.count > 1 ? ' (' + i.count + '×)' : '') + '</b><p>' + esc(i.detail) + '</p></div></div>').join('');
 }
 function addHit(h) {
-  if (h.kind !== 'button' && h.kind !== 'hat') { return; }
-  const what = h.kind === 'hat' ? 'hat ' + (h.index + 1) + ' → ' + (h.value < 0 ? 'centre' : Math.round(h.value / 100) + '°') :
+  if (h.kind !== 'button' && h.kind !== 'hat' && h.kind !== 'key') { return; }
+  const what = h.kind === 'key' ? 'key <b>' + esc(h.key) + '</b>' + (h.pin ? ' · <span class="pin">' + esc(h.pin) + '</span>' : '') : h.kind === 'hat' ? 'hat ' + (h.index + 1) + ' → ' + (h.value < 0 ? 'centre' : Math.round(h.value / 100) + '°') :
     'button ' + (h.index + 1) + (h.value ? ' pressed' : ' released') + (h.pin ? ' · <span class="pin">' + esc(h.pin) + '</span>' : '');
   const cmds = h.commands.length ? h.commands.map(c => '<code>' + esc(c.callback) + '</code>' + (c.shifted ? ' (shifted)' : '') + (c.desc ? ' — ' + esc(c.desc) : '') + ' <span class="t">line ' + c.line + '</span>').join('<br>') :
-    (h.bms < 0 ? '' : h.value ? '<span class="none">No command in the key file for this press.</span>' : '<span class="kv">Nothing on release (normal for a push button; a latching switch needs a release command).</span>');
+    (h.bms < 0 || h.kind === 'key' ? '' : h.value ? '<span class="none">No command in the key file for this press.</span>' : '<span class="kv">Nothing on release (normal for a push button; a latching switch needs a release command).</span>');
   const el = document.createElement('div');
   el.className = 'hit flash';
   el.innerHTML = '<span class="t">' + new Date(h.time).toLocaleTimeString() + '</span><div><b>' + esc(h.deviceName) + '</b> · ' + what +

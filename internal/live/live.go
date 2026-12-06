@@ -39,6 +39,8 @@ type Hit struct {
 	Commands []Command `json:"commands"`
 	Note     string    `json:"note,omitempty"`
 	Pin      string    `json:"pin,omitempty"` // where the button is wired (FreeJoy config), when known
+	Key      string    `json:"key,omitempty"` // keystrokes: "Ctrl+Alt+A"
+	Mods     int       `json:"mods,omitempty"`
 }
 
 // Slot links a controller to its line in DeviceSorting.txt.
@@ -355,4 +357,11 @@ func (m *Monitor) Locate(bms int) (slot int, vid, pid, identity string, dx int) 
 		}
 	}
 	return slot, vid, pid, identity, dx
+}
+
+// KeyFile returns the key file the monitor explains with.
+func (m *Monitor) KeyFile() *keyfile.File {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.cfg.Key
 }

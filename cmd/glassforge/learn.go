@@ -33,6 +33,7 @@ type learner struct {
 	family  string
 	inputOf map[int]live.Hit // BMS number -> the event that captured it
 	journal *safewrite.Journal
+	kb      *kbLearn // learning from keystrokes (keyboard-type boards)
 }
 
 func newLearner(s *server, journal *safewrite.Journal) *learner {
@@ -41,12 +42,16 @@ func newLearner(s *server, journal *safewrite.Journal) *learner {
 
 // feed receives every explained controller event.
 func (l *learner) feed(h live.Hit) {
+	if h.Kind == "key" {
+		l.feedKey(h)
+		return
+	}
 	if h.Kind != "button" || h.BMS < 0 {
 		return
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if l.sess == nil {
+	if l.sess == nil || l.kb != nil {
 		return
 	}
 	if h.Value == 1 {
@@ -135,6 +140,7 @@ type learnView struct {
 	// switch is already in its first position. AtFirst: they did.
 	CanAtFirst bool `json:"canAtFirst,omitempty"`
 	AtFirst    bool `json:"atFirst,omitempty"`
+	Keyboard   bool `json:"keyboard,omitempty"` // learning from keystrokes
 }
 
 func (l *learner) viewLocked() learnView {
@@ -143,6 +149,10 @@ func (l *learner) viewLocked() learnView {
 		return v
 	}
 	v.Family = l.family
+	if l.kb != nil {
+		l.kbViewLocked(&v)
+		return v
+	}
 	cfg := l.sess
 	_, idx, ok := cfg.Current()
 	if !ok {
@@ -222,21 +232,55 @@ func (s *server) apiLearn(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		l.mu.Lock()
-		l.sess, l.family, l.inputOf = sess, f.Name, map[int]live.Hit{}
+		l.sess, l.family, l.inputOf, l.kb = sess, f.Name, map[int]live.Hit{}, nil
 		l.mu.Unlock()
 		log.Printf("learn: start %s", f.Name)
 	case "next", "back", "reset", "atfirst":
 		l.mu.Lock()
-		if l.sess != nil {
+		switch {
+		case l.kb != nil && body.Action == "back":
+			if l.kb.cur > 0 {
+				l.kb.cur--
+				delete(l.kb.keys, l.kb.cur)
+			}
+		case l.kb != nil && body.Action == "reset":
+			l.kb = nil
+		case l.kb != nil && body.Action == "next":
+			// a position with no key: nothing to capture with keystrokes
+		case l.sess != nil:
 			map[string]func(){"next": l.sess.Next, "back": l.sess.Back, "reset": l.sess.Reset, "atfirst": l.sess.AtFirst}[body.Action]()
 		}
 		l.mu.Unlock()
 	case "cancel":
 		l.mu.Lock()
-		l.sess = nil
+		l.sess, l.kb = nil, nil
 		l.mu.Unlock()
 	case "save":
 		l.mu.Lock()
+		if l.kb != nil {
+			keys, err := l.kbSaveLocked()
+			fam := l.family
+			if err == nil {
+				l.sess, l.kb = nil, nil
+			}
+			l.mu.Unlock()
+			if err != nil {
+				httpErr(w, err)
+				return
+			}
+			s.prof.Update(func(p *profile.Profile) bool {
+				var kept []profile.KeyLearned
+				for _, k := range p.KeyLearned {
+					if k.Family != fam {
+						kept = append(kept, k)
+					}
+				}
+				p.KeyLearned = append(kept, keys...)
+				return true
+			})
+			log.Printf("learn: saved %s from keystrokes", fam)
+			break
+		}
 		if l.sess == nil || l.sess.Phase() != learn.Done {
 			l.mu.Unlock()
 			httpErr(w, errors.New("the switch is not learned yet"))
@@ -247,7 +291,7 @@ func (s *server) apiLearn(w http.ResponseWriter, r *http.Request) {
 			in := profile.LearnedInput{Position: b.Position, Callback: b.Callback, BMS: b.BMS, Release: b.Release, Button: -1}
 			if h, ok := l.inputOf[b.BMS]; ok {
 				in.Button = h.Index
-				for _, d := range s.in.src.Devices() {
+				for _, d := range s.in.joys() {
 					if d.ID == h.DeviceID {
 						in.Board = live.Identity(d)
 					}
@@ -271,7 +315,19 @@ func (s *server) apiLearn(w http.ResponseWriter, r *http.Request) {
 		}
 		log.Printf("learn: saved %s (%d lines)", ls.Family, len(ls.Bindings))
 	case "forget":
-		if err := s.prof.Update(func(p *profile.Profile) bool { return p.ForgetLearned(body.Family) }); err != nil {
+		if err := s.prof.Update(func(p *profile.Profile) bool {
+			ch := p.ForgetLearned(body.Family)
+			var kept []profile.KeyLearned
+			for _, k := range p.KeyLearned {
+				if k.Family != body.Family {
+					kept = append(kept, k)
+				}
+			}
+			if len(kept) != len(p.KeyLearned) {
+				p.KeyLearned, ch = kept, true
+			}
+			return ch
+		}); err != nil {
 			httpErr(w, err)
 			return
 		}

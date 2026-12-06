@@ -10,6 +10,8 @@ import (
 	"time"
 
 	"glassforge/internal/devsort"
+	"glassforge/internal/hwinput"
+	"glassforge/internal/keyfile"
 	"glassforge/internal/live"
 	"glassforge/internal/profile"
 )
@@ -54,7 +56,7 @@ func TestFreeJoyImportAndPins(t *testing.T) {
 		t.Fatal("shifted layer: no pin")
 	}
 	id := ""
-	for _, d := range in.src.Devices() {
+	for _, d := range in.joys() {
 		if d.PID == 0x5764 {
 			id = d.ID
 		}
@@ -99,5 +101,48 @@ func TestModules(t *testing.T) {
 	p := st.Get()
 	if strings.Join(p.Modules, ",") != "core,axes" || p.Virtual.Enabled {
 		t.Fatalf("after: %v enabled %v", p.Modules, p.Virtual.Enabled)
+	}
+}
+
+// Keyboard-type boards: a SIOC script is imported, a keystroke is explained
+// with the command of the key file and the SIOC input that sends it, and a
+// switch is learned from keystrokes.
+func TestKeyboardBoards(t *testing.T) {
+	const u = "../../testdata/users/nic/"
+	sioc, err := os.ReadFile(u + "Fichier SIOC carte open cockpit/Falcon.txt")
+	if err != nil {
+		t.Skip("testdata missing")
+	}
+	kf, err := keyfile.ReadFile(u + "BMS - Auto.key")
+	if err != nil {
+		t.Skip("testdata missing")
+	}
+	st, _ := profile.Open(t.TempDir(), "test")
+	in := newInputs(st, true)
+	in.mon.SetConfig(live.Config{Key: kf, ButtonsPerDev: 128})
+	in.sim.Plug(hwinput.SimPoKeys57U())
+	in.start()
+	rec := httptest.NewRecorder()
+	in.apiKeySourceImport(rec, httptest.NewRequest("POST", "/api/keysources/import?name=Falcon.txt", bytes.NewReader(sioc)))
+	if !strings.Contains(rec.Body.String(), `"sioc"`) {
+		t.Fatalf("import: %s", rec.Body)
+	}
+	v := in.keySourceViews()
+	if len(v) != 1 || v[0].Counts["ok"] < 40 || v[0].Counts["problem"] == 0 {
+		t.Fatalf("views: %+v", v[0].Counts)
+	}
+	// Ctrl+Alt+A = CMDS MODE MAN, sent by SIOC input 5
+	for _, k := range []int{0x1D, 0x38, 0x1E} {
+		in.sim.Key("sim-pokeys57u", k, true)
+	}
+	for _, k := range []int{0x1E, 0x38, 0x1D} {
+		in.sim.Key("sim-pokeys57u", k, false)
+	}
+	time.Sleep(200 * time.Millisecond)
+	in.mu.Lock()
+	last := in.recent[len(in.recent)-1]
+	in.mu.Unlock()
+	if last.Kind != "key" || last.Key != "Ctrl+Alt+A" || len(last.Commands) != 1 || last.Commands[0].Callback != "SimEWSModeMan" || !strings.Contains(last.Pin, "SIOC input 5") {
+		t.Fatalf("key hit: %+v", last)
 	}
 }

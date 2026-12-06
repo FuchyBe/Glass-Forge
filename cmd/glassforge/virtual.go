@@ -150,7 +150,7 @@ func (in *inputs) boardsForVirtual() []vBoard {
 	var out []vBoard
 	seen := map[string]bool{}
 	if in.src != nil {
-		for _, d := range in.src.Devices() {
+		for _, d := range in.joys() {
 			if isVJoy(d) || !d.Connected {
 				continue
 			}

@@ -101,13 +101,17 @@ type Profile struct {
 	// Modules the user turned on on the home screen ("axes", "virtual",
 	// "freejoy", "screens"); nil = not chosen yet (the home screen shows).
 	Modules []string `json:"modules,omitempty"`
+	// Keyboard-type boards: imported SIOC scripts and PoKeys files (read
+	// only), and switches learned from their keystrokes.
+	KeySources []KeySource  `json:"keySources,omitempty"`
+	KeyLearned []KeyLearned `json:"keyLearned,omitempty"`
 
 	// Extra holds the top-level fields this version does not know (written
 	// by a newer version): kept and written back unchanged.
 	Extra map[string]json.RawMessage `json:"-"`
 }
 
-var known = map[string]bool{"schema": true, "savedBy": true, "savedOn": true, "savedAt": true, "ignored": true, "boards": true, "learned": true, "baseKey": true, "virtual": true, "freejoy": true, "modules": true}
+var known = map[string]bool{"schema": true, "savedBy": true, "savedOn": true, "savedAt": true, "ignored": true, "boards": true, "learned": true, "baseKey": true, "virtual": true, "freejoy": true, "modules": true, "keySources": true, "keyLearned": true}
 
 // Virtual holds the virtual controls: rules turning a physical input into a
 // vJoy button or a key (what Joystick Gremlin did), and whether they run.
@@ -128,6 +132,28 @@ type FreeJoyConfig struct {
 	File     string    `json:"file"`
 	Text     string    `json:"text"`
 	Imported time.Time `json:"imported"`
+}
+
+// KeySource is a setup file of a keyboard-type board, kept as imported:
+// Kind "sioc" (IOCards script run by SIOC + Lo_IOCP) or "pokeys" (.pkc).
+type KeySource struct {
+	Kind     string    `json:"kind"`
+	Name     string    `json:"name"` // board or script name
+	File     string    `json:"file"`
+	Text     string    `json:"text"`
+	Imported time.Time `json:"imported"`
+}
+
+// KeyLearned is one position of a switch learned from the keystroke it sends
+// (nothing is written: the user's key file already maps that key).
+type KeyLearned struct {
+	Family   string    `json:"family"`
+	Position string    `json:"position"`
+	Callback string    `json:"callback"`
+	Scan     int       `json:"scan"`
+	Mods     int       `json:"mods"`
+	Device   string    `json:"device,omitempty"` // keyboard that sent it
+	At       time.Time `json:"at"`
 }
 
 // MarshalJSON writes the known fields and Extra.

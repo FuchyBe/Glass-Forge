@@ -28,6 +28,7 @@ type positionState struct {
 	Buttons  []int    `json:"buttons,omitempty"` // their BMS numbers
 	Release  []bool   `json:"release,omitempty"`
 	Pins     []string `json:"pins,omitempty"` // where each button is wired (FreeJoy), "" when unknown
+	Keys     []string `json:"keys,omitempty"` // keystrokes from keyboard-type boards: "Ctrl+Alt+A (SIOC input 5 on)"
 }
 
 // apiCockpit returns the layout data (panels and switch places, ours) and,
@@ -74,6 +75,18 @@ func (s *server) apiCockpit(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 		}
+		prof := s.prof.Get()
+		kidx := keySourceIndex(prof)
+		keysOf := map[string][]keyfile.Line{} // callback -> bound keyboard lines
+		for _, l := range res.Key.Lines {
+			if l.Kind == keyfile.Key && l.Bound && l.ComboScan == 0 {
+				keysOf[l.Callback] = append(keysOf[l.Callback], l)
+			}
+		}
+		klearned := map[string]bool{}
+		for _, k := range prof.KeyLearned {
+			klearned[k.Family] = true
+		}
 		learned := map[string]bool{}
 		lb := map[string][]int{}
 		lr := map[string][]bool{}
@@ -85,7 +98,7 @@ func (s *server) apiCockpit(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		for _, f := range res.Catalog.Families {
-			st := switchState{Family: f.Name, Learned: learned[f.Name], Finding: finding[f.Name]}
+			st := switchState{Family: f.Name, Learned: learned[f.Name] || klearned[f.Name], Finding: finding[f.Name]}
 			mapped := 0
 			pos := f.Explicit()
 			if len(pos) == 0 {
@@ -103,7 +116,13 @@ func (s *server) apiCockpit(w http.ResponseWriter, r *http.Request) {
 					ps.Buttons = append(ps.Buttons, l.Button)
 					ps.Release = append(ps.Release, l.Release)
 				}
-				if len(ps.Lines) > 0 {
+				for _, l := range keysOf[p.Callback] {
+					k := keyOf(int(l.Scan), l.Mods)
+					if src := kidx[k]; len(src) > 0 {
+						ps.Keys = append(ps.Keys, k.String()+" ("+strings.Join(src, ", ")+")")
+					}
+				}
+				if len(ps.Lines) > 0 || len(ps.Keys) > 0 {
 					mapped++
 				}
 				st.Positions = append(st.Positions, ps)

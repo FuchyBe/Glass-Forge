@@ -103,7 +103,7 @@ func (in *inputs) pinOfHit(h live.Hit) string {
 	if h.Kind != "button" {
 		return ""
 	}
-	for _, d := range in.src.Devices() {
+	for _, d := range in.joys() {
 		if d.ID == h.DeviceID {
 			return pinText(in.freejoyFor(live.Identity(d), d.VID, d.PID), h.Index)
 		}
@@ -139,7 +139,7 @@ func (in *inputs) matchBoards(vid, pid uint16) (conn, known []fjCandidate) {
 		return prod
 	}
 	if in.src != nil {
-		for _, d := range in.src.Devices() {
+		for _, d := range in.joys() {
 			if d.Connected && d.VID == vid && d.PID == pid {
 				id := live.Identity(d)
 				seen[id] = true

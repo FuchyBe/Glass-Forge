@@ -119,11 +119,35 @@ func (in *inputs) plugSimFrom(srt []devsort.Device, buttons int) {
 			in.sim.SetAxis(id, a, hwinput.AxisMax/2)
 		}
 	}
+	in.sim.Plug(hwinput.SimPoKeys57U()) // a keyboard-type board, for the demo
 	in.refreshDevices()
 }
 
+// joys: the game controllers (keyboards are listed apart, see keyboards()).
+func (in *inputs) joys() []hwinput.Device {
+	var out []hwinput.Device
+	for _, d := range in.src.Devices() {
+		if !d.Keyboard {
+			out = append(out, d)
+		}
+	}
+	return out
+}
+
+// keyboards: the PC keyboard, keyboard-type boards (PoKeys…) and
+// "keyboard:injected" (keys sent by software such as Lo_IOCP for SIOC).
+func (in *inputs) keyboards() []hwinput.Device {
+	var out []hwinput.Device
+	for _, d := range in.src.Devices() {
+		if d.Keyboard {
+			out = append(out, d)
+		}
+	}
+	return out
+}
+
 func (in *inputs) refreshDevices() {
-	ds := in.src.Devices()
+	ds := in.joys()
 	if in.sim == nil && os.Getenv("GLASSFORGE_NO_DINPUT") == "" { // escape hatch if DirectInput misbehaves on a PC
 		if list, err := dinput.Enumerate(); err != nil {
 			log.Printf("DirectInput: %v", err)
@@ -157,6 +181,16 @@ func (in *inputs) loop() {
 		if e.Kind == hwinput.Disconnect {
 			in.watch.Forget(e.DeviceID)
 		}
+		if e.Kind == hwinput.Key {
+			if e.Value == 1 && hwinput.ModifierBit(e.Index) == 0 { // a key down (modifiers alone are not shown)
+				h := in.keyHit(e)
+				if in.onHit != nil {
+					in.onHit(h)
+				}
+				in.publish(h)
+			}
+			continue
+		}
 		in.virt.feed(e)
 		if e.Kind == hwinput.Axis {
 			in.watch.Feed(e.DeviceID, e.Index, e.Value, e.Time)
@@ -168,19 +202,7 @@ func (in *inputs) loop() {
 		if in.onHit != nil {
 			in.onHit(h)
 		}
-		b, _ := json.Marshal(h)
-		in.mu.Lock()
-		in.recent = append(in.recent, h)
-		if len(in.recent) > 200 {
-			in.recent = in.recent[len(in.recent)-200:]
-		}
-		for c := range in.subs {
-			select {
-			case c <- b:
-			default: // slow page: skip
-			}
-		}
-		in.mu.Unlock()
+		in.publish(h)
 	}
 }
 
@@ -200,7 +222,7 @@ func (in *inputs) apiState(w http.ResponseWriter, r *http.Request, bpd int) {
 	p := in.prof.Get()
 	var devs []deviceView
 	if in.src != nil {
-		for _, d := range in.src.Devices() {
+		for _, d := range in.joys() {
 			v := deviceView{Device: d, Identity: live.Identity(d), Slot: in.mon.SlotOf(d), First: -1, Pressed: []int{}}
 			if b, ok := p.Board(v.Identity); ok {
 				v.Label = b.Label
@@ -241,7 +263,7 @@ func (in *inputs) apiState(w http.ResponseWriter, r *http.Request, bpd int) {
 	recent := append([]live.Hit(nil), in.recent...)
 	in.mu.Unlock()
 	writeJSON(w, map[string]any{"error": in.err, "sim": in.sim != nil, "buttonsPerDevice": bpd,
-		"devices": devs, "away": away, "issues": in.mon.Issues(), "recent": recent})
+		"devices": devs, "keyboards": in.keyboardsView(), "away": away, "issues": in.mon.Issues(), "recent": recent})
 }
 
 // apiStream: server-sent events, one "hit" per controller event.
@@ -319,13 +341,21 @@ func (in *inputs) apiSim(w http.ResponseWriter, r *http.Request) {
 		Button       int    `json:"button"`
 		Value        int    `json:"value"`
 		Unplug, Plug bool
-		Axis         *int `json:"axis"`
+		Axis         *int  `json:"axis"`
+		Keys         []int `json:"keys"` // press these scan codes in order, then release them in reverse (demo of a keyboard board)
 	}
 	if err := readJSON(w, r, &b); err != nil {
 		httpErr(w, err)
 		return
 	}
 	switch {
+	case len(b.Keys) > 0:
+		for _, k := range b.Keys {
+			in.sim.Key(b.Device, k, true)
+		}
+		for i := len(b.Keys) - 1; i >= 0; i-- {
+			in.sim.Key(b.Device, b.Keys[i], false)
+		}
 	case b.Axis != nil:
 		in.sim.SetAxis(b.Device, *b.Axis, b.Value)
 	case b.Unplug:
@@ -403,7 +433,7 @@ func (in *inputs) apiAxes(w http.ResponseWriter, r *http.Request) {
 	p := in.prof.Get()
 	out := []axisDevice{}
 	if in.src != nil {
-		for _, d := range in.src.Devices() {
+		for _, d := range in.joys() {
 			if !d.Connected || d.Axes == 0 {
 				continue
 			}
@@ -483,4 +513,21 @@ func simInstances(ds []hwinput.Device) []dinput.Instance {
 		})
 	}
 	return out
+}
+
+// publish sends an explained event to the pages (Live list, cockpit).
+func (in *inputs) publish(h live.Hit) {
+	b, _ := json.Marshal(h)
+	in.mu.Lock()
+	in.recent = append(in.recent, h)
+	if len(in.recent) > 200 {
+		in.recent = in.recent[len(in.recent)-200:]
+	}
+	for c := range in.subs {
+		select {
+		case c <- b:
+		default: // slow page: skip
+		}
+	}
+	in.mu.Unlock()
 }
