@@ -120,3 +120,20 @@ Source : FreeJoy-Team/FreeJoy (GPL-3.0), `application/Inc/common_types.h`,
 - Lecture directe par HID : rapport de sortie CONFIG_IN (ID 2, numéro de
   paquet), la carte répond par paquets de 62 octets de `dev_config_t` ; le
   firmware suspend les rapports joystick 2 s à chaque requête.
+
+## Cartes « clavier » : SIOC (IOCards + Lo_IOCP) et PoKeys (.pkc)
+
+Établi sur les fichiers du testeur 2 (06/12/2026), code dans `internal/kbd`.
+
+- **Ligne clavier du key file** : `Callback SoundID 0 0xScan Modifs ComboScan ComboModifs Visibilité "desc"` ;
+  scan = code DIK ; modificateurs BMS 1 Maj, 2 Ctrl, 4 Alt ; 0xFFFFFFFF = non lié.
+- **SIOC** : `Var 0601, Link IOCARD_SW, Input 1 // commentaire` puis `{ IF V0601 = 1 { V0999 = 801 } }`.
+  Lo_IOCP tape une touche quand la variable 999 change. Code : octet bas = scan DIK ;
+  256 Alt, 512 Ctrl, 1024 Ctrl droit, 32768 Maj, 65536 Maj droit, 131072 répétition.
+  Erreurs repérées : affectation d'une autre variable que 999, comparaison au lieu d'affectation.
+  `sioc.ini` › `Config_File=` donne le script utilisé (le .ssi compilé ; importer le .txt).
+- **PoKeys .pkc** : XML (contient `&#x0;`, à nettoyer avant lecture), tableaux base64 un octet par broche :
+  `PinFunctions` (2 entrée, 4 sortie, 8 analogique, 32 entrée déclenchée, 128 inversée),
+  `PinKeyMapping` / `PinKeyCode` (usage HID) / `PinKeyModifiers` (octet modificateur HID),
+  `TriggeredKeyboard` (touche à l'appui / au relâchement), boutons joystick, encodeurs.
+  Les macros ne sont pas dans le fichier (seulement leur nom).
