@@ -1,5 +1,10 @@
 [
   {
+    "version": "0.1.0-alpha.11",
+    "date": "2026-12-06",
+    "notes": "Glass Forge now opens in its own window (WebView2, the Edge engine built into Windows 10 and 11) instead of a browser tab. Browser still available as an option, and used automatically if WebView2 is missing."
+  },
+  {
     "version": "0.1.0-alpha.10",
     "date": "2026-12-06",
     "notes": "Keyboard boards: PoKeys and IOCards/SIOC (through Lo_IOCP) keys read without interception, PoKeys .pkc and SIOC scripts imported, every input explained with its BMS command, switches learned from keystrokes, keys shown on the cockpit. Instruments module: the RWR in its own window, never taking the focus from BMS. Manual: chapter on boards and importing their setups."
