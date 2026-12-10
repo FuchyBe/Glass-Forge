@@ -72,6 +72,17 @@ progress{width:220px;height:8px}
 details summary{cursor:pointer;color:var(--dim);font-size:13px;margin:4px 0}
 #drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--bar);border-left:1px solid var(--line);padding:20px;overflow:auto;transform:translateX(100%);transition:transform .2s;display:flex;flex-direction:column;gap:22px;z-index:5}
 #drawer.open{transform:none}
+.menuwrap{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 6px);min-width:330px;background:var(--bar);border:1px solid var(--line);border-radius:8px;padding:6px;display:flex;flex-direction:column;z-index:7;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.menu[hidden]{display:none}
+.menu button,.menu a{all:unset;cursor:pointer;padding:8px 10px;border-radius:6px;color:inherit;font-size:14px}
+.menu button:hover,.menu a:hover,.menu button:focus-visible,.menu a:focus-visible{background:rgba(255,255,255,.07)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:8}
+.modal[hidden]{display:none}
+.modalbox{background:var(--bar);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(560px,92vw);display:flex;flex-direction:column;gap:10px}
+.modalbox a{color:#9fd0ff}
+a.btnlink{display:inline-block;padding:8px 14px;border-radius:6px;border:1px solid var(--line);color:inherit;text-decoration:none;font-weight:600}
+a.btnlink.primary{background:#2f7de1;border-color:#2f7de1;color:#fff}
 #shade{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:4}
 #shade.open{display:block}
 #drawer section{display:flex;flex-direction:column;gap:8px}
@@ -187,7 +198,14 @@ table.ht td.d{color:var(--warn)}table.ht td.same{color:var(--ok)}
   <button class="primary" id="run">Run checks again</button>
   <span class="grow"></span>
   <span class="label" id="ver" style="text-transform:none"></span>
-  <button id="help" title="Open the manual">Help</button>
+  <span class="menuwrap"><button id="help" title="Manual, support, about" aria-haspopup="menu" aria-expanded="false">Help ▾</button>
+    <div id="helpmenu" class="menu" role="menu" hidden>
+      <button role="menuitem" id="mmanual">User manual</button>
+      <a role="menuitem" href="https://ko-fi.com/fabianfuchs" target="_blank" rel="noopener" title="Glass Forge is free: a coffee keeps it going">Support the project (Ko-fi)</a>
+      <a role="menuitem" href="https://discord.gg/DM8kzF3gJE" target="_blank" rel="noopener" title="Discord « Cross-Tell Sim Companion »">Join the Discord (support, bugs, ideas)</a>
+      <button role="menuitem" id="mabout">About Glass Forge</button>
+    </div>
+  </span>
   <button id="modbtn" title="Choose the modules you use">Modules</button>
   <button id="gear" title="Profile, updates, debug log">Settings</button>
   <button id="quit" title="Close Glass Forge">Quit</button>
@@ -298,6 +316,19 @@ table.ht td.d{color:var(--warn)}table.ht td.same{color:var(--ok)}
 <footer id="foot"></footer>
 
 <div id="shade"></div>
+<div id="about" class="modal" role="dialog" aria-label="About Glass Forge" hidden>
+  <div class="modalbox">
+    <div class="row"><img src="/icon.svg" alt="" width="40" height="40" style="border-radius:9px"><div><h2 style="margin:0">Glass Forge</h2><div class="kv" id="aboutver"></div></div><span class="grow"></span><button class="small" id="aboutclose">Close</button></div>
+    <p class="kv" style="font-style:italic">One Forge to map them all, one Forge to find them, one Forge to light them all and in the cockpit bind them.</p>
+    <p>The visual tool for Falcon BMS cockpit builders, by Fabian Fuchs (Cross-Tell, BMS Glass family). Free for life, open source under the GPL-3.0 licence.</p>
+    <div class="row" style="flex-wrap:wrap">
+      <a class="btnlink primary" href="https://ko-fi.com/fabianfuchs" target="_blank" rel="noopener">Support the project (Ko-fi)</a>
+      <a class="btnlink" href="https://discord.gg/DM8kzF3gJE" target="_blank" rel="noopener">Join the Discord (support, bugs, ideas)</a>
+    </div>
+    <p class="kv">Discord: « Cross-Tell Sim Companion ». Source code and versions: <a href="https://github.com/FuchyBe/Glass-Forge" target="_blank" rel="noopener">github.com/FuchyBe/Glass-Forge</a>.</p>
+    <p class="kv">Falcon BMS is made by Benchmark Sims; Glass Forge is an independent tool. Cockpit renderings: Martin "Pegasus" Schmitt — xflight.de (F-16) and Falcon BMS (F-15C), read from your own BMS install and never redistributed.</p>
+  </div>
+</div>
 <div id="drawer" role="dialog" aria-label="Settings">
   <div class="row"><h2 style="margin:0">Settings</h2><span class="grow"></span><button class="small" id="close">Close</button></div>
   <section>
@@ -333,6 +364,11 @@ table.ht td.d{color:var(--warn)}table.ht td.same{color:var(--ok)}
     <div class="kv">Log folder: <span class="path" id="ldir"></span></div>
     <div class="row"><button class="small" id="dreport">Save debug report (.zip)</button><button class="small" id="dopen">Open log folder</button></div>
     <div class="kv">The debug report holds the logs, your settings and profile, the last report, DeviceSorting.txt, Falcon BMS User.cfg, the checked key file and RTTClient.ini. Nothing is sent: you attach it yourself.</div>
+    <div class="kv">Post it on the Discord, with one sentence on what you saw: <a href="https://discord.gg/DM8kzF3gJE" target="_blank" rel="noopener" style="color:#9fd0ff">Join the Discord (support, bugs, ideas)</a>.</div>
+  </section>
+  <section>
+    <div class="label">Support</div>
+    <div class="kv">Glass Forge is free for life. If it saves you time on your pit: <a href="https://ko-fi.com/fabianfuchs" target="_blank" rel="noopener" style="color:#9fd0ff">Support the project (Ko-fi)</a>.</div>
   </section>
 </div>
 
@@ -1286,7 +1322,16 @@ async function loadInputsQuiet() {
 $('inclear').onclick = async () => { await post('/api/input/clear'); $('hits').innerHTML = ''; loadInputsQuiet(); };
 $('key').onchange = () => load($('key').value);
 $('setdir').onclick = async () => { await post('/api/bmsdir', {dir: $('dir').value}); load(''); };
-$('help').onclick = () => window.open(/^fr/i.test(navigator.language || '') ? '/manual/fr/' : '/manual/', '_blank');
+// Help menu: manual, Ko-fi, Discord, About.
+const helpMenu = on => { $('helpmenu').hidden = !on; $('help').setAttribute('aria-expanded', on ? 'true' : 'false'); };
+$('help').onclick = e => { e.stopPropagation(); helpMenu($('helpmenu').hidden); };
+document.addEventListener('click', e => { if (!$('helpmenu').hidden && !e.target.closest('.menuwrap')) helpMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { helpMenu(false); $('about').hidden = true; } });
+$('helpmenu').querySelectorAll('a').forEach(a => a.addEventListener('click', () => helpMenu(false)));
+$('mmanual').onclick = () => { helpMenu(false); window.open(/^fr/i.test(navigator.language || '') ? '/manual/fr/' : '/manual/', '_blank'); };
+$('mabout').onclick = () => { helpMenu(false); $('aboutver').textContent = $('ver').textContent + ' · GPL-3.0'; $('about').hidden = false; };
+$('aboutclose').onclick = () => $('about').hidden = true;
+$('about').onclick = e => { if (e.target === $('about')) $('about').hidden = true; };
 const drawer = on => { $('drawer').classList.toggle('open', on); $('shade').classList.toggle('open', on); if (on) loadBackups(); };
 async function loadBackups(list) {
   const b = list || await (await fetch('/api/backups')).json();
