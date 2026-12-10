@@ -1,0 +1,94 @@
+{
+  "version": "0.1.0-alpha.12",
+  "url": "https://github.com/FuchyBe/Glass-Forge/releases/download/v0.1.0-alpha.12/Glass-Forge.exe",
+  "sha256": "6ec8833c4ab468d9a3b27a8f78bb8570657bf68bda7801c81525b96028dca92e",
+  "notes": "F-16 instruments drawn by Glass Forge, each in its own window: ADI, HSI, airspeed, altimeter, VVI, AOA, RPM, FTIT, NOZ POS, OIL, FUEL QTY, FUEL FLOW (with the RWR)",
+  "date": "2026-12-10",
+  "changelog": [
+    {
+      "version": "0.1.0-alpha.12",
+      "date": "2026-12-10",
+      "notes": "F-16 instruments drawn by Glass Forge, each in its own window: ADI, HSI, airspeed, altimeter, VVI, AOA, RPM, FTIT, NOZ POS, OIL, FUEL QTY, FUEL FLOW (with the RWR)"
+    },
+    {
+      "version": "0.1.0-alpha.11.1",
+      "date": "2026-12-06",
+      "notes": "New support links: Ko-fi and Discord. Help menu (User manual, Ko-fi, Discord, About Glass Forge). COMM 1 and COMM 2 volume knobs learned as Volume Incr./Decr., like MSL and THREAT."
+    },
+    {
+      "version": "0.1.0-alpha.11",
+      "date": "2026-12-06",
+      "notes": "Glass Forge now opens in its own window (WebView2, the Edge engine built into Windows 10 and 11) instead of a browser tab. Browser still available as an option, and used automatically if WebView2 is missing."
+    },
+    {
+      "version": "0.1.0-alpha.10",
+      "date": "2026-12-06",
+      "notes": "Keyboard boards: PoKeys and IOCards/SIOC (through Lo_IOCP) keys read without interception, PoKeys .pkc and SIOC scripts imported, every input explained with its BMS command, switches learned from keystrokes, keys shown on the cockpit. Instruments module: the RWR in its own window, never taking the focus from BMS. Manual: chapter on boards and importing their setups."
+    },
+    {
+      "version": "0.1.0-alpha.9",
+      "date": "2026-12-05",
+      "notes": "Home screen 'What do you want to do?': turn on only the modules you use. F-15C cockpit (54 panels). Icon near the clock; option to start with Windows in the background. Manual in French and English, tests step by step in version order, what comes next."
+    },
+    {
+      "version": "0.1.0-alpha.8.1",
+      "date": "2026-12-04",
+      "notes": "Cockpit, Panel view: the boards of the panel bottom right, with their axes (live bars) and a live button grid, the panel's buttons outlined."
+    },
+    {
+      "version": "0.1.0-alpha.8",
+      "date": "2026-12-04",
+      "notes": "FreeJoy boards (read only): import the .cfg files saved by the FreeJoy Configurator; the pin behind every button shows in the Live list, the board grid and the Cockpit page. Includes alpha.7.2 (identical boards told apart by DirectInput instance; rotary already in its first position)."
+    },
+    {
+      "version": "0.1.0-alpha.7.2",
+      "date": "2026-12-04",
+      "notes": "Identical boards told apart by their DirectInput instance; rotary already in its first position learned in one notch."
+    },
+    {
+      "version": "0.1.0-alpha.7",
+      "date": "2026-12-04",
+      "notes": "Virtual controls: import a Joystick Gremlin profile and run its rules on vJoy (off by default). Manual: which programs to keep during the tests. License GPL-3.0."
+    },
+    {
+      "version": "0.1.0-alpha.6",
+      "date": "2026-12-02",
+      "notes": "Inputs: live axis bars named as BMS uses them; detects noisy pots, incomplete travel, sudden jumps and reversed axes. Read only."
+    },
+    {
+      "version": "0.1.0-alpha.5.2",
+      "date": "2026-12-02",
+      "notes": "Cockpit: the switch (or its panel in the full view) lights up when you press or release one of its buttons, with the switch, position and BMS number shown at the bottom. Rockers and up/down buttons are learned one button per side."
+    },
+    {
+      "version": "0.1.0-alpha.5.1",
+      "date": "2026-12-02",
+      "notes": "Fix: rockers and up/down buttons (FLIR Level Up / Level Down, brightness wheels…) are learned as one button per side; only the first side was asked before."
+    },
+    {
+      "version": "0.1.0-alpha.5",
+      "date": "2026-12-02",
+      "notes": "New Screens page: your monitors drawn as Windows sees them, RTT displays (MFDs, HUD, DED, RWR…) moved and resized with the mouse, import of your Helios profile with a pixel comparison. Preview, Apply with a copy, or Export RTTClient.ini without writing; Helios and BMS Glass lines are kept. Profile and learned switches kept."
+    },
+    {
+      "version": "0.1.0-alpha.4",
+      "date": "2026-12-02",
+      "notes": "New Cockpit page: your F-16 layout cut into panels, switches coloured by state. Learn a switch by moving it on your cockpit; Glass Forge writes its own Glass Forge.key (your key file is never changed), with Preview, Apply, Restore and Undo everything. Troubleshoot cards offer Learn this switch."
+    },
+    {
+      "version": "0.1.0-alpha.3.1",
+      "date": "2026-12-02",
+      "notes": "Fix: switches already ON when Glass Forge starts are now explained (alpha.3 showed them as not known to BMS). The debug report is logged once."
+    },
+    {
+      "version": "0.1.0-alpha.3",
+      "date": "2026-12-02",
+      "notes": "New Inputs page: press a button or flip a switch on your cockpit and see its BMS number and the key file commands it fires. Detects bouncing and chattering switches, boards that drop out, buttons BMS cannot see. Name your boards: Glass Forge recognises them when they come back. Nothing is written to your BMS folder."
+    },
+    {
+      "version": "0.1.0-alpha.2",
+      "date": "2026-12-02",
+      "notes": "First release with built-in updates. Your work is saved in a profile kept by every new version (synced folder, export/import, 30 previous versions). Mark findings as intended. Debug log and debug report. User manual (Help button and PDF)."
+    }
+  ]
+}
