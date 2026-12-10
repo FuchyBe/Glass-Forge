@@ -57,7 +57,6 @@ que Glass Forge ne fait pas mieux.
     puis apprentissage clavier.
   - Démarrage automatique (avec Windows ou avec BMS), pour que les contrôles
     virtuels tournent sans y penser.
-  - Planche F-15C.
 
 ## Organisation en modules (Fabian, 04/12/2026, après remarque d'un testeur)
 
@@ -80,15 +79,21 @@ présenté en modules pour ne pas effrayer :
 
 - Éditeur multi-écrans, RTT (Glass Forge seul propriétaire de
   `RTTClient.ini`), RWR détachable repris de Glass.
-- Instruments vectoriels (option « skin BMS »), panneaux tactiles :
-  remplacement de Helios.
-- Planche F-15C sur un 17" 1280 × 1024 (VSD, MPCD, TEWS, ADI, HSI, jauges…) :
-  **reportée, plus tard en option** (Fabian, 06/12/2026). Ne plus
-  l'annoncer aux testeurs. Maquette gardée :
-  https://claude.ai/artifact/9MWXhbPiXHnDr2XVk9Z6VB
-- Option tactile : fenêtre native WS_EX_NOACTIVATE (BMS garde le focus),
-  un toucher envoie un bouton vJoy ou une touche ; BMS en fenêtre sans
-  bordure ; option pour remettre le curseur en place.
+- **Cible : les cockpit builders** (Fabian, 10/12/2026). Plus de planche
+  de bord complète sur un seul écran : la planche F-15C 17" est abandonnée
+  (maquette gardée pour mémoire : https://claude.ai/artifact/9MWXhbPiXHnDr2XVk9Z6VB).
+- Instruments vectoriels (option « skin BMS » plus tard) : remplacement de
+  Helios. **Un instrument = une fenêtre sans focus**, placée sur l'écran de
+  son choix (souvent un petit LCD derrière la découpe du panneau).
+  - alpha.12 : ADI, HSI, badin, altimètre, VVI, AOA, RPM, FTIT, NOZ POS,
+    OIL, FUEL QTY, FUEL FLOW, en plus du RWR (`internal/gauges`).
+  - ensuite : instruments de secours (SAI, altimètre et badin de secours),
+    EPU, HYD, compas, horloge, voyants ; aperçu de la disposition sur les
+    écrans (éditeur multi-écrans) ; skin BMS.
+- Panneaux tactiles pour builders (un bouton à l'écran par commande
+  manquante, ICP, etc.) : fenêtre native WS_EX_NOACTIVATE (BMS garde le
+  focus), un toucher envoie un bouton vJoy ou une touche ; option pour
+  remettre le curseur en place.
 
 ## Phase 3 — Sorties
 

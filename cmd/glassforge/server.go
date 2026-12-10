@@ -37,7 +37,9 @@ type settings struct {
 	ProfileDir string `json:"profileDir,omitempty"` // "" = <data>\profile
 	DebugLog   bool   `json:"debugLog"`
 	AutoUpdate bool   `json:"autoUpdate"`
-	RWR        RWRWin `json:"rwr"` // RWR window (Instruments module)
+	// Instruments module: one window per instrument ("rwr", "adi"…).
+	Instruments map[string]InstWin `json:"instruments,omitempty"`
+	RWR         *RWRWin            `json:"rwr,omitempty"` // alpha.10/11, moved to Instruments
 	// Glass Forge's own window: last place, or the browser instead.
 	Window     image.Rectangle `json:"window"`
 	UseBrowser bool            `json:"useBrowser"`
@@ -176,7 +178,8 @@ func (s *server) routes() http.Handler {
 	h("/api/modules", s.apiModules)
 	h("/api/show", s.apiShow)
 	h("/api/instruments", s.apiInstruments)
-	h("/api/rwr.png", s.apiRWRPNG)
+	h("/api/rwr.png", s.apiInstPNG)
+	h("/api/inst.png", s.apiInstPNG)
 	h("/api/keysources", s.in.apiKeySources)
 	h("/api/keysources/import", s.in.apiKeySourceImport)
 	h("/api/keysources/set", s.in.apiKeySourceSet)
