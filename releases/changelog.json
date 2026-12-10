@@ -2,7 +2,7 @@
   {
     "version": "0.1.0-alpha.12",
     "date": "2026-12-10",
-    "notes": "F-16 instruments drawn by Glass Forge, each in its own window: ADI, HSI, airspeed, altimeter, VVI, AOA, RPM, FTIT, NOZ POS, OIL, FUEL QTY, FUEL FLOW (with the RWR)"
+    "notes": "F-16 instruments drawn by Glass Forge, each in its own window: ADI, HSI, airspeed, altimeter, VVI, AOA, RPM, FTIT, NOZ POS, OIL, FUEL QTY, FUEL FLOW (with the RWR); arrows and Keep the shape to place them"
   },
   {
     "version": "0.1.0-alpha.11.1",

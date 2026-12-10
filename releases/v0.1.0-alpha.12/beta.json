@@ -1,14 +1,14 @@
 {
   "version": "0.1.0-alpha.12",
   "url": "https://github.com/FuchyBe/Glass-Forge/releases/download/v0.1.0-alpha.12/Glass-Forge.exe",
-  "sha256": "6ec8833c4ab468d9a3b27a8f78bb8570657bf68bda7801c81525b96028dca92e",
-  "notes": "F-16 instruments drawn by Glass Forge, each in its own window: ADI, HSI, airspeed, altimeter, VVI, AOA, RPM, FTIT, NOZ POS, OIL, FUEL QTY, FUEL FLOW (with the RWR)",
+  "sha256": "65c02a4585cbba195cf789c899d183d435ed389ade22edf0091355e8b24169d0",
+  "notes": "F-16 instruments drawn by Glass Forge, each in its own window: ADI, HSI, airspeed, altimeter, VVI, AOA, RPM, FTIT, NOZ POS, OIL, FUEL QTY, FUEL FLOW (with the RWR); arrows and Keep the shape to place them",
   "date": "2026-12-10",
   "changelog": [
     {
       "version": "0.1.0-alpha.12",
       "date": "2026-12-10",
-      "notes": "F-16 instruments drawn by Glass Forge, each in its own window: ADI, HSI, airspeed, altimeter, VVI, AOA, RPM, FTIT, NOZ POS, OIL, FUEL QTY, FUEL FLOW (with the RWR)"
+      "notes": "F-16 instruments drawn by Glass Forge, each in its own window: ADI, HSI, airspeed, altimeter, VVI, AOA, RPM, FTIT, NOZ POS, OIL, FUEL QTY, FUEL FLOW (with the RWR); arrows and Keep the shape to place them"
     },
     {
       "version": "0.1.0-alpha.11.1",
