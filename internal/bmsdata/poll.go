@@ -161,6 +161,9 @@ func (p *poller) poll(now time.Time) {
 		if r, ok := decodeRWR(fd, fd2); ok {
 			s.Running, s.RWR = true, r
 		}
+		if f, ok := decodeFlight(fd, fd2); ok {
+			s.Flight = f
+		}
 	}
 	p.publish(s)
 }

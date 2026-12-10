@@ -1,5 +1,10 @@
 [
   {
+    "version": "0.1.0-alpha.12",
+    "date": "2026-12-10",
+    "notes": "F-16 instruments drawn by Glass Forge, each in its own window: ADI, HSI, airspeed, altimeter, VVI, AOA, RPM, FTIT, NOZ POS, OIL, FUEL QTY, FUEL FLOW (with the RWR); arrows and Keep the shape to place them"
+  },
+  {
     "version": "0.1.0-alpha.11.1",
     "date": "2026-12-06",
     "notes": "New support links: Ko-fi and Discord. Help menu (User manual, Ko-fi, Discord, About Glass Forge). COMM 1 and COMM 2 volume knobs learned as Volume Incr./Decr., like MSL and THREAT."

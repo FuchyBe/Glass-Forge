@@ -187,6 +187,11 @@ table.ht{border-collapse:collapse;font-size:13px;width:100%}
 table.ht th{text-align:left;font-weight:500;color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:4px 8px;border-bottom:1px solid var(--line)}
 table.ht td{padding:5px 8px;border-bottom:1px solid #1d242b;font:12px var(--mono)}
 table.ht td.d{color:var(--warn)}table.ht td.same{color:var(--ok)}
+.ifield{display:inline-flex;align-items:center;gap:4px;margin-right:10px}.ifield .istep{padding:2px 7px;min-width:0}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:10px 0}
+.icell{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:inherit;cursor:pointer}
+.icell img{width:120px;height:120px;background:#000;border-radius:6px}
+.icell.sel{border-color:var(--info);box-shadow:0 0 0 1px var(--info)}
 </style>
 </head>
 <body>
@@ -240,20 +245,28 @@ table.ht td.d{color:var(--warn)}table.ht td.same{color:var(--ok)}
   <section class="card" style="flex:1;min-width:520px">
     <div class="bar"></div>
     <div style="flex:1">
-      <h2>RWR window</h2>
-      <p class="kv">Glass Forge draws the RWR from Falcon BMS, in its own window on the monitor of your choice. The window never takes the focus: BMS keeps the keyboard and the mouse. Glass Forge keeps running while it is shown (icon near the clock).</p>
+      <h2>Instruments</h2>
+      <p class="kv">Glass Forge draws the instruments from Falcon BMS, each in its own window on the monitor of your choice: put the ADI on the small screen behind your ADI cut-out, the engine gauges behind theirs… The windows never take the focus: BMS keeps the keyboard and the mouse. Glass Forge keeps running while one is shown (icon near the clock). Nothing is written in your BMS folder.</p>
       <div class="row"><b id="ibms">…</b><span class="grow"></span></div>
-      <div class="row"><label class="tog"><input type="checkbox" id="ion"> Show the RWR window</label></div>
-      <div class="row">Monitor <select id="imon"></select> <button class="small" id="icentre">Centre on it</button></div>
-      <div class="row">Left <input id="ix" type="number" style="width:90px"> Top <input id="iy" type="number" style="width:90px"> Size <input id="isize" type="number" min="120" max="2000" style="width:90px"> px</div>
-      <div class="row">Brightness <input id="ibright" type="range" min="0.2" max="1" step="0.05" style="width:200px"><span class="grow"></span><button class="primary" id="iapply">Apply</button></div>
-      <div class="kv" id="ierr"></div>
-      <p class="kv">Positions are in Windows desktop pixels: the main monitor starts at 0,0; a monitor on its left has negative values. Nothing is written in your BMS folder.</p>
+      <div id="igrid" class="igrid"></div>
+      <p class="kv">Click an instrument to place its window. Positions are in Windows desktop pixels: the main monitor starts at 0,0; a monitor on its left has negative values.</p>
     </div>
   </section>
   <section class="card" style="width:460px">
     <div class="bar"></div>
-    <div><div class="label">Preview</div><img id="iprev" alt="RWR preview" style="width:400px;height:400px;background:#000;border-radius:8px;display:block"></div>
+    <div style="flex:1">
+      <div class="label" id="iname">Instrument</div>
+      <img id="iprev" alt="Instrument preview" style="width:400px;height:400px;background:#000;border-radius:8px;display:block;object-fit:contain">
+      <div class="row"><label class="tog"><input type="checkbox" id="ion"> Show this window</label></div>
+      <div class="row">Monitor <select id="imon" style="max-width:300px"></select></div>
+      <div class="row"><button class="small" id="icentre">Centre on it</button><button class="small" id="ifill">Fill it</button></div>
+      <div class="row"><span class="ifield">Left <button class="small istep" data-f="ix" data-d="-1" title="−1 px (Shift: −10)">◀</button><input id="ix" type="number" style="width:74px"><button class="small istep" data-f="ix" data-d="1" title="+1 px (Shift: +10)">▶</button></span><span class="ifield">Top <button class="small istep" data-f="iy" data-d="-1" title="−1 px (Shift: −10)">◀</button><input id="iy" type="number" style="width:74px"><button class="small istep" data-f="iy" data-d="1" title="+1 px (Shift: +10)">▶</button></span></div>
+      <div class="row"><span class="ifield">Width <button class="small istep" data-f="iw" data-d="-1" title="−1 px (Shift: −10)">◀</button><input id="iw" type="number" min="64" max="3000" style="width:74px"><button class="small istep" data-f="iw" data-d="1" title="+1 px (Shift: +10)">▶</button></span><span class="ifield">Height <button class="small istep" data-f="ih" data-d="-1" title="−1 px (Shift: −10)">◀</button><input id="ih" type="number" min="64" max="3000" style="width:74px"><button class="small istep" data-f="ih" data-d="1" title="+1 px (Shift: +10)">▶</button></span></div>
+      <div class="row"><label class="tog"><input type="checkbox" id="iratio" checked> Keep the shape (width and height change together)</label></div>
+      <div class="kv">The arrows move or resize the window at once (Shift: 10 px a click).</div>
+      <div class="row">Brightness <input id="ibright" type="range" min="0.2" max="1" step="0.05" style="width:180px"><span class="grow"></span><button class="primary" id="iapply">Apply</button></div>
+      <div class="kv" id="ierr"></div>
+    </div>
   </section>
 </main>
 <main id="tab-screens" hidden>
@@ -519,7 +532,7 @@ const MODULES = [
   {id: 'freejoy', name: 'FreeJoy boards', run: 'setup', text: 'Import the FreeJoy Configurator files: the pin behind every button, on the cockpit and in Inputs.'},
   {id: 'virtual', name: 'Virtual controls (vJoy)', run: 'flight', text: 'What Joystick Gremlin does: pots read as rotary steps, long presses, buttons sending keys. Glass Forge must run while you fly.'},
   {id: 'screens', name: 'Screens and RTT', run: 'setup', text: 'Place the MFDs, HUD, DED, RWR… exported by BMS on your monitors (RTTClient.ini), import from Helios.'},
-  {id: 'instruments', name: 'Instruments', run: 'flight', text: 'The RWR from BMS in its own window on a cockpit monitor, never taking the focus. More instruments and touch panels will follow.'},
+  {id: 'instruments', name: 'Instruments', run: 'flight', text: 'The F-16 instruments (ADI, HSI, engine, fuel, RWR…) drawn from BMS, each in its own window on a cockpit monitor, never taking the focus.'},
   {id: 'outputs', name: 'Outputs', later: true, run: 'flight', text: 'Real gauges, lights, DED and CMDS on your own boards. Coming in a later version.'},
 ];
 let mods = null, modPick = null;
@@ -555,30 +568,76 @@ $('modok').onclick = async () => {
   document.querySelector('.tab[data-tab=cockpit]').click();
 };
 // ---------- Instruments ----------
-let inst = null, instTimer = null;
+let inst = null, instTimer = null, instSel = 'adi';
 async function loadInst() {
   inst = await (await fetch('/api/instruments')).json();
-  const c = inst.rwr;
-  $('ion').checked = c.on; $('ix').value = c.x; $('iy').value = c.y; $('isize').value = c.size; $('ibright').value = c.bright;
   $('imon').innerHTML = (inst.monitors || []).map((m, i) => '<option value="' + i + '">' + esc(m.Name || 'Monitor ' + (i + 1)) + (m.Primary ? ' (main)' : '') + ' · ' + (m.Rect.Max.X - m.Rect.Min.X) + '×' + (m.Rect.Max.Y - m.Rect.Min.Y) + ' at ' + m.Rect.Min.X + ',' + m.Rect.Min.Y + '</option>').join('') || '<option>Monitors are listed on Windows</option>';
-  instStatus();
+  drawInstGrid(); instPick(instSel);
   clearInterval(instTimer);
-  instTimer = setInterval(() => { if ($('tab-inst').hidden) { clearInterval(instTimer); return; } $('iprev').src = '/api/rwr.png?t=' + Date.now(); fetch('/api/instruments').then(r => r.json()).then(j => { inst = j; instStatus(); }); }, 500);
+  instTimer = setInterval(() => {
+    if ($('tab-inst').hidden) { clearInterval(instTimer); return; }
+    const t = Date.now();
+    $('iprev').src = '/api/inst.png?id=' + instSel + '&w=400&h=' + Math.round(400 * instRatio()) + '&t=' + t;
+    document.querySelectorAll('#igrid img').forEach(im => im.src = '/api/inst.png?id=' + im.dataset.id + '&w=120&t=' + t);
+    fetch('/api/instruments').then(r => r.json()).then(j => { inst = j; instStatus(); });
+  }, 500);
+}
+function instCfg(id) { return (inst.windows || {})[id] || {on: false, x: 0, y: 0, w: 400, h: 400, bright: 1}; }
+function instRatio() { const c = instCfg(instSel); return c.w ? Math.min(2, Math.max(0.25, c.h / c.w)) : 1; }
+function drawInstGrid() {
+  $('igrid').innerHTML = (inst.kinds || []).map(k => '<button class="icell' + (k.id === instSel ? ' sel' : '') + '" data-id="' + k.id + '"><img data-id="' + k.id + '" alt=""><span>' + esc(k.name) + '</span><span class="kv" id="ist-' + k.id + '"></span></button>').join('');
+  $('igrid').querySelectorAll('.icell').forEach(b => b.onclick = () => instPick(b.dataset.id));
+  instStatus();
+}
+function instPick(id) {
+  instSel = id;
+  const k = (inst.kinds || []).find(k => k.id === id) || {name: id};
+  const c = instCfg(id);
+  $('iname').textContent = k.name;
+  $('ion').checked = c.on; $('ix').value = c.x; $('iy').value = c.y; $('iw').value = c.w; $('ih').value = c.h; $('ibright').value = c.bright;
+  instRatioWH = c.w > 0 && c.h > 0 ? c.h / c.w : 1;
+  document.querySelectorAll('#igrid .icell').forEach(b => b.classList.toggle('sel', b.dataset.id === id));
+  instStatus();
 }
 function instStatus() {
-  $('ibms').textContent = inst.bms ? (inst.power ? 'BMS is flying: RWR on, ' + inst.contacts + ' contact(s)' : 'BMS is running: RWR power off') + (inst.sim ? ' (demo data)' : '') : 'Waiting for Falcon BMS (the scope stays dark until you are in the cockpit).';
-  $('ierr').textContent = inst.windowError ? 'The window could not open: ' + inst.windowError : (inst.window ? 'The RWR window is shown.' : '');
+  $('ibms').textContent = inst.bms ? (inst.power ? 'BMS is flying: the instruments are live' : 'BMS is running: aircraft power off') + (inst.sim ? ' (demo data)' : '') : 'Waiting for Falcon BMS (the gauges stay at rest until you are in the cockpit).';
+  (inst.kinds || []).forEach(k => { const e = $('ist-' + k.id); if (e) e.textContent = (inst.errors || {})[k.id] ? 'error' : (inst.shown || {})[k.id] ? 'shown' : instCfg(k.id).on ? '…' : ''; });
+  const err = (inst.errors || {})[instSel];
+  $('ierr').textContent = err ? 'The window could not open: ' + err : ((inst.shown || {})[instSel] ? 'The window is shown.' : '');
 }
+function instMon() { return (inst.monitors || [])[+$('imon').value]; }
 $('icentre').onclick = () => {
-  const m = (inst.monitors || [])[+$('imon').value]; if (!m) return;
-  const size = +$('isize').value || 400;
-  $('ix').value = Math.round((m.Rect.Min.X + m.Rect.Max.X - size) / 2); $('iy').value = Math.round((m.Rect.Min.Y + m.Rect.Max.Y - size) / 2);
+  const m = instMon(); if (!m) return;
+  const w = +$('iw').value || 400, h = +$('ih').value || w;
+  $('ix').value = Math.round((m.Rect.Min.X + m.Rect.Max.X - w) / 2); $('iy').value = Math.round((m.Rect.Min.Y + m.Rect.Max.Y - h) / 2);
+};
+$('ifill').onclick = () => { // the whole monitor (a small LCD behind one gauge)
+  const m = instMon(); if (!m) return;
+  $('ix').value = m.Rect.Min.X; $('iy').value = m.Rect.Min.Y; $('iw').value = m.Rect.Max.X - m.Rect.Min.X; $('ih').value = m.Rect.Max.Y - m.Rect.Min.Y;
+  instRatioWH = (+$('ih').value) / (+$('iw').value || 1);
 };
 $('iapply').onclick = async () => {
-  await post('/api/instruments', {on: $('ion').checked, x: +$('ix').value, y: +$('iy').value, size: +$('isize').value, bright: +$('ibright').value});
-  loadInst();
+  await post('/api/instruments', {id: instSel, win: {on: $('ion').checked, x: +$('ix').value, y: +$('iy').value, w: +$('iw').value, h: +$('ih').value, bright: +$('ibright').value}});
+  inst = await (await fetch('/api/instruments')).json();
+  instPick(instSel);
 };
 $('ion').onchange = () => $('iapply').click();
+// arrows: 1 px (Shift 10), applied at once; "Keep the shape" resizes both sides
+let instRatioWH = 1, instApplyT = null;
+function instKeepRatio(changed) {
+  if (!$('iratio').checked) return;
+  if (changed === 'iw') $('ih').value = Math.max(64, Math.round(+$('iw').value * instRatioWH));
+  if (changed === 'ih') $('iw').value = Math.max(64, Math.round(+$('ih').value / instRatioWH));
+}
+['iw', 'ih'].forEach(id => $(id).addEventListener('input', () => instKeepRatio(id)));
+$('iratio').onchange = () => { const w = +$('iw').value, h = +$('ih').value; if (w > 0 && h > 0) instRatioWH = h / w; };
+document.querySelectorAll('.istep').forEach(b => b.onclick = e => {
+  const id = b.dataset.f, i = $(id), k = (e.shiftKey ? 10 : 1) * +b.dataset.d;
+  let v = (+i.value || 0) + k;
+  if (id === 'iw' || id === 'ih') v = Math.max(64, Math.min(3000, v));
+  i.value = v; instKeepRatio(id);
+  clearTimeout(instApplyT); instApplyT = setTimeout(() => $('iapply').click(), 250);
+});
 // ---------- Cockpit ----------
 let ck = null, ckView = 'full', ckPanel = null, ckSel = null, lstate = null, ckLayout = null;
 const statusRank = {partial: 0, toggle: 0, none: 1, unknown: 2, mapped: 3, learned: 4};

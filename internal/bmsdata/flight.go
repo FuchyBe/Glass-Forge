@@ -1,0 +1,245 @@
+package bmsdata
+
+import "math"
+
+// Flight is what the instruments of Glass Forge read: engine, fuel,
+// attitude, HSI and air data. Units are the ones the gauges show.
+//
+// Adapted from BMS Glass (FuchyBe/BMS-CPD) internal/bms/decode.go
+// ("--- ownship ---", "--- HSI ---" and "--- instruments ---" blocks), same
+// units and sign conventions.
+type Flight struct {
+	// Engine (F-16: engine 1 only; F-15C: RPM2… from FlightData2).
+	RPM                                        float64 // %
+	FTIT                                       float64 // °C (BMS exports hundreds: 7.5 = 750)
+	Nozzle                                     float64 // % open, 0..100
+	OilPress                                   float64 // psi
+	FuelFlow                                   float64 // lb/h
+	RPM2, FTIT2, Nozzle2, OilPress2, FuelFlow2 float64
+	HydA, HydB                                 float64 // psi (FlightData2)
+	EPUFuel                                    float64 // %
+
+	// Fuel, lb.
+	FuelFwd, FuelAft float64 // F-16 FUEL QTY needles (FR / AL)
+	FuelInt, FuelExt float64
+	FuelTotal        float64 // totalizer (internal + external)
+
+	// Attitude and air data.
+	Pitch, Roll float64 // degrees, + = nose up / right wing down
+	Heading     float64 // degrees magnetic as shown on the HSI
+	KIAS, Mach  float64
+	BaroAlt     float64 // ft
+	AltSetting  float64 // 29.92 (inHg) or 1013 (hPa)
+	AltHPa      bool
+	VVI         float64 // ft/min
+	AoA         float64 // degrees
+	Beta        float64 // sideslip, degrees
+	G           float64
+
+	// ADI ILS bars, -1..1 (full scale), + = bar right / up (fly-to).
+	ILSHor, ILSVer float64
+
+	// HSI.
+	DesiredCourse   float64 // degrees
+	DesiredHeading  float64 // heading bug, degrees
+	CourseDev       float64 // degrees, + = bar right of the arrow (fly-to)
+	DevLimit        float64 // degrees at full deflection (0 = 10)
+	BearingToBeacon float64 // degrees
+	DistToBeacon    float64 // NM
+	ToFrom          int     // 0 none, 1 TO, 2 FROM
+
+	// Flags of the HSI and ADI (true = flag shown): "OFF" (HSI), "CRS",
+	// "ILS", "INIT", "ADIOFF", "ADIAUX", "GS", "LOC", "OM", "MM".
+	Flags map[string]bool
+	// Lights of the caution panel and the gear, true = lit.
+	Lights map[string]bool
+
+	Power bool // main power on (battery or more)
+}
+
+const ftsToMin = 60
+
+// HsiBits (FlightData.h).
+const (
+	hsiToTrue       = 0x01
+	hsiIlsWarning   = 0x02
+	hsiCourseWarn   = 0x04
+	hsiInit         = 0x08
+	hsiADIOff       = 0x20
+	hsiADIAux       = 0x40
+	hsiADIGS        = 0x80
+	hsiADILOC       = 0x100
+	hsiHSIOff       = 0x200
+	hsiOuterMarker  = 0x4000
+	hsiMiddleMarker = 0x8000
+	hsiFromTrue     = 0x10000
+)
+
+// LightBits (FlightData.h), the ones the gauges use.
+const (
+	lbMasterCaution = 0x1
+	lbEngFire       = 0x20
+	lbEngineFault   = 0x100000
+	lbOverheat      = 0x200000
+	lbFuelLow       = 0x400000
+	lb2FwdFuelLow   = 0x40000
+	lb2AftFuelLow   = 0x80000
+	lb2EPUOn        = 0x100000
+	lb2JFSOn        = 0x200000
+	lb2FuelOilHot   = 0x8000000
+	lb3NoseGearDown = 0x10000
+	lb3LeftGearDown = 0x20000
+	lb3RightGearDwn = 0x40000
+	lb3PowerOff     = 0x200000
+)
+
+// FlightData offsets used here only (the others are in layout.go).
+const (
+	fdPitch        = 36
+	fdRoll         = 40
+	fdMach         = 48
+	fdKIAS         = 52
+	fdGs           = 60
+	fdZ            = 8
+	fdZDot         = 20
+	fdAlpha        = 24
+	fdBeta         = 28
+	fdNozzlePos    = 68
+	fdInternalFuel = 72
+	fdExternalFuel = 76
+	fdFuelFlow     = 80
+	fdRPM          = 84
+	fdFTIT         = 88
+	fdEPUFuel      = 100
+	fdOilPressure  = 104
+	fdLightBits    = 108
+	fdAdiIlsHor    = 152
+	fdAdiIlsVer    = 156
+	fdCourseDev    = 172
+	fdDesiredCrs   = 176
+	fdDistBeacon   = 180
+	fdBrgBeacon    = 184
+	fdCurHeading   = 188
+	fdDesiredHdg   = 192
+	fdDevLimit     = 196
+	fdHsiBits      = 232
+	fdFwd          = 1888
+	fdAft          = 1892
+)
+
+// FlightData2 offsets used here only.
+const (
+	fd2NozzlePos2    = 0
+	fd2RPM2          = 4
+	fd2FTIT2         = 8
+	fd2OilPressure2  = 12
+	fd2AAUZ          = 20
+	fd2AltCalReading = 28
+	fd2AltBits       = 32
+	fd2HydA          = 60
+	fd2HydB          = 64
+	fd2FuelFlow2     = 80
+	altCalTypeHg     = 0x01
+)
+
+func clamp(v, lo, hi float64) float64 { return math.Max(lo, math.Min(hi, v)) }
+
+// decodeFlight reads the instruments from raw FlightData / FlightData2.
+func decodeFlight(fd, fd2 []byte) (f Flight, ok bool) {
+	if len(fd) < fdSize-4 {
+		return Flight{}, false
+	}
+	hasFD2 := len(fd2) >= fd2VersionNum2+4 && i32(fd2, fd2VersionNum2) > 0
+	lb := u32(fd, fdLightBits)
+	lb2 := u32(fd, fdLightBits2)
+	lb3 := u32(fd, fdLightBits3)
+	hsi := u32(fd, fdHsiBits)
+
+	f.RPM = f32(fd, fdRPM)
+	f.FTIT = f32(fd, fdFTIT) * 100
+	f.Nozzle = f32(fd, fdNozzlePos) * 100
+	f.OilPress = f32(fd, fdOilPressure)
+	f.FuelFlow = f32(fd, fdFuelFlow)
+	f.EPUFuel = f32(fd, fdEPUFuel)
+	f.FuelFwd = f32(fd, fdFwd)
+	f.FuelAft = f32(fd, fdAft)
+	f.FuelInt = f32(fd, fdInternalFuel)
+	f.FuelExt = f32(fd, fdExternalFuel)
+	f.FuelTotal = f.FuelInt + f.FuelExt
+
+	f.Pitch = f32(fd, fdPitch) * radToDeg
+	f.Roll = f32(fd, fdRoll) * radToDeg
+	f.Heading = norm360(f32(fd, fdCurHeading))
+	f.KIAS = f32(fd, fdKIAS)
+	f.Mach = f32(fd, fdMach)
+	f.BaroAlt = -f32(fd, fdZ)
+	f.VVI = -f32(fd, fdZDot) * ftsToMin
+	f.AoA = f32(fd, fdAlpha)
+	f.Beta = f32(fd, fdBeta)
+	f.G = f32(fd, fdGs)
+	f.AltSetting = 29.92
+
+	f.ILSHor = clamp(f32(fd, fdAdiIlsHor), -1.2, 1.2)
+	f.ILSVer = clamp(f32(fd, fdAdiIlsVer), -1.2, 1.2)
+
+	f.DesiredCourse = norm360(f32(fd, fdDesiredCrs))
+	f.DesiredHeading = norm360(f32(fd, fdDesiredHdg))
+	// BMS exports the deviation with the opposite sign to the display
+	// (BMS Glass, report of 21/11): negate so + = bar right (fly-to).
+	f.CourseDev = -f32(fd, fdCourseDev)
+	f.DevLimit = f32(fd, fdDevLimit)
+	f.BearingToBeacon = norm360(f32(fd, fdBrgBeacon))
+	f.DistToBeacon = f32(fd, fdDistBeacon)
+	switch {
+	case hsi&hsiToTrue != 0:
+		f.ToFrom = 1
+	case hsi&hsiFromTrue != 0:
+		f.ToFrom = 2
+	}
+	f.Flags = map[string]bool{
+		"OFF":    hsi&hsiHSIOff != 0,
+		"CRS":    hsi&hsiCourseWarn != 0,
+		"ILS":    hsi&hsiIlsWarning != 0,
+		"INIT":   hsi&hsiInit != 0,
+		"ADIOFF": hsi&hsiADIOff != 0,
+		"ADIAUX": hsi&hsiADIAux != 0,
+		"GS":     hsi&hsiADIGS != 0,
+		"LOC":    hsi&hsiADILOC != 0,
+		"OM":     hsi&hsiOuterMarker != 0,
+		"MM":     hsi&hsiMiddleMarker != 0,
+	}
+	f.Lights = map[string]bool{
+		"MasterCaution": lb&lbMasterCaution != 0,
+		"EngFire":       lb&lbEngFire != 0,
+		"EngineFault":   lb&lbEngineFault != 0,
+		"Overheat":      lb&lbOverheat != 0,
+		"FuelLow":       lb&lbFuelLow != 0,
+		"FwdFuelLow":    lb2&lb2FwdFuelLow != 0,
+		"AftFuelLow":    lb2&lb2AftFuelLow != 0,
+		"EPUOn":         lb2&lb2EPUOn != 0,
+		"JFSOn":         lb2&lb2JFSOn != 0,
+		"FuelOilHot":    lb2&lb2FuelOilHot != 0,
+		"NoseGearDown":  lb3&lb3NoseGearDown != 0,
+		"LeftGearDown":  lb3&lb3LeftGearDown != 0,
+		"RightGearDown": lb3&lb3RightGearDwn != 0,
+	}
+	f.Power = lb3&lb3PowerOff == 0 || (len(fd) >= fdMainPower+4 && i32(fd, fdMainPower) > 0)
+
+	if hasFD2 {
+		f.RPM2 = f32(fd2, fd2RPM2)
+		f.FTIT2 = f32(fd2, fd2FTIT2) * 100
+		f.Nozzle2 = f32(fd2, fd2NozzlePos2) * 100
+		f.OilPress2 = f32(fd2, fd2OilPressure2)
+		f.FuelFlow2 = f32(fd2, fd2FuelFlow2)
+		f.HydA = f32(fd2, fd2HydA)
+		f.HydB = f32(fd2, fd2HydB)
+		f.BaroAlt = -f32(fd2, fd2AAUZ)
+		cal := float64(i32(fd2, fd2AltCalReading))
+		if u32(fd2, fd2AltBits)&altCalTypeHg != 0 {
+			f.AltSetting = cal / 100
+		} else if cal > 0 {
+			f.AltSetting, f.AltHPa = cal, true
+		}
+	}
+	return f, true
+}

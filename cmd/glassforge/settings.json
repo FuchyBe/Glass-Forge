@@ -1,0 +1,16 @@
+{
+  "bmsDir": "",
+  "debugLog": false,
+  "autoUpdate": false,
+  "window": {
+    "Min": {
+      "X": 0,
+      "Y": 0
+    },
+    "Max": {
+      "X": 0,
+      "Y": 0
+    }
+  },
+  "useBrowser": false
+}
