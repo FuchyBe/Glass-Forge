@@ -246,3 +246,17 @@ func TestQueueDropsAxesNotButtons(t *testing.T) {
 	}
 	q.push(Event{}) // after close: ignored, no panic
 }
+
+func TestDIAxisSlots(t *testing.T) {
+	// ICP without Z: X Y Rx Ry keep 0 1 3 4. Throttle: everything + 2 sliders + a dial (dropped).
+	if got := DIAxisSlots([]uint16{0x30, 0x31, 0x33, 0x34}); !slices.Equal(got, []int{0, 1, 3, 4}) {
+		t.Fatalf("icp %v", got)
+	}
+	if got := DIAxisSlots([]uint16{0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x36, 0x37}); !slices.Equal(got, []int{0, 1, 2, 3, 4, 5, 6, 7, -1}) {
+		t.Fatalf("throttle %v", got)
+	}
+	d := Device{}
+	if d.AxisSlot(3) != 3 || d.AxisSlot(9) != -1 {
+		t.Fatal("default slots")
+	}
+}

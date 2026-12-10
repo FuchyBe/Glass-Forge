@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"glassforge/internal/devsort"
+	"glassforge/internal/dinput"
 	"glassforge/internal/hwinput"
 	"glassforge/internal/keyfile"
 )
@@ -37,6 +38,9 @@ type Hit struct {
 	Slot     int       `json:"slot"`
 	Commands []Command `json:"commands"`
 	Note     string    `json:"note,omitempty"`
+	Pin      string    `json:"pin,omitempty"` // where the button is wired (FreeJoy config), when known
+	Key      string    `json:"key,omitempty"` // keystrokes: "Ctrl+Alt+A"
+	Mods     int       `json:"mods,omitempty"`
 }
 
 // Slot links a controller to its line in DeviceSorting.txt.
@@ -44,6 +48,11 @@ type Slot struct {
 	Index     int    `json:"index"` // -1: not in DeviceSorting.txt
 	Ambiguous bool   `json:"ambiguous,omitempty"`
 	Name      string `json:"name,omitempty"`
+	// Instance is the DirectInput instance GUID of the board, when known.
+	// ByOrder: several boards of this model, told apart by DirectInput's
+	// order (the order BMS takes them in).
+	Instance string `json:"instance,omitempty"`
+	ByOrder  bool   `json:"byOrder,omitempty"`
 }
 
 // Issue is a hardware problem seen while the monitor runs.
@@ -83,6 +92,7 @@ type Monitor struct {
 	changes map[string][]time.Time // device/button -> recent change times
 	down    map[string]time.Time   // device/button -> press time
 	issues  map[string]*Issue
+	inst    []dinput.Instance // DirectInput's game controllers, in its order
 }
 
 // New builds a monitor.
@@ -130,6 +140,13 @@ func (m *Monitor) SetDevices(ds []hwinput.Device) {
 	}
 }
 
+// SetInstances gives DirectInput's list of game controllers (Windows).
+func (m *Monitor) SetInstances(in []dinput.Instance) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.inst = append([]dinput.Instance(nil), in...)
+}
+
 func hex4(v uint16) string { return fmt.Sprintf("%04X", v) }
 
 // SlotOf finds the DeviceSorting line of a controller by VID/PID. Two
@@ -160,6 +177,35 @@ func (m *Monitor) slotLocked(d hwinput.Device) Slot {
 		}
 	}
 	s.Ambiguous = n > 1 || same > 1
+	// DirectInput's order among the boards of this model: the k-th is the
+	// k-th line of this model in DeviceSorting.txt.
+	prod := hex4(d.PID) + hex4(d.VID)
+	path := dinput.Norm(d.Path)
+	k := 0
+	for _, in := range m.inst {
+		if !strings.HasPrefix(strings.ToUpper(in.Product), prod) {
+			continue
+		}
+		if path != "" && in.Path == path {
+			s.Instance = in.GUID
+			if s.Ambiguous && k < n {
+				idx := -1
+				for i, sd := range m.cfg.Sorting {
+					vid, pid := sd.VIDPID()
+					if vid == hex4(d.VID) && pid == hex4(d.PID) {
+						idx++
+						if idx == k {
+							s.Index, s.Name = i, sd.Name
+							break
+						}
+					}
+				}
+				s.Ambiguous, s.ByOrder = false, true
+			}
+			break
+		}
+		k++
+	}
 	return s
 }
 
@@ -285,4 +331,37 @@ func Identity(d hwinput.Device) string {
 		inst = parts[2]
 	}
 	return fmt.Sprintf("%04X:%04X/port/%s", d.VID, d.PID, inst)
+}
+
+// Locate says which DeviceSorting slot and DirectX button (0-based) a BMS
+// number is, the slot's VID/PID and, when a connected board holds that slot
+// without ambiguity, its identity.
+func (m *Monitor) Locate(bms int) (slot int, vid, pid, identity string, dx int) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	bpd := m.cfg.ButtonsPerDev
+	if bms < 0 || bpd <= 0 {
+		return -1, "", "", "", -1
+	}
+	if sm := m.cfg.ShiftMagnitude; sm > 0 && bms >= sm {
+		bms -= sm
+	}
+	slot, dx = bms/bpd, bms%bpd
+	if slot >= len(m.cfg.Sorting) {
+		return -1, "", "", "", -1
+	}
+	vid, pid = m.cfg.Sorting[slot].VIDPID()
+	for _, d := range m.devs {
+		if s := m.slotLocked(d); s.Index == slot && !s.Ambiguous && d.Connected {
+			identity = Identity(d)
+		}
+	}
+	return slot, vid, pid, identity, dx
+}
+
+// KeyFile returns the key file the monitor explains with.
+func (m *Monitor) KeyFile() *keyfile.File {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.cfg.Key
 }

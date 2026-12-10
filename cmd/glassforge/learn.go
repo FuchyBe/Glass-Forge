@@ -33,6 +33,7 @@ type learner struct {
 	family  string
 	inputOf map[int]live.Hit // BMS number -> the event that captured it
 	journal *safewrite.Journal
+	kb      *kbLearn // learning from keystrokes (keyboard-type boards)
 }
 
 func newLearner(s *server, journal *safewrite.Journal) *learner {
@@ -41,12 +42,16 @@ func newLearner(s *server, journal *safewrite.Journal) *learner {
 
 // feed receives every explained controller event.
 func (l *learner) feed(h live.Hit) {
+	if h.Kind == "key" {
+		l.feedKey(h)
+		return
+	}
 	if h.Kind != "button" || h.BMS < 0 {
 		return
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if l.sess == nil {
+	if l.sess == nil || l.kb != nil {
 		return
 	}
 	if h.Value == 1 {
@@ -75,29 +80,84 @@ func (s *server) family(name string) (*catalog.Family, error) {
 	return nil, fmt.Errorf("unknown switch %q", name)
 }
 
+// volumeSteps: a knob that has both Power On/Off and Volume Incr./Decr.
+// commands (AUDIO1 COMM 1 and COMM 2) is learned like MSL and THREAT, as
+// two buttons, Volume Incr. and Volume Decr. (Fabian, 06/12/2026): builders
+// wire an encoder there.
+func volumeSteps(f *catalog.Family) []catalog.Position {
+	var inc, dec *catalog.Position
+	for i := range f.Positions {
+		lb := strings.ToLower(f.Positions[i].Label)
+		switch {
+		case strings.Contains(lb, "volume incr") && inc == nil:
+			inc = &f.Positions[i]
+		case strings.Contains(lb, "volume decr") && dec == nil:
+			dec = &f.Positions[i]
+		}
+	}
+	if inc == nil || dec == nil {
+		return nil
+	}
+	return []catalog.Position{*inc, *dec}
+}
+
+// switchPositions: the positions shown and learned for a family.
+func switchPositions(f *catalog.Family) []catalog.Position {
+	if v := volumeSteps(f); v != nil {
+		return v
+	}
+	if pos := f.Explicit(); len(pos) > 0 {
+		return pos
+	}
+	return f.Positions
+}
+
 func sessionConfig(f *catalog.Family) learn.Config {
+	if v := volumeSteps(f); v != nil {
+		return learn.Config{Family: f.Name, Mode: learn.Latching, Positions: []learn.Position{{Label: v[0].Label, Callback: v[0].Callback}, {Label: v[1].Label, Callback: v[1].Callback}}}
+	}
 	cfg := learn.Config{Family: f.Name, Mode: learn.Latching}
 	for _, p := range f.Explicit() {
 		cfg.Positions = append(cfg.Positions, learn.Position{Label: p.Label, Callback: p.Callback})
 	}
-	if len(cfg.Positions) <= 1 {
-		cfg.Mode = learn.Momentary
-		cfg.Positions = nil
-		for _, p := range f.Positions {
-			if p.Kind == catalog.Momentary || len(cfg.Positions) == 0 {
-				cfg.Positions = append(cfg.Positions, learn.Position{Label: p.Label, Callback: p.Callback})
-			}
-		}
-		for _, p := range f.Positions {
-			lb := strings.ToLower(p.Label)
-			if strings.Contains(lb, "release") || strings.Contains(lb, "off") {
-				if len(cfg.Positions) == 1 && p.Callback != cfg.Positions[0].Callback {
-					cfg.Positions = append(cfg.Positions, learn.Position{Label: p.Label, Callback: p.Callback})
-				}
-			}
+	if len(cfg.Positions) > 1 {
+		return cfg
+	}
+	// No latching positions: push buttons and rockers. Every command that is
+	// not a release becomes its own press: a rocker (Level Up / Level Down,
+	// Increase / Decrease) is learned as two buttons, one per side.
+	var press, rel []learn.Position
+	for _, p := range f.Positions {
+		lb := strings.ToLower(p.Label)
+		pos := learn.Position{Label: p.Label, Callback: p.Callback}
+		if strings.Contains(lb, "release") {
+			rel = append(rel, pos)
+		} else if !containsPos(press, p.Callback) {
+			press = append(press, pos)
 		}
 	}
+	if len(press) > 1 {
+		return learn.Config{Family: f.Name, Mode: learn.Latching, Positions: press}
+	}
+	cfg = learn.Config{Family: f.Name, Mode: learn.Momentary}
+	if len(press) == 1 {
+		cfg.Positions = press
+	} else if len(f.Positions) > 0 {
+		cfg.Positions = []learn.Position{{Label: f.Positions[0].Label, Callback: f.Positions[0].Callback}}
+	}
+	if len(rel) > 0 && len(cfg.Positions) == 1 && rel[0].Callback != cfg.Positions[0].Callback {
+		cfg.Positions = append(cfg.Positions, rel[0])
+	}
 	return cfg
+}
+
+func containsPos(l []learn.Position, cb string) bool {
+	for _, p := range l {
+		if p.Callback == cb {
+			return true
+		}
+	}
+	return false
 }
 
 type learnView struct {
@@ -111,6 +171,11 @@ type learnView struct {
 	Warnings  []string          `json:"warnings,omitempty"`
 	Result    []learn.Binding   `json:"result,omitempty"`
 	Captured  map[string]string `json:"captured,omitempty"` // position -> "Board · button n" when known
+	// CanAtFirst: latching, nothing captured yet: the user may say the
+	// switch is already in its first position. AtFirst: they did.
+	CanAtFirst bool `json:"canAtFirst,omitempty"`
+	AtFirst    bool `json:"atFirst,omitempty"`
+	Keyboard   bool `json:"keyboard,omitempty"` // learning from keystrokes
 }
 
 func (l *learner) viewLocked() learnView {
@@ -119,6 +184,10 @@ func (l *learner) viewLocked() learnView {
 		return v
 	}
 	v.Family = l.family
+	if l.kb != nil {
+		l.kbViewLocked(&v)
+		return v
+	}
 	cfg := l.sess
 	_, idx, ok := cfg.Current()
 	if !ok {
@@ -131,11 +200,16 @@ func (l *learner) viewLocked() learnView {
 	}
 	v.Warnings = cfg.Warnings()
 	v.Result = cfg.Result()
+	v.AtFirst = cfg.AtFirstSet()
 	f, _ := l.srv.family(l.family)
 	if f != nil {
 		c := sessionConfig(f)
 		v.Positions = c.Positions
 		v.Mode = map[learn.Mode]string{learn.Latching: "latching", learn.Momentary: "momentary"}[c.Mode]
+		if c.Mode == learn.Latching && (len(f.Explicit()) <= 1 || volumeSteps(f) != nil) {
+			v.Mode = "one button per position"
+		}
+		v.CanAtFirst = c.Mode == learn.Latching && idx == 0 && len(v.Result) == 0 && v.Error == "" && !v.AtFirst
 	}
 	// a button already used by another command fires both
 	if res := l.srv.lastResult(); res != nil && res.Key != nil && f != nil {
@@ -193,21 +267,55 @@ func (s *server) apiLearn(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		l.mu.Lock()
-		l.sess, l.family, l.inputOf = sess, f.Name, map[int]live.Hit{}
+		l.sess, l.family, l.inputOf, l.kb = sess, f.Name, map[int]live.Hit{}, nil
 		l.mu.Unlock()
 		log.Printf("learn: start %s", f.Name)
-	case "next", "back", "reset":
+	case "next", "back", "reset", "atfirst":
 		l.mu.Lock()
-		if l.sess != nil {
-			map[string]func(){"next": l.sess.Next, "back": l.sess.Back, "reset": l.sess.Reset}[body.Action]()
+		switch {
+		case l.kb != nil && body.Action == "back":
+			if l.kb.cur > 0 {
+				l.kb.cur--
+				delete(l.kb.keys, l.kb.cur)
+			}
+		case l.kb != nil && body.Action == "reset":
+			l.kb = nil
+		case l.kb != nil && body.Action == "next":
+			// a position with no key: nothing to capture with keystrokes
+		case l.sess != nil:
+			map[string]func(){"next": l.sess.Next, "back": l.sess.Back, "reset": l.sess.Reset, "atfirst": l.sess.AtFirst}[body.Action]()
 		}
 		l.mu.Unlock()
 	case "cancel":
 		l.mu.Lock()
-		l.sess = nil
+		l.sess, l.kb = nil, nil
 		l.mu.Unlock()
 	case "save":
 		l.mu.Lock()
+		if l.kb != nil {
+			keys, err := l.kbSaveLocked()
+			fam := l.family
+			if err == nil {
+				l.sess, l.kb = nil, nil
+			}
+			l.mu.Unlock()
+			if err != nil {
+				httpErr(w, err)
+				return
+			}
+			s.prof.Update(func(p *profile.Profile) bool {
+				var kept []profile.KeyLearned
+				for _, k := range p.KeyLearned {
+					if k.Family != fam {
+						kept = append(kept, k)
+					}
+				}
+				p.KeyLearned = append(kept, keys...)
+				return true
+			})
+			log.Printf("learn: saved %s from keystrokes", fam)
+			break
+		}
 		if l.sess == nil || l.sess.Phase() != learn.Done {
 			l.mu.Unlock()
 			httpErr(w, errors.New("the switch is not learned yet"))
@@ -218,7 +326,7 @@ func (s *server) apiLearn(w http.ResponseWriter, r *http.Request) {
 			in := profile.LearnedInput{Position: b.Position, Callback: b.Callback, BMS: b.BMS, Release: b.Release, Button: -1}
 			if h, ok := l.inputOf[b.BMS]; ok {
 				in.Button = h.Index
-				for _, d := range s.in.src.Devices() {
+				for _, d := range s.in.joys() {
 					if d.ID == h.DeviceID {
 						in.Board = live.Identity(d)
 					}
@@ -242,7 +350,19 @@ func (s *server) apiLearn(w http.ResponseWriter, r *http.Request) {
 		}
 		log.Printf("learn: saved %s (%d lines)", ls.Family, len(ls.Bindings))
 	case "forget":
-		if err := s.prof.Update(func(p *profile.Profile) bool { return p.ForgetLearned(body.Family) }); err != nil {
+		if err := s.prof.Update(func(p *profile.Profile) bool {
+			ch := p.ForgetLearned(body.Family)
+			var kept []profile.KeyLearned
+			for _, k := range p.KeyLearned {
+				if k.Family != body.Family {
+					kept = append(kept, k)
+				}
+			}
+			if len(kept) != len(p.KeyLearned) {
+				p.KeyLearned, ch = kept, true
+			}
+			return ch
+		}); err != nil {
 			httpErr(w, err)
 			return
 		}

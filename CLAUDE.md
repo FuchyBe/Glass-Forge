@@ -19,6 +19,10 @@ Même famille que BMS Glass (`FuchyBe/BMS-CPD`) : Go + page web locale.
 
 ## Règles
 
+- **Glass Forge est gratuit à vie**, sous licence **GPL-3.0** (`LICENSE`),
+  décisions de Fabian du 03/12/2026. Du code repris d'un projet GPL garde
+  la mention de son origine.
+
 - **Jamais automatique** : tout push sur `main` et toute publication restent
   soumis à l'accord explicite de Fabian. Le travail se fait sur des branches.
 - **Vérifier chaque beta avant l'envoi** : lancer l'appli et dérouler
@@ -43,7 +47,18 @@ Un testeur garde toujours sa solution actuelle (son .key, Helios…) :
 - tout autre fichier hors de `%APPDATA%\GlassForge` passe par
   `internal/safewrite` (copie datée, Restore, Undo everything) ;
 - lecture des cartes jamais exclusive (`internal/hwinput`, RIDEV_INPUTSINK) ;
-- rien chez Helios ni chez les autres outils.
+- rien chez Helios ni chez les autres outils ;
+- **jamais d'écriture dans les fichiers de l'Alternative Launcher** (décision
+  de Fabian, 02/12/2026) : `Setup.v100.*.xml`, `axismapping.dat`,
+  `BMS - Auto.key` et les lignes LAUNCHER OVERRIDE sont lus, jamais écrits.
+  Plus tard, une option « sans launcher » (choix explicite du builder,
+  Fabian 04/12/2026) laissera Glass Forge gérer axes, .key, User.cfg et
+  lancement de BMS, par Apply et safewrite ; par défaut « avec » si des
+  fichiers du launcher existent ;
+- contrôles virtuels (vJoy, `internal/virt`) : éteints par défaut, jamais de
+  prise d'un périphérique vJoy tenu par un autre programme (Gremlin). Un
+  pilote tiers (vJoy) est acceptable s'il simplifie la vie (Fabian,
+  03/12/2026) ; Glass Forge n'en installe aucun lui-même.
 
 ## Versions, profil, logs (depuis l'alpha.2)
 

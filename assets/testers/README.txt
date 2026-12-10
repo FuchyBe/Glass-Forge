@@ -1,4 +1,5 @@
 Glass Forge {VERSION} - for testers (free)
+"One Forge to map them all, one Forge to find them, one Forge to light them all and in the cockpit bind them."
 
 1. Put Glass-Forge.exe in any folder and double-click it.
    Windows SmartScreen may warn: More info > Run anyway.

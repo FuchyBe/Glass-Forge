@@ -5,6 +5,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"glassforge/internal/autostart"
+	"image"
 	"io"
 	"io/fs"
 	"log"
@@ -22,6 +24,7 @@ import (
 	"glassforge/internal/layout"
 	"glassforge/internal/logx"
 	"glassforge/internal/profile"
+	"glassforge/internal/rtt"
 	"glassforge/internal/update"
 	"glassforge/web"
 )
@@ -34,6 +37,10 @@ type settings struct {
 	ProfileDir string `json:"profileDir,omitempty"` // "" = <data>\profile
 	DebugLog   bool   `json:"debugLog"`
 	AutoUpdate bool   `json:"autoUpdate"`
+	RWR        RWRWin `json:"rwr"` // RWR window (Instruments module)
+	// Glass Forge's own window: last place, or the browser instead.
+	Window     image.Rectangle `json:"window"`
+	UseBrowser bool            `json:"useBrowser"`
 }
 
 type updateState struct {
@@ -50,21 +57,24 @@ type updateState struct {
 }
 
 type server struct {
-	mu       sync.Mutex
-	data     string
-	set      settings
-	prof     *profile.Store
-	notice   string
-	port     int
-	manifest string
-	lastPing time.Time
-	quit     chan struct{}
-	quitOnce sync.Once
-	upd      updateState
-	updM     *update.Manifest
-	last     *app.Result // last report, for the debug report
-	in       *inputs
-	learn    *learner
+	mu         sync.Mutex
+	data       string
+	set        settings
+	prof       *profile.Store
+	notice     string
+	port       int
+	manifest   string
+	lastPing   time.Time
+	quit       chan struct{}
+	quitOnce   sync.Once
+	upd        updateState
+	updM       *update.Manifest
+	inst       instruments
+	ui         uiWin
+	background bool        // started with Windows (-background)
+	last       *app.Result // last report, for the debug report
+	in         *inputs
+	learn      *learner
 }
 
 func newServer(data, manifest string) *server {
@@ -162,6 +172,24 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("/api/input/stream", s.in.apiStream) // long-lived: no crash wrapper log per call
 	h("/api/input/label", s.in.apiLabel)
 	h("/api/input/clear", s.in.apiClear)
+	h("/api/input/axes", s.in.apiAxes)
+	h("/api/modules", s.apiModules)
+	h("/api/show", s.apiShow)
+	h("/api/instruments", s.apiInstruments)
+	h("/api/rwr.png", s.apiRWRPNG)
+	h("/api/keysources", s.in.apiKeySources)
+	h("/api/keysources/import", s.in.apiKeySourceImport)
+	h("/api/keysources/set", s.in.apiKeySourceSet)
+	h("/api/freejoy", s.in.apiFreeJoy)
+	h("/api/freejoy/import", s.in.apiFreeJoyImport)
+	h("/api/freejoy/set", s.in.apiFreeJoySet)
+	h("/api/virtual", s.in.apiVirtual)
+	h("/api/virtual/import", s.in.apiVirtualImport)
+	h("/api/virtual/assign", s.in.apiVirtualAssign)
+	h("/api/virtual/apply", s.in.apiVirtualApply)
+	h("/api/virtual/cancel", s.in.apiVirtualCancel)
+	h("/api/virtual/set", s.in.apiVirtualSet)
+	h("/api/input/axes/reset", s.in.apiAxesReset)
 	h("/api/sim", s.in.apiSim)
 	h("/api/learn", s.apiLearn)
 	h("/api/cockpit", s.apiCockpit)
@@ -173,6 +201,11 @@ func (s *server) routes() http.Handler {
 	h("/api/keyfile/preview", s.apiKeyPreview)
 	h("/api/keyfile/apply", s.apiKeyApply)
 	h("/api/backups", s.apiBackups)
+	h("/api/screens", s.apiScreens)
+	h("/api/screens/preview", s.apiScreensPreview)
+	h("/api/screens/apply", s.apiScreensApply)
+	h("/api/screens/export", s.apiScreensExport)
+	h("/api/helios/import", s.apiHeliosImport)
 	h("/api/ping", func(w http.ResponseWriter, r *http.Request) {
 		s.mu.Lock()
 		s.lastPing = time.Now()
@@ -197,10 +230,11 @@ func (s *server) apiState(w http.ResponseWriter, r *http.Request) {
 	s.lastPing = time.Now()
 	p := s.prof.Get()
 	writeJSON(w, map[string]any{
-		"version":  version,
-		"settings": s.set,
-		"notice":   s.notice,
-		"update":   s.upd,
+		"version":     version,
+		"settings":    s.set,
+		"withWindows": withWindows(),
+		"notice":      s.notice,
+		"update":      s.upd,
 		"profile": map[string]any{
 			"dir": s.prof.Dir(), "default": s.prof.Dir() == filepath.Join(s.data, "profile"),
 			"savedAt": p.SavedAt, "savedBy": p.SavedBy, "savedOn": p.SavedOn, "reviewed": len(p.Ignored),
@@ -285,8 +319,10 @@ func (s *server) apiIgnore(w http.ResponseWriter, r *http.Request) {
 
 func (s *server) apiSettings(w http.ResponseWriter, r *http.Request) {
 	var b struct {
-		DebugLog   *bool `json:"debugLog"`
-		AutoUpdate *bool `json:"autoUpdate"`
+		DebugLog    *bool `json:"debugLog"`
+		AutoUpdate  *bool `json:"autoUpdate"`
+		WithWindows *bool `json:"withWindows"`
+		UseBrowser  *bool `json:"useBrowser"`
 	}
 	if err := readJSON(w, r, &b); err != nil {
 		httpErr(w, err)
@@ -299,6 +335,21 @@ func (s *server) apiSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	if b.AutoUpdate != nil {
 		s.set.AutoUpdate = *b.AutoUpdate
+	}
+	if b.UseBrowser != nil {
+		s.set.UseBrowser = *b.UseBrowser
+	}
+	if b.WithWindows != nil { // HKCU\...\Run "Glass Forge": the user's explicit choice, undone by unticking
+		exe, err := os.Executable()
+		if err == nil {
+			err = autostart.Set(*b.WithWindows, exe, "-background")
+		}
+		if err != nil {
+			s.mu.Unlock()
+			httpErr(w, err)
+			return
+		}
+		log.Printf("start with Windows: %v", *b.WithWindows)
 	}
 	s.saveSettings()
 	s.mu.Unlock()
@@ -499,7 +550,7 @@ func withoutPort(args []string) []string {
 // apiDebugReport downloads a zip to attach to a bug report: the last 3
 // session logs, crash reports, settings, profile, the last report and the
 // BMS files the report was built from (DeviceSorting.txt, Falcon BMS
-// User.cfg, the key file). Nothing else of the BMS install.
+// User.cfg, the key file, RTTClient.ini). Nothing else of the BMS install.
 func (s *server) apiDebugReport(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	set, last := s.set, s.last
@@ -549,6 +600,9 @@ func (s *server) apiDebugReport(w http.ResponseWriter, r *http.Request) {
 		if last != nil && last.Report != nil {
 			addFile("bms/"+last.Report.KeyFile, filepath.Join(cfg, filepath.Base(last.Report.KeyFile)))
 		}
+		if p, ok := rtt.Find(set.BMSDir); ok {
+			addFile("bms/RTTClient.ini", p)
+		}
 	}
 }
 
@@ -563,4 +617,9 @@ func (s *server) apiDebugOpen(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+func withWindows() bool {
+	on, _ := autostart.Enabled()
+	return on
 }

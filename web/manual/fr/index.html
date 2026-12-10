@@ -1,0 +1,1164 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<title>Glass Forge 0.1.0-alpha.11.1 - Manuel utilisateur</title>
+<style>
+:root{--navy:#12202e;--ink:#1d2730;--dim:#5b6770;--line:#d5dce2;--soft:#f3f6f8;--blue:#2e7dd1;--amber:#c97f0a;--red:#cc3b3b;--green:#1c8a58}
+@page{size:A4;margin:16mm 15mm 18mm}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#e9edf0;color:var(--ink);font:10.5pt/1.5 "Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif}
+.page{max-width:800px;margin:24px auto;background:#fff;padding:36px 44px 48px;box-shadow:0 2px 14px rgba(0,0,0,.12)}
+h1,h2,h3{color:var(--navy);line-height:1.25}
+h2{font-size:17pt;margin:34px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--navy)}
+h2 .n{color:var(--blue);margin-right:8px}
+h3{font-size:12pt;margin:20px 0 6px}
+h4{font-size:11pt;margin:16px 0 6px;color:var(--navy)}
+p{margin:6px 0 9px}
+ul,ol{margin:6px 0 10px;padding-left:22px}
+li{margin:3px 0}
+code,.mono{font:9.5pt Consolas,"JetBrains Mono","DejaVu Sans Mono",monospace;background:var(--soft);border:1px solid var(--line);border-radius:3px;padding:0 4px;word-break:break-word}
+kbd,.btn{display:inline-block;font:600 9pt "Segoe UI",Inter,Arial,sans-serif;background:#1a2129;color:#fff;border-radius:5px;padding:0 7px;line-height:1.55}
+.btn.p{background:var(--blue)}
+.cover{background:var(--navy);color:#fff;margin:-36px -44px 28px;padding:44px 44px 34px}
+.cover h1{color:#fff;font-size:30pt;margin:0 0 4px;letter-spacing:.5px}
+.cover p{color:#b9c6d2;margin:3px 0;font-size:11pt}
+.cover .tag{display:inline-block;margin-top:14px;border:1px solid #4a5d6e;border-radius:20px;padding:2px 12px;font-size:9.5pt;color:#9fd0ff}
+.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 20px 12px 20px;margin:0 0 6px}
+.toc b{color:var(--navy)}
+.toc ol{columns:2;margin:6px 0 0;padding-left:20px}
+.toc a{color:var(--ink);text-decoration:none}
+.note,.warn,.tip{border-left:5px solid var(--blue);background:#eef5fc;border-radius:0 6px 6px 0;padding:8px 14px;margin:12px 0;break-inside:avoid}
+.warn{border-color:var(--amber);background:#fdf5e6}
+.tip{border-color:var(--green);background:#ebf7f1}
+.note b:first-child,.warn b:first-child,.tip b:first-child{color:var(--navy)}
+figure{margin:14px 0;break-inside:avoid;page-break-inside:avoid}
+figure svg,figure img{display:block;width:100%;height:auto}
+figure img{border:1px solid var(--line);border-radius:6px}
+figcaption{font-size:9pt;color:var(--dim);margin-top:5px}
+figcaption b{color:var(--navy)}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:9.5pt}
+th,td{border:1px solid var(--line);padding:5px 8px;vertical-align:top;text-align:left}
+th{background:var(--navy);color:#fff;font-weight:600}
+tr{break-inside:avoid}
+.sev{display:inline-block;border-radius:10px;padding:0 9px;font-size:8.5pt;font-weight:700;color:#fff}
+.sev.e{background:var(--red)}.sev.r{background:var(--amber)}
+.card{display:flex;gap:12px;padding:10px 14px;border-radius:8px;border:1px solid #e3c9c9;background:#fbf1f1;margin:8px 0;break-inside:avoid}
+.card.r{border-color:#ead8b5;background:#fcf7ec}
+.card .bar{flex:0 0 5px;border-radius:3px;background:var(--red)}
+.card.r .bar{background:var(--amber)}
+.card b{display:block}
+.card p{margin:3px 0 0;font-size:9.5pt;color:#46525b}
+.card .ft{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font:8.5pt Consolas,monospace;color:var(--dim)}
+.card .ft span.btn{font:600 8.5pt "Segoe UI",Arial,sans-serif;background:#e4e9ed;color:#1d2730}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding-left:34px;margin:8px 0;break-inside:avoid}
+.steps li:before{content:counter(s);position:absolute;left:0;top:1px;width:23px;height:23px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;font-size:10pt;text-align:center;line-height:23px}
+.callouts{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:10pt;margin:8px 0}
+.callouts i{font-style:normal;background:var(--blue);color:#fff;border-radius:50%;width:20px;height:20px;text-align:center;font-weight:700;font-size:9pt;line-height:20px}
+.pb{break-before:page}
+footer.end{margin-top:30px;border-top:1px solid var(--line);padding-top:10px;font-size:9pt;color:var(--dim)}
+svg text{font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif}
+.keep{break-inside:avoid;page-break-inside:avoid}
+table.tests td:first-child{white-space:nowrap;font-weight:600}
+table.tests td:last-child{width:60px}
+@media print{
+  body{background:#fff;font-size:10pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .cover{margin:-1px 0 24px;padding:34px 30px 26px;border-radius:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  h2{break-after:avoid;margin-top:24px}
+  h3,h4{break-after:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+<style>.lang{text-align:right;font-size:10pt;margin:0 0 6px}@media print{.lang{display:none}}</style>
+<style>.support{font-size:10.5pt;margin:8px 0 0}.support a{color:inherit}</style>
+</head>
+<body>
+<div class="page">
+
+<p class="lang"><a href="../">English</a> · <b>Français</b></p>
+
+<div class="cover">
+  <h1 style="display:flex;align-items:center;gap:14px"><img src="../img/icon.svg" alt="" width="54" height="54" style="border-radius:12px">GLASS FORGE</h1>
+  <p style="font-style:italic;color:#8a96a0;margin:4px 0 10px">One Forge to map them all, one Forge to find them, one Forge to light them all and in the cockpit bind them.</p>
+  <p>Manuel utilisateur - version 0.1.0-alpha.11.1</p>
+  <p>Voyez votre cockpit de F-16 ou de F-15C, apprenez vos interrupteurs sur les vraies cartes, placez vos écrans RTT, dépannez votre key file Falcon BMS.</p>
+  <span class="tag">Famille BMS Glass - Fuchs-Be - gratuit, Windows</span>
+  <p class="support">Aide, bugs, idées : <a href="https://discord.gg/DM8kzF3gJE">Rejoindre le Discord (aide, bugs, idées)</a> &middot; Glass Forge est gratuit à vie : <a href="https://ko-fi.com/fabianfuchs">Soutenir le projet (Ko-fi)</a></p>
+</div>
+
+<nav class="toc" aria-label="Sommaire">
+  <b>Sommaire</b>
+  <ol start="0">
+    <li><a href="#keep">Avant de tester : quels programmes garder</a></li>
+    <li><a href="#start">Démarrer et quitter</a></li>
+    <li><a href="#how">Comment fonctionne Glass Forge</a></li>
+    <li><a href="#page">La page Troubleshoot</a></li>
+    <li><a href="#findings">Les constats et comment les corriger</a></li>
+    <li><a href="#cockpit">La page Cockpit et l'apprentissage d'un interrupteur</a></li>
+    <li><a href="#screens">Les pages Screens et Instruments</a></li>
+    <li><a href="#inputs">La page Inputs</a></li>
+    <li><a href="#boards">Vos cartes et l'import de leurs configurations</a></li>
+    <li><a href="#numbering">Numérotation des boutons DX</a></li>
+    <li><a href="#switches">Les interrupteurs et le relâché 0x42</a></li>
+    <li><a href="#settings">Settings et votre profil</a></li>
+    <li><a href="#data">Où sont vos données</a></li>
+    <li><a href="#updates">Mises à jour</a></li>
+    <li><a href="#debug">Debug et rapports de bug</a></li>
+    <li><a href="#limits">Votre installation reste intacte, limites et crédits</a></li>
+    <li><a href="#next">La suite du projet</a></li>
+    <li><a href="#tests">Liste de tests (alpha.9)</a></li>
+  </ol>
+</nav>
+
+<h2 id="keep"><span class="n">0</span>Avant de tester : quels programmes garder</h2>
+<p>Glass Forge a pour but de remplacer, un jour, la plupart des programmes qui tournent à côté de BMS. <b>Dans cette alpha, il n'en remplace aucun, sauf Joystick Gremlin si vous le décidez.</b> Continuez à voler avec votre installation habituelle : Glass Forge tourne à côté et ne change rien tant que vous ne cliquez pas sur un bouton <b>Apply</b> ou <b>Run</b>.</p>
+<table>
+<tr><th>Programme</th><th>Pendant les tests alpha.9</th></tr>
+<tr><td>Falcon BMS, Alternative Launcher</td><td><b>À garder.</b> Glass Forge lit leurs fichiers et n'écrit jamais ceux du launcher.</td></tr>
+<tr><td>RTT Client (Tools\RTTRemote)</td><td><b>À garder.</b> C'est le programme de BMS lui-même ; Glass Forge règle seulement son <code>RTTClient.ini</code>, après Apply.</td></tr>
+<tr><td>Helios, MFD Extractor</td><td><b>À garder.</b> Les instruments arrivent dans une version ultérieure.</td></tr>
+<tr><td>F4ToSerial, BMSAIT, F4ToPokeys, SIOC, LO-IOCP, FAST, DEDuino</td><td><b>À garder.</b> Les voyants, jauges et afficheurs (sorties) arrivent dans une version ultérieure.</td></tr>
+<tr><td>Configurateurs PoKeys, FreeJoy, MMJoy, Cougar Control Panel, TARGET</td><td><b>À garder comme vous les utilisez aujourd'hui.</b> Glass Forge lit les cartes, il ne les configure jamais. Pour FreeJoy, il lit seulement les fichiers <code>.cfg</code> enregistrés par le configurateur.</td></tr>
+<tr><td>TrackIR, VoiceAttack, Discord, BMS Glass</td><td><b>À garder.</b> Non concernés.</td></tr>
+<tr><td>Joystick Gremlin</td><td><b>Laissez-le tourner</b> tant que vous ne faites que regarder vos règles dans Glass Forge. <b>Fermez-le seulement</b> pour le test B19 (<b>Run the rules</b>) : les deux ne peuvent pas piloter le même périphérique vJoy. Relancez-le après le test si vous voulez retrouver votre installation habituelle.</td></tr>
+<tr><td>vJoy (pilote)</td><td><b>À laisser installé.</b> C'est un pilote, pas un programme à lancer. Nécessaire seulement pour les contrôles virtuels.</td></tr>
+</table>
+<p>Rien à désinstaller, rien à changer dans votre installation BMS pour tester. Si quelque chose semble anormal : fermez Glass Forge, et votre installation est exactement comme avant.</p>
+
+<h2 id="start"><span class="n">1</span>Démarrer et quitter</h2>
+<p>Glass Forge tient dans un seul fichier : <code>Glass-Forge.exe</code>. Il n'y a pas d'installateur. Placez-le dans le dossier de votre choix et double-cliquez dessus.</p>
+<ol class="steps">
+  <li><b>Lancez l'exe.</b> Il ouvre <b>sa propre fenêtre</b>, « Glass Forge », avec son icône dans la barre des tâches. À l'intérieur, Glass Forge fonctionne comme un petit serveur web local (<code>http://127.0.0.1:8722</code>), affiché par WebView2, le moteur d'Edge intégré à Windows 10 et 11 : rien à installer, et rien n'est accessible depuis l'extérieur de votre PC. Si WebView2 manque ou échoue, Glass Forge ouvre votre navigateur à la place, comme les versions précédentes.</li>
+  <li><b>Windows SmartScreen peut vous avertir.</b> L'appli est récente et encore peu téléchargée. Cliquez sur <b>More info</b>, puis sur <b>Run anyway</b>. Vous ne le faites qu'une fois par fichier téléchargé.</li>
+  <li><b>Vérifiez le dossier BMS.</b> Glass Forge cherche Falcon BMS tout seul. S'il ne le trouve pas, tapez le dossier dans le champ <b>BMS folder</b> (par exemple <code>F:\Falcon BMS 4.38</code>) et cliquez sur <span class="btn">Use this folder</span>.</li>
+</ol>
+<h3>What do you want to do? (modules)</h3>
+<p>Au premier démarrage (et après une mise à jour depuis alpha.8 ou plus ancien), Glass Forge demande <b>What do you want to do?</b> (que voulez-vous faire ?). Une tuile par module ; cliquez sur une tuile pour l'activer ou la désactiver, puis sur <span class="btn">Continue</span>. Seul ce que vous avez activé est affiché : l'onglet <b>Screens</b> et les parties <b>Axes</b>, <b>Virtual controls</b> et <b>FreeJoy</b> de la page Inputs. Vous pouvez changer votre choix à tout moment avec <span class="btn">Modules</span> en haut. Votre choix est conservé dans votre profil.</p>
+<ul>
+  <li><b>Cockpit and switches</b> est toujours actif : la page Cockpit, l'apprentissage, <code>Glass Forge.key</code>, Troubleshoot et la page Inputs en direct.</li>
+  <li>Chaque tuile indique comment le module tourne. <b>Setup only</b> : vous réglez, puis vous fermez Glass Forge ; BMS lit vos cartes et votre key file tout seul. <b>Runs while you fly</b> (les contrôles virtuels aujourd'hui ; les instruments et les sorties plus tard) : Glass Forge doit rester lancé pendant le vol.</li>
+  <li>Désactiver un module le masque et ne modifie aucun fichier. Désactiver <b>Virtual controls</b> arrête aussi ses règles.</li>
+  <li>Quand vous mettez à jour depuis alpha.8, les tuiles que vous utilisez déjà sont cochées pour vous (Axes, Screens, et FreeJoy ou Virtual controls si vous les aviez réglés).</li>
+</ul>
+<h3>Icône près de l'horloge, démarrage avec Windows</h3>
+<ul>
+  <li>Tant que Glass Forge tourne, son icône est dans la zone de notification (près de l'horloge ; elle peut être cachée derrière la flèche <b>^</b>). Double-cliquez dessus pour ouvrir la fenêtre ; clic droit pour <b>Open Glass Forge</b> et <b>Quit</b>.</li>
+  <li><b>Settings &rsaquo; Start &rsaquo; Start Glass Forge with Windows</b> : Glass Forge démarre en arrière-plan à l'ouverture de votre session Windows, sans ouvrir sa fenêtre, et reste lancé jusqu'à ce que vous cliquiez sur <b>Quit</b>. Utilisez-le pour les modules qui tournent pendant le vol (contrôles virtuels). Glass Forge ajoute alors une ligne, &ldquo;Glass Forge&rdquo;, à votre liste de démarrage Windows (registre <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</code>) ; décocher la retire. C'est désactivé par défaut.</li>
+</ul>
+<h3>La fenêtre Glass Forge, deuxième lancement, Quit</h3>
+<ul>
+  <li>La fenêtre retient sa place et sa taille ; on peut la déplacer, l'agrandir et la mettre sur n'importe quel écran. <b>Help &rsaquo; User manual</b> ouvre le manuel dans une deuxième fenêtre ; les liens vers d'autres sites (GitHub&hellip;) s'ouvrent dans votre navigateur.</li>
+  <li>Si vous lancez l'exe une deuxième fois, il ne démarre pas une autre copie : la fenêtre de la copie déjà lancée revient au premier plan.</li>
+  <li>Cliquez sur <span class="btn">Quit</span> (en haut à droite), ou clic droit sur l'icône près de l'horloge &rsaquo; <b>Quit</b>, pour arrêter Glass Forge.</li>
+  <li><b>Fermer la fenêtre</b> (la croix ou Alt+F4) arrête Glass Forge, <b>sauf</b> si quelque chose tourne pendant le vol (contrôles virtuels, fenêtre RWR) ou après un démarrage avec Windows : Glass Forge reste alors près de l'horloge ; double-cliquez son icône pour faire revenir la fenêtre.</li>
+  <li>Vous préférez votre navigateur ? <b>Settings &rsaquo; Window &rsaquo; Open Glass Forge in my web browser instead of its own window</b> (au prochain démarrage). Dans le navigateur, fermer l'onglet arrête Glass Forge <b>90 secondes</b> plus tard, avec les mêmes exceptions.</li>
+</ul>
+<div class="note"><b>Help.</b> Le menu <span class="btn">Help</span> (barre du haut) contient <b>User manual</b> (ce manuel, dans une deuxième fenêtre : <code>/manual/fr/</code>), <b>Support the project (Ko-fi)</b> (soutenir le projet), <b>Join the Discord (support, bugs, ideas)</b> (rejoindre le Discord « Cross-Tell Sim Companion » : aide, bugs, idées) et <b>About Glass Forge</b> (version, licence, liens). Les mêmes liens Ko-fi et Discord sont en bas de <b>Settings</b>. Il fonctionne hors ligne.</div>
+
+<h2 id="how"><span class="n">2</span>Comment fonctionne Glass Forge</h2>
+<p>Glass Forge lit des fichiers de votre installation BMS, les compare et affiche un rapport. Il ne modifie ni votre key file ni aucun réglage de BMS. Vous faites les corrections vous-même dans BMS, puis vous cliquez sur <span class="btn p">Run checks again</span>. Ou bien vous <b>apprenez</b> l'interrupteur sur votre cockpit (section 5) : le seul fichier que Glass Forge écrit alors est son propre <code>Glass Forge.key</code>, et seulement quand vous cliquez sur <b>Apply</b>. La page Screens (section 6) écrit <code>RTTClient.ini</code> de la même façon : Preview d'abord, puis Apply.</p>
+
+<figure>
+<svg viewBox="0 0 740 250" role="img" aria-label="Schéma : fichiers de l'installation BMS, Glass Forge, rapport, vous corrigez dans BMS">
+  <defs>
+    <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#12202e"/></marker>
+  </defs>
+  <!-- box 1 -->
+  <rect x="6" y="20" width="170" height="170" rx="10" fill="#f3f6f8" stroke="#12202e" stroke-width="1.5"/>
+  <text x="91" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#12202e">1. Votre installation BMS</text>
+  <text x="91" y="61" text-anchor="middle" font-size="10" fill="#5b6770">lecture seule</text>
+  <g font-size="10.5" fill="#1d2730">
+    <rect x="18" y="72" width="146" height="20" rx="4" fill="#fff" stroke="#d5dce2"/><text x="26" y="86">Key file (.key)</text>
+    <rect x="18" y="96" width="146" height="20" rx="4" fill="#fff" stroke="#d5dce2"/><text x="26" y="110">DeviceSorting.txt</text>
+    <rect x="18" y="120" width="146" height="20" rx="4" fill="#fff" stroke="#d5dce2"/><text x="26" y="134">Falcon BMS User.cfg</text>
+    <rect x="18" y="144" width="146" height="20" rx="4" fill="#fff" stroke="#d5dce2"/><text x="26" y="158">Listes de commandes</text>
+    <rect x="18" y="168" width="146" height="16" rx="4" fill="#fff" stroke="#d5dce2"/><text x="26" y="180" font-size="9.5">Fichiers cockpit</text>
+  </g>
+  <line x1="178" y1="105" x2="212" y2="105" stroke="#12202e" stroke-width="2" marker-end="url(#a1)"/>
+  <!-- box 2 -->
+  <rect x="214" y="20" width="150" height="170" rx="10" fill="#12202e"/>
+  <text x="289" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">2. Glass Forge</text>
+  <text x="289" y="61" text-anchor="middle" font-size="10" fill="#9fb3c4">sur votre PC</text>
+  <g font-size="10.5" fill="#dfe8ef">
+    <text x="289" y="92" text-anchor="middle">Lit le key file</text>
+    <text x="289" y="110" text-anchor="middle">Numérote les périphériques</text>
+    <text x="289" y="128" text-anchor="middle">Associe chaque commande</text>
+    <text x="289" y="146" text-anchor="middle">Lance les vérifications</text>
+  </g>
+  <text x="289" y="176" text-anchor="middle" font-size="9.5" fill="#9fd0ff">127.0.0.1:8722</text>
+  <line x1="366" y1="105" x2="400" y2="105" stroke="#12202e" stroke-width="2" marker-end="url(#a1)"/>
+  <!-- box 3 -->
+  <rect x="402" y="20" width="150" height="170" rx="10" fill="#f3f6f8" stroke="#12202e" stroke-width="1.5"/>
+  <text x="477" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#12202e">3. Rapport</text>
+  <text x="477" y="61" text-anchor="middle" font-size="10" fill="#5b6770">dans votre navigateur</text>
+  <rect x="418" y="74" width="118" height="24" rx="12" fill="#f9dede"/><text x="477" y="90" text-anchor="middle" font-size="10.5" font-weight="700" fill="#a82a2a">Errors</text>
+  <rect x="418" y="104" width="118" height="24" rx="12" fill="#fbe9c8"/><text x="477" y="120" text-anchor="middle" font-size="10.5" font-weight="700" fill="#946006">To review</text>
+  <rect x="418" y="134" width="118" height="24" rx="12" fill="#d9f0e5"/><text x="477" y="150" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14704a">Checks passed</text>
+  <text x="477" y="178" text-anchor="middle" font-size="9.5" fill="#5b6770">avec les numéros de ligne du key file</text>
+  <line x1="554" y1="105" x2="588" y2="105" stroke="#12202e" stroke-width="2" marker-end="url(#a1)"/>
+  <!-- box 4 -->
+  <rect x="590" y="20" width="144" height="170" rx="10" fill="#eef5fc" stroke="#2e7dd1" stroke-width="1.5"/>
+  <text x="662" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#12202e">4. Vous corrigez</text>
+  <text x="662" y="61" text-anchor="middle" font-size="10" fill="#5b6770">dans BMS</text>
+  <g font-size="10.5" fill="#1d2730" text-anchor="middle">
+    <text x="662" y="94">Éditer le key file</text>
+    <text x="662" y="112">Corriger les valeurs du .cfg</text>
+    <text x="662" y="130">Brancher le périphérique</text>
+  </g>
+  <text x="662" y="170" text-anchor="middle" font-size="9.5" fill="#2e7dd1">Votre key file n'est jamais modifié</text>
+  <!-- loop -->
+  <path d="M662 192 V228 H289 V192" fill="none" stroke="#2e7dd1" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a1)"/>
+  <text x="476" y="222" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7dd1">Run checks again</text>
+</svg>
+<figcaption><b>Figure 1.</b> La boucle complète. Glass Forge lit votre dossier BMS ; la seule chose qu'il puisse y écrire est son propre <code>Glass Forge.key</code>, après un clic sur Apply (section 5).</figcaption>
+</figure>
+
+<h2 id="page"><span class="n">3</span>La page Troubleshoot</h2>
+<figure>
+<img src="../img/main.png" alt="Page principale de Glass Forge">
+<figcaption><b>Figure 2.</b> La page principale avec le key file <code>BMS - Auto.key</code> d'une installation de test (fenêtre de 1400 x 900).</figcaption>
+</figure>
+<h3>Barre du haut</h3>
+<ul>
+  <li><b>Onglets</b> - <b>Cockpit</b> (section 5), <b>Screens</b> (section 6), <b>Troubleshoot</b> (cette page) et <b>Inputs</b> (section 7). L'appli s'ouvre sur Cockpit.</li>
+  <li><b>Key file</b> - la liste de tous les fichiers <code>.key</code> trouvés dans le dossier <code>User\Config</code> de BMS. Glass Forge retient votre choix.</li>
+  <li><span class="btn p">Run checks again</span> - relit les fichiers et reconstruit le rapport. À utiliser après chaque changement fait dans BMS.</li>
+  <li>Le numéro de version, puis <span class="btn">Help</span> (menu : ce manuel, Ko-fi, Discord, À propos), <span class="btn">Settings</span> (le tiroir, voir section 11) et <span class="btn">Quit</span>.</li>
+</ul>
+<h3>BMS folder</h3>
+<p>Le champ sous la barre du haut indique le dossier utilisé. Modifiez-le et cliquez sur <span class="btn">Use this folder</span> pour pointer Glass Forge vers une autre installation BMS. Le choix du key file revient alors à celui par défaut.</p>
+<h3>Pastilles de synthèse</h3>
+<table>
+  <tr><th style="width:26%">Pastille</th><th>Signification</th></tr>
+  <tr><td><b>N error(s)</b></td><td>Ce qui ne fonctionnera pas comme prévu. À corriger en premier.</td></tr>
+  <tr><td><b>N to review</b></td><td>Ce qui fonctionne, mais n'est probablement pas ce qu'il faut pour un cockpit. Regardez chaque cas.</td></tr>
+  <tr><td><b>N check(s) passed</b></td><td>Les vérifications sans rien à signaler.</td></tr>
+  <tr><td><b>N marked as intended</b></td><td>Les constats que vous avez choisi de faire taire (affichée seulement s'il y en a).</td></tr>
+  <tr><td><b>N DX lines</b></td><td>Nombre de lignes de boutons DirectX trouvées dans le key file.</td></tr>
+</table>
+<h3>Cartes de constat</h3>
+<p>Chaque constat est une carte. Une barre rouge signifie une erreur. Une barre ambre signifie à revoir. Une carte comporte un titre, une courte explication, et le <b>nom du key file et les numéros de ligne</b> où se trouve le problème. Ouvrez le key file à ces lignes pour corriger.</p>
+<figure>
+<img src="../img/card.png" alt="Une carte de constat avec le bouton Mark as intended" style="max-width:640px">
+<figcaption><b>Figure 3.</b> Une carte à revoir. Le bouton à droite est <span class="btn">Mark as intended</span>.</figcaption>
+</figure>
+<p><b>Mark as intended.</b> Parfois le constat correspond à ce que vous voulez (une macro, par exemple). Cliquez sur <span class="btn">Mark as intended</span> sur sa carte. La carte passe dans une liste repliée appelée « N finding(s) marked as intended » et devient pâle. La marque est enregistrée dans votre profil, pour ce key file. Ouvrez la liste repliée et cliquez sur <span class="btn">Show again</span> pour faire revenir la carte.</p>
+<h3>Checks passed</h3>
+<p>Un cadre vert en bas liste les vérifications réussies, chacune avec une coche. Quand il n'y a rien à revoir, la page indique <b>Nothing to review in this key file.</b></p>
+<h3>Panneau de droite</h3>
+<ul>
+  <li><b>DirectX devices (DeviceSorting.txt)</b> - vos périphériques dans l'ordre où BMS les numérote. Pour chacun : sa position, son nom, sa plage de boutons BMS (par exemple <code>128-255</code>) et le nombre de lignes DX <b>mapped</b> (affectées), plus les lignes <b>shifted</b> sur la couche shift s'il y en a.</li>
+  <li><b>Settings read from BMS</b> - les deux valeurs dont dépend la numérotation : <code>g_nButtonsPerDevice</code> et <code>g_nHotasPinkyShiftMagnitude</code>. Voir section 9.</li>
+</ul>
+<p>En bas de la page, une ligne grise indique combien de commandes BMS sont connues, combien de cockpits ont été lus, et le dossier BMS.</p>
+
+<h2 id="findings"><span class="n">4</span>Les constats et comment les corriger</h2>
+<p>Glass Forge soulève huit types de constat. Trois sont des erreurs, cinq sont « à revoir ».</p>
+
+<div class="card"><div class="bar"></div><div style="flex:1"><b>Shift layer overlaps device buttons (+256 for 6 devices x 128 buttons)</b><p>Shifted buttons of the first devices land on the buttons of device #3 and beyond. Set g_nHotasPinkyShiftMagnitude to at least 768.</p><div class="ft"><span>Exemple de carte d'erreur (pas issue d'un vrai fichier)</span><span class="btn">Mark as intended</span></div></div></div>
+<div class="card r"><div class="bar"></div><div style="flex:1"><b>DX 130 (press) runs 2 commands at once</b><p>SimDoNothing, SimMasterCaution. Intended for a macro, otherwise one of them is a leftover.</p><div class="ft"><span>BMS - Auto.key - line 412, 877</span><span class="btn">Mark as intended</span></div></div></div>
+
+<table>
+  <tr><th style="width:24%">Constat (code)</th><th style="width:9%">Niveau</th><th>Ce que cela signifie et que faire</th></tr>
+  <tr><td><b>Shift layer overlaps device buttons</b><br><code>shift-overlap</code></td><td><span class="sev e">Error</span></td><td>Le décalage du shift est plus petit que périphériques x boutons par périphérique. Un bouton shifté d'un périphérique reçoit le numéro d'un bouton non shifté d'un autre. Augmentez <code>g_nHotasPinkyShiftMagnitude</code> dans <code>Falcon BMS User.cfg</code> au moins à la valeur indiquée sur la carte. Voir section 9.</td></tr>
+  <tr><td><b>DX lines point to a device that does not exist</b><br><code>dx-no-device</code></td><td><span class="sev e">Error</span></td><td>Un numéro de bouton du key file est supérieur à celui du dernier périphérique. Causes : un périphérique est débranché, l'ordre des périphériques dans <code>DeviceSorting.txt</code> a changé, ou <code>g_nButtonsPerDevice</code> a changé après la création du key file. Rebranchez le périphérique, ou réaffectez ces lignes. La carte donne les numéros de ligne.</td></tr>
+  <tr><td><b>Unknown command(s)</b><br><code>unknown-callback</code></td><td><span class="sev e">Error</span></td><td>Le nom de la commande ne figure dans aucune liste BMS, aucun key file et aucun fichier de cockpit. En général une faute de frappe, ou une commande supprimée par une mise à jour de BMS. Corrigez le nom ou supprimez la ligne.</td></tr>
+  <tr><td><b>DX n (press/release) runs N commands at once</b><br><code>dx-duplicate</code></td><td><span class="sev r">Review</span></td><td>Un bouton et un événement (appui ou relâché) sont liés à des commandes différentes. C'est normal pour une macro. Sinon une ligne est un reste : supprimez-la.</td></tr>
+  <tr><td><b>Switch - a position has no command</b><br><code>switch-incomplete</code></td><td><span class="sev r">Review</span></td><td>Certaines positions d'un interrupteur physique sont affectées, d'autres non. Si la position manquante n'a pas de bouton à elle, affectez-la au <b>relâché</b> (<code>0x42</code>) d'un bouton voisin. Voir section 10.</td></tr>
+  <tr><td><b>Switch - toggle command on a button</b><br><code>switch-toggle</code></td><td><span class="sev r">Review</span></td><td>Une commande qui inverse un interrupteur est affectée à un bouton. Avec un interrupteur à position fixe, le cockpit et BMS peuvent se désynchroniser. Utilisez plutôt les positions explicites que la carte liste (par exemple PRI / SEC).</td></tr>
+  <tr><td><b>DeviceSorting.txt not found</b><br><code>no-devicesorting</code></td><td><span class="sev r">Review</span></td><td>Sans lui, les noms et les plages de périphériques ne peuvent pas être vérifiés. Lancez BMS une fois avec tous les périphériques branchés : BMS crée le fichier.</td></tr>
+  <tr><td><b>N devices share the GUID ...</b><br><code>same-guid</code></td><td><span class="sev r">Review</span></td><td>Deux périphériques du même modèle sont identiques pour BMS, leur ordre peut donc s'inverser d'une session à l'autre. Donnez à chaque carte son propre identifiant USB (Glass Forge ne sait pas le faire dans l'alpha.9).</td></tr>
+</table>
+<div class="note"><b>Bon à savoir.</b> Les vérifications d'interrupteurs ne regardent que la couche non shiftée. Un bouton shifté est une seconde fonction, pas l'interrupteur lui-même. Les constats sur les interrupteurs sont confrontés aux fichiers de cockpit de BMS : ils n'apparaissent donc que pour les interrupteurs, boutons rotatifs, leviers et sélecteurs physiques que BMS décrit.</div>
+
+<h2 id="cockpit" class="pb"><span class="n">5</span>La page Cockpit et l'apprentissage d'un interrupteur</h2>
+<p><b>Cockpit</b> est le premier onglet. Il montre le cockpit du F-16 ou du F-15C tel que BMS le dessine, découpé en panneaux, et vous dit pour chaque interrupteur si votre key file le contient déjà. De là, vous pouvez <b>apprendre</b> un interrupteur : vous le manœuvrez sur votre vrai cockpit et Glass Forge trouve les boutons tout seul.</p>
+<div class="note"><b>Les images viennent de votre installation BMS.</b> Glass Forge lit l'image de la planche dans <code>Docs\02 Aircraft Manuals &amp; Checklists\01 F-16\F-16 Cockpit Layouts</code> (dessin de Martin "Pegasus" Schmitt, xflight.de) et, pour le F-15C, dans <code>Docs\02 Aircraft Manuals &amp; Checklists\02 F-15C\F-15C Cockpit Layout</code> (dessin Falcon BMS), et ne les copie jamais. Si le dossier est absent, la page l'indique et rien d'autre n'est perdu. <b>Les captures d'écran de ce manuel montrent un dessin schématique neutre à la place de ces images</b> : sur votre PC, vous voyez la vraie planche.</div>
+
+<figure>
+<img src="../img/cockpit-full.png" alt="L'onglet Cockpit, vue Full">
+<figcaption><b>Figure 4.</b> L'onglet Cockpit, vue Full. À gauche : le choix de planche, les trois vues et la liste des panneaux. Au centre : le cockpit. À droite : le panneau ou l'interrupteur sélectionné, et Glass Forge.key.</figcaption>
+</figure>
+
+<h3>F-15C</h3>
+<p>Choisissez <b>F-15C</b> dans la liste des planches, et <b>BMS - Auto-F15ABCD.key</b> (ou votre propre key file F-15) dans <b>Key file</b> en haut. 54 panneaux et 163 interrupteurs sont placés sur la planche F-15C de BMS et fonctionnent comme ceux du F-16 : état, apprentissage, <b>Boards of this panel</b>. BMS signale son key file F-15 comme en cours de travail : certaines commandes de la planche n'y ont pas encore de ligne (ROLL RATIO, oxygène, anti-buée, boutons feu&hellip;) et ne sont pas affichées.</p>
+<h3>Planche et vues</h3>
+<ul>
+  <li><b>Cockpit layout</b> - les images de planche BMS trouvées dans votre installation : huit variantes (F-16A MLU, F-16A MLU (Belgium), F-16C Block 30, 30 (Greece), 40, 40 (OCU), 50, 50 (OCU)). Choisissez celle qui correspond à votre cockpit. Glass Forge retient le choix. Les panneaux et les interrupteurs suivent la variante.</li>
+  <li><span class="btn">Full</span> - tout le cockpit, chaque panneau entouré. Une étiquette apparaît quand vous pointez un panneau.</li>
+  <li><span class="btn">Panel</span> - un seul panneau, agrandi, chacun de ses interrupteurs entouré.</li>
+  <li><span class="btn">Mine</span> - seulement les panneaux qui ont au moins un interrupteur affecté ou appris.</li>
+  <li><b>Liste des panneaux</b> - une ligne par panneau avec <b>affectés / total</b>, par exemple <code>4/10</code> : combien de ses interrupteurs sont affectés dans le key file vérifié ou appris. Le compte est en ambre quand un interrupteur du panneau demande un coup d'œil.</li>
+</ul>
+<h3>Couleurs</h3>
+<table>
+  <tr><th style="width:26%">Couleur</th><th>Signification</th></tr>
+  <tr><td><b style="color:#1c8a58">Vert</b> - appris</td><td>Vous avez appris cet interrupteur sur votre cockpit et l'avez enregistré (voir plus bas).</td></tr>
+  <tr><td><b style="color:#2e7dd1">Bleu</b> - affecté</td><td>Chaque position de l'interrupteur a une commande dans le key file vérifié.</td></tr>
+  <tr><td><b style="color:#c97f0a">Ambre</b> - une position sans commande</td><td>Certaines positions sont affectées, d'autres non (le constat <code>switch-incomplete</code>).</td></tr>
+  <tr><td><b style="color:#c97f0a">Ambre</b> - commande bascule</td><td>L'interrupteur est affecté à une commande qui l'inverse (le constat <code>switch-toggle</code>).</td></tr>
+  <tr><td><b style="color:#5b6770">Gris</b> - non affecté</td><td>Aucune position de l'interrupteur n'a encore de commande.</td></tr>
+</table>
+<p>Un panneau prend la couleur de ses interrupteurs : vert quand tous sont faits, ambre quand l'un demande un coup d'œil, bleu quand certains sont affectés, gris sinon. Les couleurs viennent du key file choisi dans la liste <b>Key file</b>, comme pour la page Troubleshoot.</p>
+
+<h3>Cliquer un panneau, cliquer un interrupteur</h3>
+<p>Cliquez sur un panneau (sur l'image ou dans la liste) pour ouvrir la vue <b>Panel</b>. Cliquez sur un interrupteur pour voir, à droite, son nom, son état et <b>chaque position</b> avec le numéro de bouton BMS et la <b>ligne du key file</b> qui la commande, par exemple <code>BMS 584 line 1569</code>, avec <code>released</code> en plus quand la ligne est sur le relâché (<code>0x42</code>). Une position sans ligne affiche <b>no command</b> en ambre.</p>
+<figure>
+<img src="../img/cockpit-panel.png" alt="Vue Panel avec un interrupteur sélectionné">
+<figcaption><b>Figure 5.</b> Vue Panel du panneau du train d'atterrissage. L'interrupteur sélectionné (cadre blanc) est le LG Handle : UP est BMS 584 à la ligne 1569, DN est BMS 585 à la ligne 1570.</figcaption>
+</figure>
+<p><b>Boards of this panel</b> (en bas à droite, vue Panel, rien de sélectionné) : une carte par carte électronique qui porte un interrupteur du panneau, avec son numéro de périphérique BMS et sa plage de boutons, ses identifiants USB, son fichier FreeJoy le cas échéant, les axes que BMS utilise dessus (barre en direct et <b>Check direction</b>) et sa grille de boutons, en direct. Les boutons du panneau sont entourés de bleu ; survolez un carré pour voir sa broche (FreeJoy). Une carte apparaît dès qu'un interrupteur du panneau est affecté ou appris dessus et que la carte est branchée.</p>
+
+<h3>Learn this switch</h3>
+<p>Vous pouvez apprendre un interrupteur depuis l'onglet Cockpit (sélectionnez-le, cliquez sur <span class="btn p">Learn this switch</span>) ou depuis une carte Troubleshoot (<span class="btn">Learn this switch</span> à côté de <span class="btn">Mark as intended</span>) : la page saute alors à cet interrupteur dans l'onglet Cockpit. Vos cartes doivent être branchées.</p>
+<ol class="steps">
+  <li><b>Cliquez sur Learn this switch.</b> Le panneau de droite liste les positions de l'interrupteur et indique <b>Move the switch to &lt;POSITION&gt;</b>.</li>
+  <li><b>Manœuvrez le vrai interrupteur.</b> Glass Forge prend le bouton qu'il voit venir de vos cartes et l'affiche pour cette position : le nom de la carte et le numéro du bouton. Il demande ensuite la position suivante.</li>
+  <li><b>Déjà dans la première position ?</b> Un rotacteur (ou n'importe quel interrupteur) qui est déjà dans la position demandée en premier n'envoie rien tant qu'il ne bouge pas. Cliquez sur <b>It is already there</b>, puis tournez-le d'<b>un cran</b> vers la position suivante : Glass Forge prend en un seul mouvement le bouton que l'interrupteur quitte pour la première position et celui qu'il atteint pour la seconde. Faites ainsi plutôt que de l'éloigner puis de le ramener : les autres interrupteurs de votre cockpit maintenus dans une position ne sont jamais pris par erreur.</li>
+  <li><b>Une position qui n'appuie sur aucun bouton.</b> Le centre d'un interrupteur à 3 positions, ou le côté OFF d'un interrupteur à 2 positions, n'appuie souvent sur rien : le bouton est simplement relâché. Glass Forge le dit et vous demande de vérifier que l'interrupteur est dans cette position, puis de cliquer sur <span class="btn p">Next</span>. Cette position devient le <b>relâché</b> des autres. Un interrupteur à 2 positions utilise alors un bouton (ON sur l'appui, OFF sur le relâché) ; le centre d'un interrupteur à 3 positions utilise deux boutons (centre sur le relâché de l'un ou de l'autre).</li>
+  <li><b>Corriger une erreur.</b> <span class="btn">Back</span> revient d'une position, <span class="btn">Restart</span> recommence, <span class="btn">Cancel</span> quitte sans rien changer.</li>
+  <li><b>Lisez les avertissements.</b> Si un bouton que vous avez pressé est déjà utilisé par une autre commande de votre key file, Glass Forge vous avertit avec la commande et le numéro de ligne : les deux commandes se déclencheraient. Choisissez un autre bouton, ou supprimez cette ligne.</li>
+  <li><b>Cliquez sur Save</b> quand toutes les positions sont trouvées. Le résultat est conservé dans votre profil <b>avec la carte et le bouton</b> : il survit à un redémarrage, à une mise à jour et au déplacement du profil vers un autre PC. L'interrupteur devient vert. <b>forget</b> dans le cadre Glass Forge.key supprime un interrupteur appris.</li>
+</ol>
+<figure>
+<img src="../img/cockpit-learning.png" alt="Apprentissage de l'interrupteur EPU en cours">
+<figcaption><b>Figure 6.</b> Apprentissage d'un interrupteur à 3 positions. La position ON est faite ; le centre (NORM) n'appuie sur aucun bouton, Glass Forge vous demande donc de cliquer sur <b>Next</b>. Back, Restart et Cancel restent à l'écran.</figcaption>
+</figure>
+
+<figure>
+<svg viewBox="0 0 740 360" role="img" aria-label="Apprentissage d'un interrupteur à 3 positions sur deux boutons : UP appuie sur A, CENTRE relâche A et B, DOWN appuie sur B, et les quatre lignes de key file qui en résultent">
+  <defs>
+    <marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#12202e"/></marker>
+  </defs>
+  <g font-size="10.5" text-anchor="middle">
+    <!-- UP -->
+    <rect x="4" y="4" width="232" height="168" rx="9" fill="#f8fafb" stroke="#d5dce2"/>
+    <text x="120" y="26" font-size="12.5" font-weight="700" fill="#12202e">1. Passer sur UP</text>
+    <rect x="30" y="38" width="80" height="26" rx="5" fill="#2e7dd1"/><text x="70" y="55" fill="#fff" font-weight="700">A appuyé</text>
+    <rect x="130" y="38" width="80" height="26" rx="5" fill="#e4e9ed"/><text x="170" y="55" fill="#5b6770">B libre</text>
+    <line x1="70" y1="68" x2="70" y2="96" stroke="#12202e" stroke-width="1.5" marker-end="url(#a6)"/>
+    <text x="120" y="116" fill="#1d2730">Glass Forge voit</text>
+    <text x="120" y="132" font-weight="700" fill="#14704a">appui de A</text>
+    <text x="120" y="156" fill="#5b6770" font-size="10">UP = appui A</text>
+    <!-- CENTRE -->
+    <rect x="254" y="4" width="232" height="168" rx="9" fill="#f8fafb" stroke="#d5dce2"/>
+    <text x="370" y="26" font-size="12.5" font-weight="700" fill="#12202e">2. Passer sur CENTRE</text>
+    <rect x="280" y="38" width="80" height="26" rx="5" fill="#e4e9ed"/><text x="320" y="55" fill="#5b6770">A libre</text>
+    <rect x="380" y="38" width="80" height="26" rx="5" fill="#e4e9ed"/><text x="420" y="55" fill="#5b6770">B libre</text>
+    <line x1="370" y1="68" x2="370" y2="86" stroke="#12202e" stroke-width="1.5" marker-end="url(#a6)"/>
+    <text x="370" y="102" fill="#1d2730">Aucun bouton n'est appuyé :</text>
+    <text x="370" y="117" fill="#1d2730">vous confirmez la position</text>
+    <rect x="330" y="124" width="80" height="22" rx="11" fill="#2e7dd1"/><text x="370" y="139" fill="#fff" font-weight="700">Next</text>
+    <text x="370" y="162" fill="#5b6770" font-size="10">CENTRE = relâché A, relâché B</text>
+    <!-- DOWN -->
+    <rect x="504" y="4" width="232" height="168" rx="9" fill="#f8fafb" stroke="#d5dce2"/>
+    <text x="620" y="26" font-size="12.5" font-weight="700" fill="#12202e">3. Passer sur DOWN</text>
+    <rect x="530" y="38" width="80" height="26" rx="5" fill="#e4e9ed"/><text x="570" y="55" fill="#5b6770">A libre</text>
+    <rect x="630" y="38" width="80" height="26" rx="5" fill="#2e7dd1"/><text x="670" y="55" fill="#fff" font-weight="700">B appuyé</text>
+    <line x1="670" y1="68" x2="670" y2="96" stroke="#12202e" stroke-width="1.5" marker-end="url(#a6)"/>
+    <text x="620" y="116" fill="#1d2730">Glass Forge voit</text>
+    <text x="620" y="132" font-weight="700" fill="#14704a">appui de B</text>
+    <text x="620" y="156" fill="#5b6770" font-size="10">DOWN = appui B</text>
+  </g>
+  <line x1="370" y1="176" x2="370" y2="198" stroke="#12202e" stroke-width="2" marker-end="url(#a6)"/>
+  <text x="384" y="192" font-size="10.5" font-weight="700" fill="#12202e">Save</text>
+  <!-- key lines -->
+  <rect x="4" y="204" width="732" height="150" rx="9" fill="#12202e"/>
+  <text x="18" y="226" font-size="12" font-weight="700" fill="#fff">Lignes écrites dans Glass Forge.key (exemple : interrupteur EPU, boutons A = BMS 532, B = BMS 533)</text>
+  <g font-size="11" font-family="Consolas,'DejaVu Sans Mono',monospace" fill="#dfe8ef">
+    <text x="18" y="256">SimEpuOn&#160;&#160;&#160;532 -1 -2 0&#160;&#160;&#160;&#160;0x0 316</text>
+    <text x="18" y="278">SimEpuAuto 532 -1 -2 0x42 0x0 317</text>
+    <text x="18" y="300">SimEpuAuto 533 -1 -2 0x42 0x0 317</text>
+    <text x="18" y="322">SimEpuOff&#160;&#160;533 -1 -2 0&#160;&#160;&#160;&#160;0x0 316</text>
+  </g>
+  <g font-size="11" fill="#9fd0ff">
+    <text x="330" y="256">UP = appui de A (événement 0)</text>
+    <text x="330" y="278">CENTRE = relâché de A (événement 0x42)</text>
+    <text x="330" y="300">CENTRE = relâché de B (événement 0x42)</text>
+    <text x="330" y="322">DOWN = appui de B (événement 0)</text>
+  </g>
+  <text x="18" y="344" font-size="10" fill="#9fb3c4">Le dernier nombre est le son du cockpit, copié de la ligne du key file de la même commande.</text>
+</svg>
+<figcaption><b>Figure 7.</b> Ce que produit l'apprentissage d'un interrupteur à 3 positions sur deux boutons. Un interrupteur à 2 positions donne la même chose avec un seul bouton : ON est l'appui, OFF est le relâché. Comparez avec la figure 14 de la section 10.</figcaption>
+</figure>
+
+<h3>Glass Forge.key</h3>
+<p>Les interrupteurs appris vont dans <b>Glass Forge.key</b>, jamais dans votre propre key file. Glass Forge le construit à partir de votre key file (celui nommé dans le cadre, par exemple <code>BMS - Auto.key</code>) : toutes vos lignes sont conservées, les anciennes lignes des interrupteurs appris sont remplacées par les nouvelles. Le cadre de droite liste les interrupteurs appris.</p>
+<ol class="steps">
+  <li><b>Preview.</b> Cliquez sur <span class="btn">Preview Glass Forge.key</span>. Le cadre montre les <b>changements par rapport à votre propre key file</b> : lignes ajoutées en vert (<code>+</code>) et lignes supprimées en rouge (<code>-</code>). Rien n'est encore écrit.</li>
+  <li><b>Apply.</b> Cliquez sur <span class="btn p">Apply: write ...\User\Config\Glass Forge.key</span>. C'est le seul fichier que Glass Forge écrit dans votre dossier BMS. Si un Glass Forge.key existe déjà, il est <b>copié d'abord</b>. Votre propre key file n'est pas touché.</li>
+  <li><b>Choisissez-le dans BMS.</b> Lancez BMS, ouvrez <b>Setup &rsaquo; Controllers</b> et choisissez <b>Glass Forge</b> dans la liste des key files. BMS l'utilise dès lors.</li>
+  <li><b>Revenir en arrière.</b> Pour retrouver votre ancienne installation, choisissez à nouveau votre propre key file dans la même liste. Rien d'autre ne change.</li>
+</ol>
+<p>Les nouvelles lignes gardent les <b>sons du cockpit</b> de votre key file : un interrupteur appris claque dans le cockpit comme les autres.</p>
+<figure>
+<img src="../img/cockpit-preview.png" alt="Preview de Glass Forge.key avec les changements">
+<figcaption><b>Figure 8.</b> La Preview après l'apprentissage de deux interrupteurs. Seules les lignes des interrupteurs appris diffèrent de votre key file. Le bouton Apply indique le fichier qu'il va écrire.</figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 740 210" role="img" aria-label="Schéma : votre key file, Glass Forge.key, BMS Setup Controllers">
+  <defs>
+    <marker id="a7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#12202e"/></marker>
+  </defs>
+  <rect x="4" y="14" width="200" height="130" rx="10" fill="#f3f6f8" stroke="#12202e" stroke-width="1.5"/>
+  <text x="104" y="38" text-anchor="middle" font-size="12.5" font-weight="700" fill="#12202e">1. Votre key file</text>
+  <text x="104" y="56" text-anchor="middle" font-size="10" fill="#5b6770">BMS - Auto.key, ...</text>
+  <text x="104" y="86" text-anchor="middle" font-size="10.5" fill="#1d2730">Lecture seule.</text>
+  <text x="104" y="102" text-anchor="middle" font-size="10.5" fill="#1d2730">Jamais modifié.</text>
+  <rect x="44" y="114" width="120" height="20" rx="10" fill="#d9f0e5"/><text x="104" y="128" text-anchor="middle" font-size="10" font-weight="700" fill="#14704a">reste tel quel</text>
+  <line x1="206" y1="79" x2="258" y2="79" stroke="#12202e" stroke-width="2" marker-end="url(#a7)"/>
+  <text x="232" y="70" text-anchor="middle" font-size="9.5" fill="#5b6770">+ appris</text>
+  <rect x="260" y="14" width="220" height="130" rx="10" fill="#12202e"/>
+  <text x="370" y="38" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">2. Glass Forge.key</text>
+  <text x="370" y="56" text-anchor="middle" font-size="10" fill="#9fb3c4">User\Config</text>
+  <text x="370" y="84" text-anchor="middle" font-size="10.5" fill="#dfe8ef">Vos lignes + interrupteurs appris</text>
+  <text x="370" y="102" text-anchor="middle" font-size="10.5" fill="#dfe8ef">Preview, puis Apply</text>
+  <text x="370" y="124" text-anchor="middle" font-size="10" fill="#9fd0ff">copie précédente conservée</text>
+  <line x1="482" y1="79" x2="534" y2="79" stroke="#12202e" stroke-width="2" marker-end="url(#a7)"/>
+  <rect x="536" y="14" width="200" height="130" rx="10" fill="#eef5fc" stroke="#2e7dd1" stroke-width="1.5"/>
+  <text x="636" y="38" text-anchor="middle" font-size="12.5" font-weight="700" fill="#12202e">3. BMS Setup</text>
+  <text x="636" y="56" text-anchor="middle" font-size="10" fill="#5b6770">Controllers</text>
+  <text x="636" y="86" text-anchor="middle" font-size="10.5" fill="#1d2730">Choisir "Glass Forge"</text>
+  <text x="636" y="102" text-anchor="middle" font-size="10.5" fill="#1d2730">dans la liste des key files</text>
+  <text x="636" y="124" text-anchor="middle" font-size="10" fill="#2e7dd1">c'est vous qui choisissez, pas BMS</text>
+  <path d="M636 146 V190 H104 V146" fill="none" stroke="#2e7dd1" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a7)"/>
+  <text x="370" y="184" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7dd1">Retour à votre ancienne installation : rechoisissez votre propre key file</text>
+</svg>
+<figcaption><b>Figure 9.</b> De votre key file à BMS. Glass Forge.key est une copie avec vos interrupteurs appris ; BMS ne l'utilise que si vous le choisissez.</figcaption>
+</figure>
+<div class="tip"><b>Annuler.</b> <b>Settings &rsaquo; Files changed by Glass Forge</b> liste chaque fichier écrit par Glass Forge, avec <b>Restore</b> (ou <b>Remove</b> quand le fichier n'existait pas avant) et <b>Undo everything Glass Forge did</b>. Voir section 11.</div>
+
+<h2 id="screens" class="pb"><span class="n">6</span>Les pages Screens et Instruments</h2>
+<p><b>Screens</b> place les <b>écrans RTT</b> de BMS (les MFD, HUD, PFL, DED, RWR et HMS que BMS peut afficher dans leurs propres fenêtres) sur vos moniteurs. Elle dessine votre bureau Windows à l'échelle, montre où <code>RTTClient.ini</code> place chaque écran, et vous laisse les déplacer à la souris. Le résultat est écrit dans <code>Tools\RTTRemote\RTTClient.ini</code>, le fichier que lit le client RTT de BMS, et seulement quand vous cliquez sur <b>Apply</b>.</p>
+<figure>
+<img src="../img/screens.png" alt="L'onglet Screens">
+<figcaption><b>Figure 10.</b> L'onglet Screens avec cinq moniteurs. Les deux MFD sont dessinés là où RTTClient.ini les place, sur les moniteurs 2 et 4 ; MFDRIGHT vient d'être déplacé avec les touches fléchées. À droite : une carte par écran RTT.</figcaption>
+</figure>
+
+<h3>Le dessin</h3>
+<ul>
+  <li><b>Moniteurs</b> - chaque moniteur de Windows est un rectangle gris avec son numéro, sa taille en pixels et sa position sur le bureau ; le moniteur principal porte la mention <b>primary</b>. Les positions sont en pixels du bureau Windows, les mêmes nombres que dans <code>RTTClient.ini</code> et dans Helios, quelle que soit la mise à l'échelle de Windows.</li>
+  <li><b>Écrans RTT</b> - chaque écran que vous utilisez est un rectangle coloré avec son nom, sa position et sa taille. <b>Faites-le glisser</b> pour le déplacer ; <b>faites glisser un coin</b> pour le redimensionner. Cliquez dessus, puis les touches <kbd>&larr;</kbd> <kbd>&uarr;</kbd> <kbd>&rarr;</kbd> <kbd>&darr;</kbd> le déplacent de 1 pixel, de 10 pixels avec <kbd>Shift</kbd>. Chaque valeur est un nombre entier de pixels.</li>
+  <li>La ligne du haut nomme le <code>RTTClient.ini</code> utilisé et ce qu'il dit en dehors des écrans : sur ce PC ou en réseau (adresse du serveur et port), FPS, moteur de rendu, et <b>written by Helios</b> quand Helios a fait le fichier.</li>
+</ul>
+
+<h3>Les cartes des écrans RTT</h3>
+<table>
+  <tr><th style="width:30%">Élément</th><th>Ce qu'il fait</th></tr>
+  <tr><td><b>Use</b></td><td>Le client RTT affiche cet écran (<code>USE_MFDLEFT = 1</code>). Un écran non utilisé n'est pas dessiné.</td></tr>
+  <tr><td><b>X Y W H</b></td><td>Position et taille en pixels (<code>MFDLEFT_X</code>, <code>_Y</code>, <code>_W</code>, <code>_H</code>). Tapez une valeur, ou déplacez l'écran sur le dessin : les champs suivent.</td></tr>
+  <tr><td><b>On top</b></td><td>La fenêtre de l'écran reste au-dessus des autres (<code>MFDLEFT_ONTOP</code>).</td></tr>
+  <tr><td><b>Fit to monitor</b> 1, 2, ...</td><td>Donne à l'écran la taille et la place exactes de ce moniteur, et l'active. Pratique pour un MFD sur son propre petit écran.</td></tr>
+  <tr><td>"on monitor 2"</td><td>Le moniteur situé sous le centre de l'écran.</td></tr>
+</table>
+
+<h3>Export RTT dans BMS</h3>
+<p>Le client RTT n'affiche rien si BMS n'exporte pas les écrans : <code>set g_bExportRTTTextures 1</code>. Glass Forge lit <code>Falcon BMS.cfg</code> et <code>Falcon BMS User.cfg</code> comme BMS. Si la valeur n'est pas 1, une carte ambre le signale, et <b>Apply</b> ajoute aussi <code>set g_bExportRTTTextures 1</code> à <code>Falcon BMS User.cfg</code>, <b>au-dessus</b> de la ligne <code>LAUNCHER OVERRIDES BEGIN HERE</code>. Glass Forge n'écrit jamais sous cette ligne : elle appartient au launcher de BMS. Si le launcher lui-même met la valeur à 0 sous la ligne, c'est lui qui l'emporte ; la carte et la Preview vous disent d'activer aussi l'export RTT dans le launcher.</p>
+
+<h3>Preview, Apply, Export</h3>
+<ol class="steps">
+  <li><b>Preview.</b> Cliquez sur <span class="btn p">Preview</span>. Le panneau de droite montre, pour chaque fichier, les lignes qui vont changer : ancienne ligne en rouge (<code>-</code>), nouvelle ligne en vert (<code>+</code>), avec le numéro de ligne. Rien n'est encore écrit. Un changement sur le dessin efface la Preview : cliquez à nouveau dessus.</li>
+  <li><b>Apply.</b> Cliquez sur <span class="btn p">Apply: write RTTClient.ini</span>. Glass Forge copie d'abord le fichier actuel, puis écrit le nouveau. Relancez RTTClient (ou BMS) pour voir la nouvelle disposition.</li>
+  <li><b>Export seulement.</b> <span class="btn">Export RTTClient.ini only</span> télécharge le nouveau <code>RTTClient.ini</code> et n'écrit rien dans votre dossier BMS. Utilisez-le si vous laissez Helios responsable du fichier, ou pour voir le résultat d'abord ; copiez-le vous-même dans <code>Tools\RTTRemote</code> quand vous le voulez.</li>
+  <li><b>Recommencer.</b> <span class="btn">Discard my edits</span> relit <code>RTTClient.ini</code> et oublie ce que vous avez déplacé.</li>
+</ol>
+<figure>
+<img src="../img/screens-preview.png" alt="Preview de RTTClient.ini" style="max-width:300px">
+<figcaption><b>Figure 11.</b> La Preview après le déplacement de MFDRIGHT : seules ses lignes X et Y changent. La note ambre indique que Helios a écrit ce fichier. Le bouton Apply indique le fichier qu'il va écrire.</figcaption>
+</figure>
+<div class="note"><b>Glass Forge ne change que les lignes RTT ; les lignes de Helios et de BMS Glass sont conservées.</b> Chaque ligne de <code>RTTClient.ini</code> reste à sa place : l'en-tête Helios, les réglages (moteur de rendu, hôte, port, FPS&hellip;), les commentaires, le bloc <code># BMS-CPD</code> écrit par BMS Glass, les lignes vides et les fins de ligne Windows. Seuls les nombres des clés d'écran que vous avez modifiées sont remplacés, sur place. Une clé que le fichier n'a pas encore est ajoutée à la fin, sous une ligne <code># Glass Forge</code>, et seulement pour un écran que vous utilisez. Si rien n'a changé, rien n'est écrit.</div>
+<div class="warn"><b>Utilisateurs de Helios.</b> Helios écrit lui-même <code>RTTClient.ini</code>. Si Helios le réécrit plus tard, ses propres positions reviennent. Soit vous laissez Helios responsable (déplacez les viewports dans Helios, ou utilisez <b>Export</b> et copiez le fichier à la main), soit vous laissez Glass Forge placer les écrans RTT et vous ne laissez plus Helios écrire le fichier.</div>
+
+<h3>Import from Helios</h3>
+<p><span class="btn">Import from Helios&hellip;</span> ouvre un profil Helios (<code>.hpf</code>). Glass Forge le <b>lit</b> et ne change rien dans Helios. Il affiche :</p>
+<ul>
+  <li>ce qu'il a trouvé : les moniteurs du profil, ses viewports RTT (les viewports Helios <b>Falcon BMS RTT</b>) et ses instruments Falcon ;</li>
+  <li>ce qu'il n'importe <b>pas</b> : les autres contrôles par type (boutons poussoirs, panneaux, textes&hellip;), les liaisons et les images. Helios les garde ;</li>
+  <li>si les moniteurs du profil sont ceux que Windows a maintenant ;</li>
+  <li>pour chaque écran RTT, la position Helios à côté de celle de <code>RTTClient.ini</code>, et l'écart en pixels (par exemple <code>x &minus;4 &middot; y &minus;2 &middot; h +2 px</code>), ou <b>same</b>.</li>
+</ul>
+<p><span class="btn p">Use Helios positions</span> copie les positions, tailles et On top de Helios dans l'éditeur. Il n'écrit rien : cliquez sur Preview, puis Apply ou Export. Un écran désactivé dans <code>RTTClient.ini</code> reste désactivé ; cochez <b>Use</b> pour l'afficher.</p>
+<figure>
+<img src="../img/screens-helios.png" alt="Résultat d'un import Helios">
+<figcaption><b>Figure 12.</b> Un profil Helios importé. MFDRIGHT est à 535,2264 dans Helios et à 539,2266 dans RTTClient.ini : le fichier a été ajusté à la main après l'écriture par Helios. Les instruments Helios sont listés mais pas encore importés.</figcaption>
+</figure>
+<div class="tip"><b>Annuler.</b> Chaque Apply est listé dans <b>Settings &rsaquo; Files changed by Glass Forge</b> (« RTT layout from the Screens page », « g_bExportRTTTextures for RTT »). <b>Restore</b> remet un fichier ; <b>Undo everything Glass Forge did</b> remet tous les fichiers, octet pour octet. Voir section 11.</div>
+
+<h3>La page Instruments : la fenêtre RWR (alpha.10)</h3>
+<p>Activez <b>Instruments</b> sur l'écran d'accueil (<span class="btn">Modules</span> en haut), puis ouvrez l'onglet <b>Instruments</b>. Glass Forge lit la mémoire partagée de Falcon BMS (en lecture seule, comme BMS Glass ou Helios) et dessine le RWR du F-16 (azimuth indicator) dans sa propre fenêtre.</p>
+<ul>
+  <li>La ligne d'état indique si BMS est trouvé : &ldquo;Waiting for Falcon BMS&rdquo;, &ldquo;BMS is running: RWR power off&rdquo; ou &ldquo;BMS is flying: RWR on, n contact(s)&rdquo;. L'écran reste noir tant que le RWR n'est pas alimenté dans le cockpit.</li>
+  <li><b>Preview</b>, à droite, montre l'écran en direct, avec ou sans fenêtre.</li>
+  <li><b>Show the RWR window</b> l'ouvre. Choisissez l'écran, cliquez <b>Centre on it</b> ou tapez <b>Left</b>, <b>Top</b> et <b>Size</b> (un carré, en pixels du bureau Windows : l'écran principal commence à 0,0 ; un écran à sa gauche a des valeurs négatives), réglez <b>Brightness</b>, cliquez <b>Apply</b>.</li>
+  <li>La fenêtre n'a pas de bordure, reste au premier plan, n'a pas de bouton dans la barre des tâches et <b>ne prend jamais le focus</b> : un clic ou un toucher laisse le clavier et la souris à BMS.</li>
+  <li>Tant qu'elle est affichée, Glass Forge reste actif en fond (icône près de l'horloge), même sans page ouverte. Décochez l'option, ou désactivez le module, pour la fermer.</li>
+  <li>À placer de préférence sur un écran du cockpit qui n'est pas celui où BMS tourne en plein écran exclusif ; avec BMS en fenêtre sans bordure, elle peut aussi passer par-dessus BMS.</li>
+</ul>
+<p>Symboles comme dans le F-16 : étiquettes des menaces selon leur relèvement, plus près du centre quand elles sont plus létales, un losange autour de la menace prioritaire, un chapeau au-dessus des menaces aériennes, un chevron sous les nouvelles, un cercle autour d'une menace qui guide un missile, clignotant au tir. Rien n'est écrit dans votre dossier BMS.</p>
+
+<h2 id="inputs" class="pb"><span class="n">7</span>La page Inputs</h2>
+<p>Cliquez sur <b>Inputs</b> dans la barre du haut. Basculez un interrupteur ou appuyez sur un bouton de votre cockpit : Glass Forge montre aussitôt ce que BMS va voir. Vos cartes continuent de fonctionner dans BMS et Helios en même temps ; Glass Forge ne fait qu'écouter.</p>
+<figure><img src="../img/inputs.png" alt="La page Inputs"><figcaption><b>Figure.</b> La page Inputs : les problèmes matériels en haut, la liste en direct dessous, vos cartes à droite.</figcaption></figure>
+<h3>Live list</h3>
+<p>Une ligne par appui et par relâché : la carte, le numéro de bouton (comme le compte Windows, à partir de 1), le <b>numéro BMS</b> (rang du périphérique dans <code>DeviceSorting.txt</code> &times; <code>g_nButtonsPerDevice</code> + bouton) et chaque commande du key file qu'il déclenche, avec son numéro de ligne. Un appui sans commande est affiché en ambre. Un relâché sans commande est normal pour un bouton poussoir, mais un interrupteur à position fixe en a besoin (section 10).</p>
+<h3>Your boards</h3>
+<ul>
+<li>Chaque carte affiche son rang de périphérique BMS et sa plage de boutons, ses identifiants USB, et une grille de ses boutons qui s'allume en direct. Les boutons au-delà de <code>g_nButtonsPerDevice</code> sont rouges : BMS ne peut pas les voir.</li>
+<li><b>Nommez vos cartes</b> (« Console gauche »). Glass Forge reconnaît une carte à son numéro de série USB ou, sans numéro, à son modèle et à son port USB. Débranchez-la et rebranchez-la : elle garde son nom. Les cartes déjà vues et non branchées sont listées plus bas.</li>
+<li>Deux cartes identiques (même modèle) sont signalées : BMS peut les numéroter dans un ordre ou dans l'autre.</li>
+</ul>
+<h3>Problèmes matériels</h3>
+<table>
+<tr><th>Problème</th><th>Ce que cela signifie</th></tr>
+<tr><td>Bounces</td><td>Un appui de moins de 20 ms : rebond de contact ou interrupteur usé. Un interrupteur à position fixe qui rebondit peut laisser BMS dans la mauvaise position.</td></tr>
+<tr><td>Chatters</td><td>6 changements ou plus en 400 ms : un fil lâche, une masse manquante ou un interrupteur défectueux.</td></tr>
+<tr><td>Disconnected</td><td>La carte a quitté le bus USB : câble, hub non alimenté, ou carte qui redémarre.</td></tr>
+<tr><td>Beyond g_nButtonsPerDevice</td><td>La carte a plus de boutons que BMS n'en lit par périphérique.</td></tr>
+<tr><td>Not known to BMS</td><td>La carte n'est pas encore dans <code>DeviceSorting.txt</code> : lancez BMS une fois avec elle branchée.</td></tr>
+</table>
+<h3>Axes</h3>
+<p>Sous les problèmes, une barre par axe de chaque carte, qui bouge en direct, <b>comme BMS le lit</b>. Glass Forge nomme chaque axe d'après <code>User\Config\axismapping.dat</code> (écrit par BMS ou par l'Alternative Launcher) : « Throttle », « Antenna Elevation », « HUD Brightness »&hellip; Quand l'Alternative Launcher garde un fichier pour la carte, ses cases <b>Invert</b> sont appliquées à la barre. Les axes que BMS n'utilise pas sont repliés sous « not used by BMS ». La ligne claire sous une barre est la course vue jusqu'ici. <b>Reset</b> l'oublie.</p>
+<p>Tout cela est en lecture seule : Glass Forge n'écrit jamais <code>axismapping.dat</code> ni aucun fichier de l'Alternative Launcher. Pour changer un axe, utilisez le launcher.</p>
+<table>
+<tr><th>Problème</th><th>Ce que cela signifie</th></tr>
+<tr><td>Noisy</td><td>La valeur oscille de quelques pour cent, plusieurs fois par seconde, sans que rien ne la bouge. Un potentiomètre sale ou usé, ou un fil lâche. Une main posée sur le manche peut donner la même chose : il n'est affiché qu'après deux salves. Une zone morte dans le launcher masque le petit bruit.</td></tr>
+<tr><td>Never reaches 0 % / 100 %</td><td>Affiché une fois que l'axe a parcouru presque toute sa plage. Poussez-le en butée ; s'il y est déjà, calibrez la carte dans Windows (Set up USB game controllers) ou réglez le capteur.</td></tr>
+<tr><td>Sudden jump</td><td>La valeur a sauté d'un quart de sa plage ou plus en quelques millisecondes : plus vite qu'une main. Une piste usée, un mauvais contact ou un fil lâche.</td></tr>
+<tr><td>Reversed</td><td>Cliquez sur <b>Check direction</b> sur un axe et faites ce qu'il demande (tirer le manche en arrière, pleine post-combustion&hellip;). BMS doit y lire 100 %. S'il lit 0 %, cochez ou décochez <b>Invert</b> pour cet axe dans l'Alternative Launcher. Pour les boutons rotatifs, molettes et freins, Glass Forge montre seulement ce que BMS lit au maximum.</td></tr>
+</table>
+<h3>Virtual controls (vJoy)</h3>
+<p>Certains contrôles demandent plus qu'un simple bouton : un potentiomètre lu comme les crans d'un bouton rotatif, un interrupteur en bout de potentiomètre, un appui court et un appui long du même bouton, un bouton qui envoie une touche. Joystick Gremlin le fait via <b>vJoy</b>, un joystick virtuel gratuit. Glass Forge sait le faire aussi.</p>
+<ul>
+<li><b>Import Joystick Gremlin profile&hellip;</b> lit votre <code>.xml</code> Gremlin. Dites à quelle carte correspond chaque périphérique Gremlin : choisissez-la dans la liste, ou cliquez sur <b>Identify</b> et appuyez sur un bouton quelconque de la carte. Deux cartes de même nom (deux Arduino Leonardo) doivent être identifiées. <b>Save the rules</b>.</li>
+<li>Chaque règle est affichée sur sa carte : « 9 steps, turned up: vJoy 121, turned down: vJoy 120 ». Une règle qui ne peut jamais se déclencher est signalée.</li>
+<li>Glass Forge vérifie votre key file : un bouton vJoy que les règles pressent mais qu'aucune ligne ne lit est listé, car BMS ne ferait rien avec lui.</li>
+<li><b>Run the rules</b> pilote le périphérique vJoy. Rien ne tourne avant. Tant que Joystick Gremlin tient le périphérique vJoy, Glass Forge le dit et n'envoie rien : fermez d'abord Gremlin, ou choisissez un autre périphérique vJoy. Pendant que les règles tournent, Glass Forge reste lancé après la fermeture de la page ; rouvrez-la (double-clic sur l'exe) pour <b>Stop</b> ou <b>Quit</b>.</li>
+</ul>
+<p>Glass Forge n'installe aucun pilote : les règles ont besoin de vJoy, installé par vous (les utilisateurs de Joystick Gremlin l'ont déjà).</p>
+<h3>FreeJoy boards</h3>
+<p>Les cartes FreeJoy (STM32 &ldquo;Blue Pill&rdquo;, firmware FreeJoy) se configurent avec le FreeJoy Configurator, qui enregistre la configuration de chaque carte dans un fichier <code>.cfg</code>. Glass Forge lit ces fichiers pour vous dire <b>à quelle broche chaque bouton est câblé</b>.</p>
+<ul>
+<li><b>Import FreeJoy .cfg&hellip;</b> : choisissez les fichiers enregistrés par le configurateur (plusieurs à la fois, c'est possible). Chaque fichier est lié à sa carte par son identifiant USB (chaque carte FreeJoy d'un cockpit a en général son propre PID). Si deux cartes ont le même identifiant, ou si la carte n'est pas branchée, choisissez-la dans la liste <b>Board</b>.</li>
+<li>Chaque fichier affiche la version du firmware, le nombre de boutons et d'axes, et <b>Buttons and axes</b> : pour chaque bouton du joystick, d'où il vient (<i>pin B12 (to GND)</i>, <i>matrix A3 &times; B5</i>, <i>shift register 1, input 7</i>, <i>Z axis, zone 2</i>) et son type (bouton, interrupteur à bascule, encodeur, POV&hellip;).</li>
+<li>La broche s'affiche ensuite partout : dans la liste <b>Live</b> (&ldquo;button 50 pressed &middot; pin A9 (to GND)&rdquo;), sur chaque carré de la grille de la carte (survolez-le), et sur la page <b>Cockpit</b> à côté du numéro BMS de chaque position d'interrupteur. Un interrupteur qui ne fait rien dans BMS peut être suivi jusqu'au fil.</li>
+<li>Les fichiers sont conservés dans votre profil : ils le suivent sur un autre PC. <b>remove</b> oublie un fichier dans Glass Forge ; le fichier sur votre disque n'est pas touché.</li>
+</ul>
+<p>Lecture seule : rien n'est envoyé aux cartes. Glass Forge ne lit pas la configuration dans la carte elle-même : le firmware FreeJoy cesse d'envoyer les boutons pendant 2 secondes à chaque lecture de sa configuration, ce qu'un cockpit en vol ne doit pas subir. Tenez à jour le <code>.cfg</code> de chaque carte quand vous la modifiez dans le configurateur, et réimportez-le (il remplace l'ancien).</p>
+<p><b>Clear</b> vide la liste et les problèmes. Un interrupteur déjà sur ON au démarrage de Glass Forge n'apparaît que lorsqu'il bouge, ou quand sa carte envoie son premier rapport.</p>
+<h2 id="boards" class="pb"><span class="n">8</span>Vos cartes et l'import de leurs configurations</h2>
+<p>Les cartes d'un cockpit parlent au PC de deux façons. Glass Forge gère les deux et, pour chaque type, sait lire le fichier qu'enregistre le logiciel de la carte. Il ne fait que <b>lire</b> : aucune carte, aucun fichier de configuration et aucun autre programme n'est jamais modifié.</p>
+<table>
+<tr><th>Type</th><th>Exemples</th><th>Ce qu'envoie chaque interrupteur</th><th>Ce que fait Glass Forge</th></tr>
+<tr><td><b>Manette</b> (joystick)</td><td>FreeJoy, Arduino Leonardo / Pro Micro, Leo Bodnar, Thrustmaster Cougar et Warthog, cadres MFD, <b>PoKeys en mode joystick</b></td><td>un bouton de manette ; BMS le numérote d'après <code>DeviceSorting.txt</code> (section 9)</td><td>l'affiche en direct, l'apprend dans <code>Glass Forge.key</code>, détecte rebonds et déconnexions, montre la broche FreeJoy</td></tr>
+<tr><td><b>Clavier</b></td><td><b>PoKeys en mode clavier</b>, <b>IOCards</b> (OpenCockpits) via <b>SIOC + Lo_IOCP</b>, encodeurs clavier (I-PAC, X-keys&hellip;)</td><td>une touche, par exemple Ctrl+Alt+A ; BMS exécute la commande que votre key file donne à cette touche</td><td>lit la touche (jamais interceptée : BMS la reçoit toujours), retrouve sa commande dans votre key file, l'affiche en direct et sur le cockpit, apprend l'interrupteur, signale les touches qui ne mènent à rien</td></tr>
+</table>
+<h3>Cartes de type clavier : comment Glass Forge les voit</h3>
+<ul>
+  <li><b>Live</b> (page Inputs) : chaque touche s'affiche « <i>carte</i> · key Ctrl+Alt+A » avec la commande de votre key file, ou « No command in the key file ». Quand une configuration importée envoie cette touche, son entrée apparaît en jaune (« SIOC input 5 on », « PoKeys57U pin 12 press »).</li>
+  <li><b>Quelle carte</b> : une PoKeys en mode clavier est un clavier USB à part entière et apparaît sous son nom. <b>SIOC et Lo_IOCP</b> tapent les touches depuis un programme : elles apparaissent comme « keys sent by a program (SIOC/Lo_IOCP…) ». Le clavier du PC apparaît aussi : les touches que vous tapez vous-même sont expliquées de la même façon.</li>
+  <li><b>Page Cockpit</b> : une position dont la commande est atteinte par une touche d'une configuration importée (ou une touche apprise) compte comme reliée et affiche « key Ctrl+Alt+A (SIOC input 5 on) ».</li>
+  <li><b>Apprentissage</b> : cliquez un interrupteur, <b>Learn this switch</b>, puis bougez-le simplement sur votre cockpit. Dès qu'une touche arrive à la place d'un bouton, le panneau indique <b>Keystrokes</b> et prend une touche par position. Une position dont la touche mène à une autre commande, ou à rien, est signalée en orange avec la ligne à corriger. <b>Save</b> garde le résultat dans votre profil ; rien n'est écrit, puisque votre key file relie déjà ces touches.</li>
+  <li>Les touches de menu radio du key file (RadioMessageSend, OTWRadioMenuStep&hellip;) sont ignorées : elles ne servent que quand un menu radio est ouvert.</li>
+  <li>Limites : les <b>macros</b> PoKeys ne sont pas enregistrées dans le fichier <code>.pkc</code> (seulement leur nom), elles ne peuvent donc pas être suivies ; les matrices clavier et les réglages analogique-vers-touche des PoKeys ne sont pas encore décodés. Les combinaisons en deux temps du key file ne sont pas utilisées.</li>
+</ul>
+<h3>Importer les fichiers de configuration</h3>
+<p>Chaque import garde une copie du fichier dans votre profil (elle vous suit sur un autre PC), et l'original sur votre disque n'est jamais touché. Importer à nouveau le même fichier remplace l'ancienne copie ; <b>remove</b> l'oublie.</p>
+<table>
+<tr><th>Carte / programme</th><th>Fichier à importer</th><th>Où dans Glass Forge</th><th>Ce que vous obtenez</th></tr>
+<tr><td><b>FreeJoy</b></td><td>le <code>.cfg</code> enregistré par le FreeJoy Configurator (lire la carte, puis <b>Save to file</b>)</td><td><b>Inputs</b> › <b>FreeJoy boards</b> › <b>Import FreeJoy .cfg&hellip;</b> (module FreeJoy)</td><td>la broche et le type de chaque bouton, en direct, sur la grille de la carte et sur le cockpit (section 7)</td></tr>
+<tr><td><b>PoKeys</b></td><td>le <code>.pkc</code> enregistré par le logiciel PoKeys (<b>File › Save</b>), un par carte ; le logiciel garde aussi la dernière dans <code>%LOCALAPPDATA%\PoKeys\backup1.pkc</code></td><td><b>Inputs</b> › <b>Keyboard boards</b> › <b>Import SIOC script or PoKeys file&hellip;</b></td><td>pour chaque broche : la touche envoyée à l'appui, au relâchement ou tant qu'elle est active (ou son bouton joystick), et la commande atteinte dans votre key file</td></tr>
+<tr><td><b>IOCards avec SIOC</b></td><td>le script SIOC en texte (<code>.txt</code> écrit par Config_SIOC, par exemple <code>Falcon.txt</code>). <code>sioc.ini</code> (ligne <code>Config_File=</code>) indique quel script SIOC utilise ; importez le <code>.txt</code> de celui-là</td><td>même bouton que pour PoKeys</td><td>pour chaque entrée IOCard et chaque état (on/off) : la touche envoyée par Lo_IOCP et sa commande. Les erreurs sont signalées : valeur écrite dans une autre variable que 999 (jamais envoyée), comparaison au lieu d'une affectation, touche inconnue de votre key file</td></tr>
+<tr><td><b>Joystick Gremlin</b></td><td>le profil <code>.xml</code></td><td><b>Inputs</b> › <b>Virtual controls</b> › <b>Import Joystick Gremlin profile&hellip;</b> (module Virtual controls)</td><td>des règles que Glass Forge peut faire tourner à la place de Gremlin (section 7)</td></tr>
+<tr><td><b>Helios</b></td><td>le profil <code>.hpf</code></td><td><b>Screens</b> › <b>Import from Helios&hellip;</b> (module Screens and RTT)</td><td>la place de chaque écran exporté, à reprendre dans <code>RTTClient.ini</code> avec Preview et Apply (section 6)</td></tr>
+</table>
+<p>Après un import, ouvrez <b>Buttons and axes</b> / <b>Inputs</b> sur la carte : chaque ligne dit ce qu'elle atteint ; les lignes en orange sont à regarder. Vérifiez ensuite les interrupteurs sur la page <b>Cockpit</b>.</p>
+
+<h2 id="numbering" class="pb"><span class="n">9</span>Numérotation des boutons DX</h2>
+<p>BMS donne à chaque bouton DirectX un numéro unique. Ce numéro dépend du périphérique et de deux réglages de <code>Falcon BMS User.cfg</code>.</p>
+<ul>
+  <li><code>g_nButtonsPerDevice</code> - combien de numéros reçoit chaque périphérique. Le périphérique <i>i</i> (compté à partir de 0, dans l'ordre de <code>DeviceSorting.txt</code>) possède de <code>i x N</code> à <code>i x N + N - 1</code>.</li>
+  <li><code>g_nHotasPinkyShiftMagnitude</code> - le décalage ajouté quand le shift de l'auriculaire est maintenu. Il doit valoir au moins <b>périphériques x N</b>.</li>
+</ul>
+<p>La figure utilise <b>6 périphériques x 128 boutons</b> et un shift de <b>768</b>. Si vous ne définissez pas les deux valeurs, BMS utilise 32 et 256, et Glass Forge suppose les mêmes.</p>
+
+<figure>
+<svg viewBox="0 0 740 330" role="img" aria-label="Numérotation DX avec six périphériques de 128 boutons et une couche shift de 768, plus un exemple de recouvrement">
+  <g font-size="10">
+    <!-- scale: 0..1536 -> x 40..720 => 0.4427 px/unit -->
+    <text x="0" y="18" font-size="12" font-weight="700" fill="#12202e">Correct : shift 768 = 6 x 128</text>
+    <text x="0" y="52" fill="#5b6770" font-size="10">Base</text>
+    <!-- base row y=36..66 -->
+    <g stroke="#fff" stroke-width="1.5">
+      <rect x="40" y="36" width="56.7" height="30" fill="#2e7dd1"/>
+      <rect x="96.7" y="36" width="56.7" height="30" fill="#12202e"/>
+      <rect x="153.4" y="36" width="56.7" height="30" fill="#2e7dd1"/>
+      <rect x="210.1" y="36" width="56.7" height="30" fill="#12202e"/>
+      <rect x="266.8" y="36" width="56.7" height="30" fill="#2e7dd1"/>
+      <rect x="323.5" y="36" width="56.7" height="30" fill="#12202e"/>
+    </g>
+    <g fill="#fff" font-size="10" text-anchor="middle" font-weight="600">
+      <text x="68.3" y="55">Dev 1</text><text x="125" y="55">Dev 2</text><text x="181.7" y="55">Dev 3</text><text x="238.4" y="55">Dev 4</text><text x="295.1" y="55">Dev 5</text><text x="351.8" y="55">Dev 6</text>
+    </g>
+    <text x="0" y="96" fill="#5b6770">+768</text>
+    <g stroke="#fff" stroke-width="1.5">
+      <rect x="380.2" y="80" width="56.7" height="30" fill="#8db9e6"/>
+      <rect x="436.9" y="80" width="56.7" height="30" fill="#7a8b99"/>
+      <rect x="493.6" y="80" width="56.7" height="30" fill="#8db9e6"/>
+      <rect x="550.3" y="80" width="56.7" height="30" fill="#7a8b99"/>
+      <rect x="607" y="80" width="56.7" height="30" fill="#8db9e6"/>
+      <rect x="663.7" y="80" width="56.7" height="30" fill="#7a8b99"/>
+    </g>
+    <g fill="#fff" font-size="10" text-anchor="middle" font-weight="600">
+      <text x="408.5" y="99">Dev 1+</text><text x="465.2" y="99">Dev 2+</text><text x="521.9" y="99">Dev 3+</text><text x="578.6" y="99">Dev 4+</text><text x="635.3" y="99">Dev 5+</text><text x="692" y="99">Dev 6+</text>
+    </g>
+    <!-- axis -->
+    <line x1="40" y1="122" x2="720" y2="122" stroke="#5b6770"/>
+    <g fill="#1d2730" text-anchor="middle" font-size="9.5">
+      <line x1="40" y1="118" x2="40" y2="126" stroke="#5b6770"/><text x="40" y="138">0</text>
+      <line x1="153.4" y1="118" x2="153.4" y2="126" stroke="#5b6770"/><text x="153.4" y="138">256</text>
+      <line x1="266.8" y1="118" x2="266.8" y2="126" stroke="#5b6770"/><text x="266.8" y="138">512</text>
+      <line x1="380.2" y1="118" x2="380.2" y2="126" stroke="#5b6770"/><text x="380.2" y="138" font-weight="700" fill="#2e7dd1">768</text>
+      <line x1="493.6" y1="118" x2="493.6" y2="126" stroke="#5b6770"/><text x="493.6" y="138">1024</text>
+      <line x1="607" y1="118" x2="607" y2="126" stroke="#5b6770"/><text x="607" y="138">1280</text>
+      <line x1="720" y1="118" x2="720" y2="126" stroke="#5b6770"/><text x="716" y="138">1535</text>
+    </g>
+    <text x="210" y="154" text-anchor="middle" fill="#1d2730" font-size="10.5">Non shifté : 0 à 767</text>
+    <text x="550" y="154" text-anchor="middle" fill="#1d2730" font-size="10.5">Shifté : 768 à 1535 (bouton + 768)</text>
+
+    <!-- bad example -->
+    <text x="0" y="190" font-size="12" font-weight="700" fill="#a82a2a">Faux : shift 256 avec 6 x 128 = 768 numéros</text>
+    <text x="0" y="222" fill="#5b6770">Base</text>
+    <g stroke="#fff" stroke-width="1.5">
+      <rect x="40" y="206" width="56.7" height="30" fill="#2e7dd1"/>
+      <rect x="96.7" y="206" width="56.7" height="30" fill="#12202e"/>
+      <rect x="153.4" y="206" width="56.7" height="30" fill="#2e7dd1"/>
+      <rect x="210.1" y="206" width="56.7" height="30" fill="#12202e"/>
+      <rect x="266.8" y="206" width="56.7" height="30" fill="#2e7dd1"/>
+      <rect x="323.5" y="206" width="56.7" height="30" fill="#12202e"/>
+    </g>
+    <g fill="#fff" font-size="10" text-anchor="middle" font-weight="600">
+      <text x="68.3" y="225">Dev 1</text><text x="125" y="225">Dev 2</text><text x="181.7" y="225">Dev 3</text><text x="238.4" y="225">Dev 4</text><text x="295.1" y="225">Dev 5</text><text x="351.8" y="225">Dev 6</text>
+    </g>
+    <text x="0" y="266" fill="#5b6770">+256</text>
+    <g stroke="#fff" stroke-width="1.5">
+      <rect x="153.4" y="250" width="56.7" height="30" fill="#e07a7a"/>
+      <rect x="210.1" y="250" width="56.7" height="30" fill="#c95b5b"/>
+      <rect x="266.8" y="250" width="56.7" height="30" fill="#e07a7a"/>
+      <rect x="323.5" y="250" width="56.7" height="30" fill="#c95b5b"/>
+      <rect x="380.2" y="250" width="56.7" height="30" fill="#e07a7a"/>
+      <rect x="436.9" y="250" width="56.7" height="30" fill="#c95b5b"/>
+    </g>
+    <g fill="#fff" font-size="10" text-anchor="middle" font-weight="600">
+      <text x="181.7" y="269">Dev 1+</text><text x="238.4" y="269">Dev 2+</text><text x="295.1" y="269">Dev 3+</text><text x="352" y="269">Dev 4+</text><text x="408.5" y="269">Dev 5+</text><text x="465" y="269">Dev 6+</text>
+    </g>
+    <rect x="153.4" y="202" width="226.8" height="82" rx="4" fill="none" stroke="#cc3b3b" stroke-width="2" stroke-dasharray="5 3"/>
+    <text x="266" y="302" text-anchor="middle" fill="#a82a2a" font-size="10.5" font-weight="700">Dev 1 shifté (256-383) = Dev 3 non shifté. BMS ne peut pas les distinguer.</text>
+    <text x="266" y="318" text-anchor="middle" fill="#a82a2a" font-size="10.5">Règle : le shift doit valoir au moins périphériques x boutons par périphérique (ici 768).</text>
+  </g>
+</svg>
+<figcaption><b>Figure 13.</b> Chaque rectangle est le bloc de 128 numéros d'un périphérique. La couche shiftée répète les blocs, décalés vers le haut de la valeur du shift. Un recouvrement donne deux sens à un même numéro.</figcaption>
+</figure>
+<div class="tip"><b>Comment Glass Forge l'utilise.</b> Le panneau de droite de la page principale affiche la plage de chaque périphérique, par exemple <code>384-511</code> pour le périphérique 4. Pour trouver à quel périphérique physique appartient une ligne DX, divisez le numéro de bouton par <code>g_nButtonsPerDevice</code> (après avoir soustrait le shift si le numéro lui est égal ou supérieur).</div>
+<p>Glass Forge lit l'ordre des périphériques dans <code>DeviceSorting.txt</code>. Ce fichier liste un <b>modèle</b> (un GUID de produit), pas un exemplaire. BMS ne peut pas distinguer deux cartes identiques : c'est le constat <code>same-guid</code>.</p>
+
+<h2 id="switches"><span class="n">10</span>Les interrupteurs et le relâché 0x42</h2>
+<p>Une ligne DX a un événement. L'événement <code>0</code> veut dire « bouton appuyé ». L'événement <code>0x42</code> veut dire « bouton relâché ». Un key file peut lancer une commande à l'appui et une autre au relâché. C'est ainsi qu'un interrupteur à position fixe obtient ses positions avec peu de boutons.</p>
+
+<figure>
+<svg viewBox="0 0 740 400" role="img" aria-label="Un interrupteur à 2 positions sur un bouton et un interrupteur à 3 positions sur deux boutons, avec les événements d'appui et de relâché">
+  <defs>
+    <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#12202e"/></marker>
+  </defs>
+  <!-- Panel A -->
+  <rect x="2" y="2" width="736" height="176" rx="10" fill="#f8fafb" stroke="#d5dce2"/>
+  <text x="16" y="26" font-size="13" font-weight="700" fill="#12202e">A. Deux positions sur UN bouton</text>
+  <text x="16" y="44" font-size="10.5" fill="#5b6770">L'interrupteur est câblé de sorte que le bouton reste appuyé tant que l'interrupteur est sur ON.</text>
+  <text x="16" y="84" font-size="10.5" fill="#1d2730" font-weight="600">État du bouton</text>
+  <polyline points="120,110 120,110 230,110 230,70 400,70 400,110 560,110" fill="none" stroke="#2e7dd1" stroke-width="3"/>
+  <text x="124" y="126" font-size="10" fill="#5b6770">relâché</text>
+  <text x="270" y="64" font-size="10" fill="#5b6770">appuyé (maintenu)</text>
+  <line x1="230" y1="52" x2="230" y2="150" stroke="#1c8a58" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="400" y1="52" x2="400" y2="150" stroke="#cc3b3b" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <rect x="150" y="136" width="160" height="34" rx="6" fill="#d9f0e5"/>
+  <text x="230" y="150" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14704a">Appui, événement 0</text>
+  <text x="230" y="164" text-anchor="middle" font-size="10" fill="#14704a">lance la commande ON</text>
+  <rect x="320" y="136" width="160" height="34" rx="6" fill="#f9dede"/>
+  <text x="400" y="150" text-anchor="middle" font-size="10.5" font-weight="700" fill="#a82a2a">Relâché, événement 0x42</text>
+  <text x="400" y="164" text-anchor="middle" font-size="10" fill="#a82a2a">lance la commande OFF</text>
+  <!-- toggle icon -->
+  <g transform="translate(610,52)">
+    <rect x="0" y="0" width="100" height="100" rx="8" fill="#fff" stroke="#12202e" stroke-width="1.5"/>
+    <text x="50" y="18" text-anchor="middle" font-size="10" font-weight="700" fill="#12202e">Lignes du key file</text>
+    <text x="8" y="44" font-size="9" font-family="Consolas,monospace" fill="#14704a">ON  btn  event 0</text>
+    <text x="8" y="62" font-size="9" font-family="Consolas,monospace" fill="#a82a2a">OFF btn  event 0x42</text>
+    <text x="50" y="90" text-anchor="middle" font-size="9" fill="#5b6770">même numéro de bouton</text>
+  </g>
+
+  <!-- Panel B -->
+  <rect x="2" y="190" width="736" height="206" rx="10" fill="#f8fafb" stroke="#d5dce2"/>
+  <text x="16" y="214" font-size="13" font-weight="700" fill="#12202e">B. Trois positions sur DEUX boutons (ON-OFF-ON)</text>
+  <text x="16" y="232" font-size="10.5" fill="#5b6770">Haut maintient le bouton A. Bas maintient le bouton B. Au centre, les deux sont libres.</text>
+  <!-- three columns -->
+  <g font-size="10.5" text-anchor="middle">
+    <!-- UP -->
+    <rect x="20" y="246" width="210" height="140" rx="8" fill="#fff" stroke="#d5dce2"/>
+    <text x="125" y="266" font-weight="700" fill="#12202e" font-size="12">Interrupteur UP</text>
+    <rect x="45" y="278" width="70" height="24" rx="5" fill="#2e7dd1"/><text x="80" y="294" fill="#fff" font-weight="700">A maintenu</text>
+    <rect x="135" y="278" width="70" height="24" rx="5" fill="#e4e9ed"/><text x="170" y="294" fill="#5b6770">B libre</text>
+    <line x1="80" y1="304" x2="80" y2="326" stroke="#12202e" stroke-width="1.5" marker-end="url(#a3)"/>
+    <text x="125" y="346" fill="#1d2730">Appui de A</text>
+    <text x="125" y="364" font-weight="700" fill="#14704a">lance la commande UP</text>
+    <!-- CENTER -->
+    <rect x="260" y="246" width="210" height="140" rx="8" fill="#fff" stroke="#d5dce2"/>
+    <text x="365" y="266" font-weight="700" fill="#12202e" font-size="12">Interrupteur CENTRE</text>
+    <rect x="285" y="278" width="70" height="24" rx="5" fill="#e4e9ed"/><text x="320" y="294" fill="#5b6770">A libre</text>
+    <rect x="375" y="278" width="70" height="24" rx="5" fill="#e4e9ed"/><text x="410" y="294" fill="#5b6770">B libre</text>
+    <line x1="365" y1="304" x2="365" y2="326" stroke="#12202e" stroke-width="1.5" marker-end="url(#a3)"/>
+    <text x="365" y="346" fill="#1d2730">Relâché (0x42) de A ou de B</text>
+    <text x="365" y="364" font-weight="700" fill="#946006">lance la commande CENTRE</text>
+    <!-- DOWN -->
+    <rect x="500" y="246" width="210" height="140" rx="8" fill="#fff" stroke="#d5dce2"/>
+    <text x="605" y="266" font-weight="700" fill="#12202e" font-size="12">Interrupteur DOWN</text>
+    <rect x="525" y="278" width="70" height="24" rx="5" fill="#e4e9ed"/><text x="560" y="294" fill="#5b6770">A libre</text>
+    <rect x="615" y="278" width="70" height="24" rx="5" fill="#2e7dd1"/><text x="650" y="294" fill="#fff" font-weight="700">B maintenu</text>
+    <line x1="650" y1="304" x2="650" y2="326" stroke="#12202e" stroke-width="1.5" marker-end="url(#a3)"/>
+    <text x="605" y="346" fill="#1d2730">Appui de B</text>
+    <text x="605" y="364" font-weight="700" fill="#14704a">lance la commande DOWN</text>
+  </g>
+</svg>
+<figcaption><b>Figure 14.</b> L'appui lance une commande, le relâché (<code>0x42</code>) en lance une autre. Les numéros de boutons dépendent de votre périphérique.</figcaption>
+</figure>
+
+<h3>En pratique</h3>
+<ol class="steps">
+  <li><b>Deux positions, un bouton.</b> Affectez la commande ON à l'appui du bouton (événement 0). Affectez la commande OFF au <b>même</b> numéro de bouton avec l'événement <code>0x42</code>. Dans un key file, les deux lignes ne diffèrent que par le callback et par le champ événement.</li>
+  <li><b>Trois positions, deux boutons.</b> Affectez UP à l'appui du bouton A. Affectez DOWN à l'appui du bouton B. Affectez CENTRE au relâché (<code>0x42</code>) de A, et la même commande au relâché de B.</li>
+  <li><b>Run checks again.</b> La carte <code>switch-incomplete</code> de cet interrupteur doit avoir disparu.</li>
+</ol>
+<div class="warn"><b>Deux commandes sur un même bouton, c'est normal ici.</b> Une ligne d'appui et une ligne de relâché sur le même numéro de bouton sont des événements différents. Glass Forge ne soulève <code>dx-duplicate</code> que lorsque le <b>même événement</b> d'un bouton lance des commandes différentes.</div>
+<p>Modifiez les lignes dans l'éditeur de key file de BMS (Setup, Controllers) ou dans un éditeur de texte. Vous pouvez aussi laisser Glass Forge trouver les boutons et écrire les lignes pour vous : apprenez l'interrupteur dans l'onglet Cockpit (section 5). Glass Forge ne modifie jamais votre propre key file ; il n'écrit <code>Glass Forge.key</code> que lorsque vous cliquez sur Apply.</p>
+
+<h2 id="settings"><span class="n">11</span>Settings et votre profil</h2>
+<p>Cliquez sur <span class="btn">Settings</span> pour ouvrir le tiroir à droite. <span class="btn">Close</span> le masque.</p>
+<figure>
+<img src="../img/settings.png" alt="Le tiroir Settings" style="max-width:300px">
+<figcaption><b>Figure 15.</b> Le tiroir Settings et ses quatre sections : Your profile, Files changed by Glass Forge, Updates, Debug. La liste montre le fichier écrit par Apply, avec Remove.</figcaption>
+</figure>
+
+<h3>Your profile</h3>
+<p>Votre profil contient votre travail. Dans l'alpha.9, ce sont les modules choisis, les constats marqués comme voulus, les noms de vos cartes, les interrupteurs appris, vos contrôles virtuels et vos fichiers FreeJoy (chacun avec sa carte et son bouton, pour être retrouvé après un redémarrage). La disposition RTT de la page Screens est conservée là où BMS la lit, dans <code>RTTClient.ini</code>, pas dans le profil. Les versions ultérieures ajouteront vos sorties. Le profil est <b>enregistré automatiquement à chaque changement</b>. Il n'y a pas de bouton Save. Les nouvelles versions de Glass Forge le conservent.</p>
+<table>
+  <tr><th style="width:30%">Élément</th><th>Ce qu'il fait</th></tr>
+  <tr><td><b>Folder</b></td><td>Montre où se trouve le profil. Par défaut il est local : <code>%APPDATA%\GlassForge\profile</code>. La mention « (local) » est ajoutée.</td></tr>
+  <tr><td><b>Last saved ...</b></td><td>Heure, version et nom du PC de la dernière sauvegarde, nombre de constats marqués comme voulus, et nombre de versions précédentes.</td></tr>
+  <tr><td>Champ dossier + <span class="btn">Use this folder</span></td><td>Déplace le profil vers un dossier synchronisé par OneDrive, Google Drive, Dropbox ou un NAS. Tapez le chemin complet, par exemple <code>C:\Users\you\OneDrive\Glass Forge</code>. Le profil et son historique y sont copiés. Utilisez-le pour partager votre travail entre PC ou garder une copie dans le cloud.</td></tr>
+  <tr><td><span class="btn">Back to the local folder</span></td><td>Revient à <code>%APPDATA%\GlassForge\profile</code>.</td></tr>
+  <tr><td><span class="btn">Export (.zip)</span></td><td>Télécharge le profil sous le nom <code>Glass-Forge-profile-DATE.zip</code>.</td></tr>
+  <tr><td><span class="btn">Import...</span></td><td>Charge un profil depuis un fichier .zip (ou .json).</td></tr>
+  <tr><td><b>Previous versions</b></td><td>Liste dépliable des <b>30</b> versions enregistrées les plus récentes. Cliquez sur <b>Restore</b> à côté de l'une d'elles et confirmez. Votre profil actuel passe d'abord dans l'historique, un Restore peut donc être annulé.</td></tr>
+</table>
+<div class="note"><b>Un dossier qui contient déjà un profil.</b> Si vous pointez Glass Forge vers un dossier synchronisé qui contient déjà un profil (fait sur un autre PC), ce profil est <b>adopté</b>. Votre profil actuel n'est pas perdu : il va dans l'historique du nouveau dossier. Un message vous prévient.</div>
+<div class="note"><b>Plusieurs PC.</b> Si un autre PC a modifié le fichier du profil pendant que celui-ci tournait, le fichier n'est pas écrasé aveuglément. La copie modifiée est conservée comme fichier <code>conflict-...</code> dans l'historique. Vous pouvez la restaurer depuis <b>Previous versions</b>.</div>
+<div class="note"><b>Nouvelles versions.</b> Quand un nouveau Glass Forge a besoin d'un format de profil plus récent, il met votre profil à niveau tout seul. Une copie de l'ancien est conservée dans l'historique (<code>before-schema-N</code>) et la page affiche un avis.</div>
+
+<h3>Files changed by Glass Forge</h3>
+<p>Cette section du tiroir est le journal de tout ce que Glass Forge a écrit <b>en dehors de son propre dossier</b>. Dans l'alpha.9, cela fait au plus trois fichiers, chacun écrit par un bouton <b>Apply</b> : <code>Glass Forge.key</code> (section 5), <code>RTTClient.ini</code> et, seulement si l'export RTT était désactivé, <code>Falcon BMS User.cfg</code> (section 6). Chaque ligne indique la date, le fichier et la raison de l'écriture.</p>
+<table>
+  <tr><th style="width:30%">Élément</th><th>Ce qu'il fait</th></tr>
+  <tr><td><span class="btn">Restore</span></td><td>Remet la copie que Glass Forge a faite avant de remplacer le fichier. La ligne indique alors « (restored) ».</td></tr>
+  <tr><td><span class="btn">Remove</span></td><td>Affiché à la place de Restore quand le fichier n'existait pas avant : supprime le fichier créé par Glass Forge.</td></tr>
+  <tr><td><span class="btn">Undo everything Glass Forge did</span></td><td>Vous demande de confirmer, puis remet chaque fichier comme il était avant que Glass Forge ne le touche, octet pour octet. <code>Glass Forge.key</code> est supprimé ; <code>RTTClient.ini</code> et <code>Falcon BMS User.cfg</code> retrouvent leur ancien contenu. Votre propre key file n'a jamais été modifié : il est simplement réutilisé dès que vous le choisissez dans BMS Setup.</td></tr>
+</table>
+
+<h2 id="data"><span class="n">12</span>Où sont vos données</h2>
+<p>Glass Forge garde quatre sortes de données : les réglages propres à ce PC, votre profil, les logs, et les copies des fichiers qu'il a remplacés. Rien ne part vers Internet, sauf la vérification des mises à jour.</p>
+<figure>
+<svg viewBox="0 0 740 420" role="img" aria-label="Où sont stockées les données : settings.json, profil et historique, dossier synchronisé, logs, rapport de debug">
+  <defs>
+    <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#12202e"/></marker>
+  </defs>
+  <!-- Local box -->
+  <rect x="4" y="4" width="440" height="296" rx="10" fill="#f3f6f8" stroke="#12202e" stroke-width="1.5"/>
+  <text x="18" y="28" font-size="13" font-weight="700" fill="#12202e">Ce PC : %APPDATA%\GlassForge</text>
+  <rect x="20" y="42" width="408" height="48" rx="6" fill="#fff" stroke="#d5dce2"/>
+  <text x="32" y="62" font-size="12" font-weight="700" fill="#2e7dd1" font-family="Consolas,monospace">settings.json</text>
+  <text x="32" y="79" font-size="10.5" fill="#1d2730">Dossier BMS, key file, dossier du profil, log détaillé oui/non, mise à jour auto oui/non. Reste sur ce PC.</text>
+
+  <rect x="20" y="100" width="408" height="108" rx="6" fill="#fff" stroke="#2e7dd1" stroke-width="1.5"/>
+  <text x="32" y="120" font-size="12" font-weight="700" fill="#2e7dd1" font-family="Consolas,monospace">profile\</text>
+  <text x="95" y="120" font-size="10.5" fill="#5b6770">votre travail, enregistré à chaque changement</text>
+  <rect x="34" y="130" width="380" height="24" rx="4" fill="#eef5fc"/>
+  <text x="44" y="146" font-size="11" font-family="Consolas,monospace" fill="#1d2730">profile.json</text>
+  <text x="150" y="146" font-size="10.5" fill="#5b6770">profil actuel</text>
+  <rect x="34" y="160" width="380" height="40" rx="4" fill="#eef5fc"/>
+  <text x="44" y="175" font-size="11" font-family="Consolas,monospace" fill="#1d2730">history\</text>
+  <text x="104" y="175" font-size="10.5" fill="#5b6770">30 versions précédentes (profile-...)</text>
+  <text x="104" y="191" font-size="10.5" fill="#5b6770">before-schema-N (conservés) et copies conflict-...</text>
+
+  <rect x="20" y="218" width="408" height="68" rx="6" fill="#fff" stroke="#d5dce2"/>
+  <text x="32" y="236" font-size="12" font-weight="700" fill="#2e7dd1" font-family="Consolas,monospace">logs\</text>
+  <text x="80" y="236" font-size="10.5" fill="#1d2730">un par session (10 derniers), rapports crash-...</text>
+  <text x="32" y="259" font-size="12" font-weight="700" fill="#2e7dd1" font-family="Consolas,monospace">backups\</text>
+  <text x="104" y="259" font-size="10.5" fill="#1d2730">copies des fichiers remplacés par Glass Forge, journal</text>
+  <text x="32" y="278" font-size="10" fill="#5b6770">Utilisé par Restore et Undo everything (Settings).</text>
+
+  <!-- Synced folder -->
+  <rect x="496" y="4" width="240" height="190" rx="10" fill="#eef5fc" stroke="#2e7dd1" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="616" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="#12202e">Dossier synchronisé (facultatif)</text>
+  <text x="616" y="45" text-anchor="middle" font-size="10" fill="#5b6770">OneDrive, Google Drive, Dropbox, NAS</text>
+  <rect x="514" y="58" width="204" height="24" rx="4" fill="#fff" stroke="#d5dce2"/>
+  <text x="524" y="74" font-size="11" font-family="Consolas,monospace" fill="#1d2730">profile.json</text>
+  <rect x="514" y="88" width="204" height="24" rx="4" fill="#fff" stroke="#d5dce2"/>
+  <text x="524" y="104" font-size="11" font-family="Consolas,monospace" fill="#1d2730">history\</text>
+  <text x="616" y="140" text-anchor="middle" font-size="10.5" fill="#1d2730">Même PC ou autre PC :</text>
+  <text x="616" y="156" text-anchor="middle" font-size="10.5" fill="#1d2730">le profil vous suit.</text>
+  <text x="616" y="176" text-anchor="middle" font-size="10" fill="#946006">Un profil déjà présent est adopté.</text>
+  <line x1="430" y1="150" x2="494" y2="110" stroke="#12202e" stroke-width="2" marker-end="url(#a4)"/>
+  <text x="458" y="118" text-anchor="middle" font-size="9.5" fill="#12202e" transform="rotate(-27 458 118)">Use this folder</text>
+
+  <!-- Debug report -->
+  <rect x="496" y="214" width="240" height="86" rx="10" fill="#fdf5e6" stroke="#c97f0a" stroke-width="1.5"/>
+  <text x="616" y="238" text-anchor="middle" font-size="13" font-weight="700" fill="#12202e">Rapport de debug (.zip)</text>
+  <text x="616" y="256" text-anchor="middle" font-size="10.5" fill="#1d2730">Vous le faites. Vous le joignez.</text>
+  <text x="616" y="272" text-anchor="middle" font-size="10.5" fill="#1d2730">Glass Forge n'envoie rien.</text>
+  <line x1="430" y1="250" x2="494" y2="257" stroke="#12202e" stroke-width="2" marker-end="url(#a4)"/>
+
+  <!-- BMS read only -->
+  <rect x="4" y="320" width="440" height="92" rx="10" fill="#fff" stroke="#5b6770" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="18" y="344" font-size="13" font-weight="700" fill="#12202e">Votre dossier BMS (lecture seule, sauf sur Apply)</text>
+  <text x="18" y="364" font-size="10.5" fill="#1d2730">Key files, DeviceSorting.txt, Falcon BMS User.cfg, listes de commandes et fichiers</text>
+  <text x="18" y="380" font-size="10.5" fill="#1d2730">de cockpit sont lus. Seuls Glass Forge.key et RTTClient.ini (+ User.cfg) sont écrits sur Apply.</text>
+  <text x="18" y="401" font-size="10.5" fill="#946006">Rapport de debug : DeviceSorting.txt, User.cfg, le key file vérifié, RTTClient.ini.</text>
+  <line x1="444" y1="366" x2="496" y2="290" stroke="#5b6770" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a4)"/>
+
+  <rect x="496" y="320" width="240" height="92" rx="10" fill="#f3f6f8" stroke="#d5dce2"/>
+  <text x="616" y="344" text-anchor="middle" font-size="12" font-weight="700" fill="#12202e">Le rapport de debug contient</text>
+  <g font-size="10" fill="#1d2730" font-family="Consolas,monospace">
+    <text x="508" y="360">info.json  report.json</text>
+    <text x="508" y="374">profile.json  logs\ (last 3)</text>
+    <text x="508" y="388">bms\DeviceSorting.txt</text>
+    <text x="508" y="402">bms\User.cfg, key file, RTTClient.ini</text>
+  </g>
+</svg>
+<figcaption><b>Figure 16.</b> Réglages locaux, profil avec historique, dossier synchronisé facultatif, logs, sauvegardes et rapport de debug.</figcaption>
+</figure>
+<ul>
+  <li><b>settings.json</b> est local volontairement. Chaque PC a son propre dossier BMS.</li>
+  <li><b>Le profil</b> peut se trouver où vous voulez. Glass Forge l'écrit par une sauvegarde sûre : un plantage au milieu d'une sauvegarde ne l'abîme pas.</li>
+  <li>Supprimer <code>%APPDATA%\GlassForge</code> remet Glass Forge à zéro sur ce PC. Exportez d'abord le profil si vous voulez le garder.</li>
+</ul>
+
+<h2 id="updates"><span class="n">13</span>Mises à jour</h2>
+<p>Dans le tiroir, section <b>Updates</b> :</p>
+<ul>
+  <li><b>Check for updates when Glass Forge starts</b> - activé par défaut. Le résultat apparaît quelques secondes après l'ouverture de la page.</li>
+  <li><span class="btn">Check now</span> - vérifie tout de suite. La ligne à côté indique « Checking... », « Up to date (checked HH:MM) », « Version X is available. » ou « Check failed: ... » (par exemple quand vous n'avez pas Internet), ou « No release published yet ».</li>
+</ul>
+<p>Quand une nouvelle version existe, un bandeau bleu apparaît en haut de la page. Il indique <b>Glass Forge X is available.</b>, vous dit que votre profil et vos réglages sont conservés, et liste les changements (changelog). Cliquez sur <span class="btn p">Update now</span>.</p>
+
+<figure>
+<svg viewBox="0 0 740 190" role="img" aria-label="Chemin de la mise à jour : vérification, signature, téléchargement avec SHA-256, échange, redémarrage">
+  <defs>
+    <marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#12202e"/></marker>
+  </defs>
+  <g font-size="11" text-anchor="middle">
+    <g>
+      <rect x="2" y="10" width="128" height="104" rx="9" fill="#12202e"/>
+      <circle cx="66" cy="32" r="12" fill="#2e7dd1"/><text x="66" y="36.5" fill="#fff" font-weight="700" font-size="12">1</text>
+      <text x="66" y="62" fill="#fff" font-weight="700" font-size="12">Vérification</text>
+      <text x="66" y="80" fill="#c5d3df">Au démarrage ou</text><text x="66" y="95" fill="#c5d3df">Check now</text>
+    </g>
+    <line x1="132" y1="62" x2="152" y2="62" stroke="#12202e" stroke-width="2" marker-end="url(#a5)"/>
+    <g>
+      <rect x="154" y="10" width="128" height="104" rx="9" fill="#12202e"/>
+      <circle cx="218" cy="32" r="12" fill="#2e7dd1"/><text x="218" y="36.5" fill="#fff" font-weight="700" font-size="12">2</text>
+      <text x="218" y="62" fill="#fff" font-weight="700" font-size="12">Signature</text>
+      <text x="218" y="80" fill="#c5d3df">La liste des versions est</text><text x="218" y="95" fill="#c5d3df">signée et vérifiée</text>
+    </g>
+    <line x1="284" y1="62" x2="304" y2="62" stroke="#12202e" stroke-width="2" marker-end="url(#a5)"/>
+    <g>
+      <rect x="306" y="10" width="128" height="104" rx="9" fill="#12202e"/>
+      <circle cx="370" cy="32" r="12" fill="#2e7dd1"/><text x="370" y="36.5" fill="#fff" font-weight="700" font-size="12">3</text>
+      <text x="370" y="62" fill="#fff" font-weight="700" font-size="12">Téléchargement</text>
+      <text x="370" y="80" fill="#c5d3df">Barre de progression, puis</text><text x="370" y="95" fill="#c5d3df">contrôle SHA-256</text>
+    </g>
+    <line x1="436" y1="62" x2="456" y2="62" stroke="#12202e" stroke-width="2" marker-end="url(#a5)"/>
+    <g>
+      <rect x="458" y="10" width="128" height="104" rx="9" fill="#12202e"/>
+      <circle cx="522" cy="32" r="12" fill="#2e7dd1"/><text x="522" y="36.5" fill="#fff" font-weight="700" font-size="12">4</text>
+      <text x="522" y="62" fill="#fff" font-weight="700" font-size="12">Échange</text>
+      <text x="522" y="80" fill="#c5d3df">Le nouvel exe remplace</text><text x="522" y="95" fill="#c5d3df">celui qui tourne</text>
+    </g>
+    <line x1="588" y1="62" x2="608" y2="62" stroke="#12202e" stroke-width="2" marker-end="url(#a5)"/>
+    <g>
+      <rect x="610" y="10" width="128" height="104" rx="9" fill="#12202e"/>
+      <circle cx="674" cy="32" r="12" fill="#2e7dd1"/><text x="674" y="36.5" fill="#fff" font-weight="700" font-size="12">5</text>
+      <text x="674" y="62" fill="#fff" font-weight="700" font-size="12">Redémarrage</text>
+      <text x="674" y="80" fill="#c5d3df">Même adresse, la</text><text x="674" y="95" fill="#c5d3df">page se recharge seule</text>
+    </g>
+  </g>
+  <rect x="2" y="132" width="736" height="48" rx="8" fill="#ebf7f1" stroke="#1c8a58" stroke-width="1.5"/>
+  <text x="370" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#14704a">Le profil et les réglages sont conservés tout au long du parcours</text>
+  <text x="370" y="170" text-anchor="middle" font-size="10.5" fill="#1d2730">Si une étape échoue, rien n'est remplacé et le bandeau propose "Download it by hand".</text>
+</svg>
+<figcaption><b>Figure 17.</b> Le chemin de la mise à jour. Le nouveau fichier doit réussir la vérification de signature et celle du SHA-256 avant de remplacer l'ancien.</figcaption>
+</figure>
+<ol class="steps">
+  <li>Cliquez sur <span class="btn p">Update now</span>. Le bandeau affiche « Downloading Glass Forge X... » avec une barre de progression et un pourcentage.</li>
+  <li>Le fichier est vérifié. Si la vérification échoue, le bandeau devient rouge : « The update failed: ... », avec <span class="btn">Download it by hand</span> quand un lien existe. Votre version actuelle continue de fonctionner.</li>
+  <li>Quand tout va bien, le bandeau indique que la nouvelle version est installée et démarre. La page attend, puis se recharge sur la <b>même adresse</b>. Ne fermez pas l'onglet.</li>
+</ol>
+<p>Votre profil et vos réglages ne sont pas touchés. Si la nouvelle version a besoin d'un format de profil plus récent, le profil est mis à niveau et une copie de l'ancien est conservée (section 11).</p>
+
+<h2 id="debug"><span class="n">14</span>Debug et rapports de bug</h2>
+<p>Section <b>Debug</b> du tiroir :</p>
+<ul>
+  <li><b>Detailed log (turn on when you report a bug)</b> - ajoute chaque requête et chaque étape au log. Activez-le, reproduisez le problème, puis faites le rapport.</li>
+  <li><b>Log folder</b> - affiche le chemin, <code>%APPDATA%\GlassForge\logs</code>. Glass Forge écrit un log par session et garde les <b>10</b> plus récents. S'il plante, un rapport <code>crash-...</code> est écrit à côté.</li>
+  <li><span class="btn">Open log folder</span> - ouvre ce dossier dans l'Explorateur.</li>
+  <li><span class="btn">Save debug report (.zip)</span> - télécharge <code>Glass-Forge-debug-DATE-TIME.zip</code>.</li>
+</ul>
+<h3>Ce que contient le rapport de debug</h3>
+<table>
+  <tr><th style="width:34%">Fichier dans le .zip</th><th>Contenu</th></tr>
+  <tr><td><code>info.json</code></td><td>Version de Glass Forge, système, heure, réglages, dossier du profil.</td></tr>
+  <tr><td><code>logs\</code></td><td>Les 3 derniers logs de session et tous les rapports de plantage.</td></tr>
+  <tr><td><code>profile.json</code></td><td>Votre profil.</td></tr>
+  <tr><td><code>report.json</code></td><td>Le dernier rapport affiché sur la page.</td></tr>
+  <tr><td><code>bms\DeviceSorting.txt</code></td><td>L'ordre de vos périphériques.</td></tr>
+  <tr><td><code>bms\Falcon BMS User.cfg</code></td><td>Votre fichier de réglages BMS.</td></tr>
+  <tr><td><code>bms\&lt;key file&gt;</code></td><td>Le key file qui a été vérifié.</td></tr>
+  <tr><td><code>bms\RTTClient.ini</code></td><td>La disposition de vos écrans RTT (Tools\RTTRemote).</td></tr>
+</table>
+<div class="note"><b>Rien n'est envoyé.</b> Glass Forge se contente de créer le fichier. Regardez-le si vous le souhaitez, puis joignez-le vous-même à votre message. Aucun autre fichier de votre installation BMS n'est inclus.</div>
+
+<h2 id="limits"><span class="n">15</span>Votre installation reste intacte, limites et crédits</h2>
+<p><b>Glass Forge ne gêne jamais votre installation actuelle.</b> Vous pouvez le tester et continuer à voler avec votre key file, Helios ou tout autre outil.</p>
+<ul>
+  <li><b>L'alpha.9 écrit au plus trois fichiers en dehors de son propre dossier, chacun seulement quand vous cliquez sur un bouton Apply qui montre d'abord le changement :</b> <code>Glass Forge.key</code> dans <code>User\Config</code> (section 5) ; <code>RTTClient.ini</code> dans <code>Tools\RTTRemote</code>, seulement ses lignes d'écrans RTT ; <code>Falcon BMS User.cfg</code>, une ligne au-dessus de <code>LAUNCHER OVERRIDES BEGIN HERE</code>, seulement quand l'export RTT est désactivé (section 6). Chaque fichier est copié d'abord. Votre propre key file, les fichiers Helios, <code>axismapping.dat</code>, les fichiers de l'Alternative Launcher et tout autre fichier ne sont jamais touchés. Pour le reste, Glass Forge n'écrit que dans <code>%APPDATA%\GlassForge</code> et à côté de son exe (pendant une mise à jour).</li>
+  <li>Il lit vos cartes sans les prendre : BMS, Helios et le reste reçoivent toujours chaque entrée.</li>
+  <li>Seulement si vous cochez <b>Start Glass Forge with Windows</b> (Settings), Glass Forge ajoute une ligne, &ldquo;Glass Forge&rdquo;, à votre liste de démarrage Windows ; décocher la retire.</li>
+  <li>Pas d'installateur, pas de droits d'administrateur, pas de service. Glass Forge n'installe aucun pilote ; seuls les contrôles virtuels facultatifs utilisent vJoy, si vous l'avez installé. Pour le supprimer, effacez l'exe et <code>%APPDATA%\GlassForge</code>.</li>
+  <li>Les règles pour chaque fichier que Glass Forge écrit, maintenant et plus tard : rien n'est écrit sans un bouton <b>Apply</b> qui montre d'abord le changement ; votre propre key file n'est jamais modifié (Glass Forge écrit son propre <code>Glass Forge.key</code>, que BMS n'utilise que si vous le choisissez dans Setup &rsaquo; Controllers) ; tout autre fichier est copié avant le changement, avec <b>Restore</b> et <b>Undo everything Glass Forge did</b> (section 11).</li>
+</ul>
+<h3>Limites de l'alpha.9</h3>
+<ul>
+  <li>C'est une alpha. Existent : la page Cockpit (F-16 et F-15C, d'après les images de planche BMS), l'apprentissage des interrupteurs, <code>Glass Forge.key</code>, la page Screens (écrans RTT seulement), l'import Helios (lecture seule), la page Troubleshoot, la page Inputs (avec axes, contrôles virtuels et FreeJoy), la fenêtre RWR, les cartes de type clavier (PoKeys, IOCards/SIOC) et le tiroir Settings. Les autres instruments, les panneaux tactiles et les sorties sont prévus pour des versions ultérieures.</li>
+  <li>La page Screens lit les moniteurs depuis Windows. Un moniteur ajouté ou déplacé pendant que Glass Forge tourne apparaît quand vous rouvrez l'onglet ou cliquez sur <b>Discard my edits</b>.</li>
+  <li>La version Linux utilisée pour les captures d'écran de ce manuel est une version de test. La version publiée est une appli Windows.</li>
+  <li>L'interface est en anglais pour l'instant.</li>
+  <li>Contrôles virtuels : les règles d'axe, de bouton et de tempo ainsi que les touches sont importées de Joystick Gremlin ; les chapeaux (hats), les autres modes, les conditions et les entrées clavier ne le sont pas (ils sont listés à l'import). Pour l'instant, les règles ne se créent que par import.</li>
+  <li>FreeJoy : lu à partir des fichiers <code>.cfg</code> seulement (firmware 1.7). Copier ou modifier une configuration FreeJoy est prévu pour plus tard.</li>
+  <li>L'apprentissage demande vos vraies cartes. Un interrupteur est appris sur les boutons que Glass Forge voit ; les cartes WinWing signalent leurs interrupteurs à position fixe au démarrage ; d'autres cartes ne les montrent que lorsqu'ils bougent, alors manœuvrez toujours l'interrupteur dans toutes ses positions.</li>
+</ul>
+<h3>Crédits</h3>
+<ul>
+  <li>Planches du cockpit : Martin "Pegasus" Schmitt - xflight.de. Elles sont lues dans votre installation BMS et jamais redistribuées avec Glass Forge.</li>
+  <li>Falcon BMS est réalisé par Benchmark Sims. Glass Forge est un outil indépendant et ne fait pas partie de Falcon BMS.</li>
+  <li>Glass Forge fait partie de la famille BMS Glass, par Fuchs-Be. Il est gratuit à vie et libre, sous la GNU General Public License v3 (GPL-3.0) : son code source est public sur GitHub.</li>
+</ul>
+<h2 id="next"><span class="n">16</span>La suite du projet</h2>
+<p>Où va Glass Forge, pour que vous sachiez ce que vos tests préparent. L'ordre peut changer selon vos retours ; chaque étape arrive dans une nouvelle alpha avec ses propres tests. Le but final : <b>Falcon BMS et Glass Forge, rien d'autre</b>, aucun autre programme à garder ouvert. Glass Forge reste gratuit à vie (GPL-3.0).</p>
+<table>
+<tr><th>Étape</th><th>Ce qu'elle apporte</th></tr>
+<tr><td><b>Fait</b> (alpha.2 à alpha.11)</td><td>Troubleshoot du key file, entrées en direct, mémoire des cartes, planches du cockpit (F-16, F-15C) et apprentissage des interrupteurs dans <code>Glass Forge.key</code>, écrans RTT et import Helios, axes, contrôles virtuels (remplace Joystick Gremlin), broches FreeJoy, modules, icône près de l'horloge, le RWR dans sa propre fenêtre, les cartes de type clavier (PoKeys, IOCards/SIOC), la fenêtre Glass Forge.</td></tr>
+<tr><td><b>Fin de la phase 1 : entrées</b></td><td>Copier et modifier les configurations FreeJoy depuis Glass Forge (Preview, Apply, retour arrière). Une option <b>sans launcher</b> : Glass Forge gère les axes, le key file, <code>Falcon BMS User.cfg</code> et lance BMS, seulement si vous le choisissez. Import des configurations d'autres outils (F4ToPokeys, FAST, MFD Extractor).</td></tr>
+<tr><td><b>Phase 2 : écrans et instruments</b></td><td>Commencée dans l'alpha.10 avec la fenêtre RWR. Ensuite : instruments dessinés par Glass Forge pour remplacer Helios (style vectoriel net, ou le skin du cockpit BMS en option), des panneaux tactiles qui ne prennent jamais le focus à BMS, un éditeur multi-écrans. Ils tournent pendant le vol : Glass Forge attend près de l'horloge.</td></tr>
+<tr><td><b>Phase 3 : sorties</b></td><td>Vraies jauges (moteurs pas à pas X27.168), voyants (MAX7219), afficheurs DED et CMDS (OLED 256&times;64), sur des cartes avec un firmware fourni et flashé par Glass Forge. Import des configurations F4ToSerial, BMSAIT et DEDuino, pour ne pas repartir de zéro.</td></tr>
+</table>
+<p>Idées et souhaits bienvenus : <a href="https://discord.gg/DM8kzF3gJE">Rejoindre le Discord (aide, bugs, idées)</a>, ou ouvrez une issue sur <code>github.com/FuchyBe/Glass-Forge/issues</code>. Glass Forge reste gratuit à vie ; s'il vous fait gagner du temps sur votre cockpit : <a href="https://ko-fi.com/fabianfuchs">Soutenir le projet (Ko-fi)</a>.</p>
+
+<h2 id="tests" class="pb"><span class="n">17</span>Liste de tests (alpha.9)</h2>
+<p>Merci de tester. La <b>Partie 1</b> contient les tests de base ; la <b>Partie 2</b> les tests ajoutés par chaque version, du plus ancien au plus récent. Un nouveau testeur fait tout, dans l'ordre (environ 2 heures ; passez ce que vous n'utilisez pas : FreeJoy, Joystick Gremlin, F-15C). <b>Si vous avez déjà testé une version, commencez par la première section qui la suit</b> : après l'alpha.11, seulement <b>Alpha.11.1</b> (2 minutes) ; après l'alpha.10, <b>Alpha.11</b> et <b>Alpha.11.1</b> (environ 15 minutes) ; après l'alpha.9, les sections Alpha.10 et Alpha.11 ; après l'alpha.8.1, à partir d'Alpha.9 ; après l'alpha.8, à partir d'Alpha.8.1 ; après l'alpha.7, à partir d'Alpha.7.2. Notez OK ou KO pour chaque test, avec son numéro. Aucun de ces tests ne change définitivement votre installation actuelle : A à C ne changent rien dans votre dossier BMS ; D n'écrit que <code>Glass Forge.key</code>, que BMS ignore si vous ne le choisissez pas ; E n'écrit <code>RTTClient.ini</code> que quand vous cliquez sur Apply, puis le remet en place (E8) ; H7 ajoute Glass Forge à la liste de démarrage de Windows et H8 l'en retire ; I1 à I7 ne lisent que BMS ; K1 à K6 ne lisent que vos fichiers et vos touches ; W1 à W6 ne changent rien hors du dossier de Glass Forge. Avant E, copiez <code>Tools\RTTRemote\RTTClient.ini</code> et <code>User\Config\Falcon BMS User.cfg</code> dans un endroit sûr pour comparer.</p>
+<div class="note"><b>Quand quelque chose ne va pas (KO) :</b> ouvrez <b>Settings</b>, cochez <b>Detailed log</b>, refaites l'étape, puis cliquez sur <b>Save debug report (.zip)</b>. Postez ce zip sur le Discord (<a href="https://discord.gg/DM8kzF3gJE">Rejoindre le Discord (aide, bugs, idées)</a>, ou menu <b>Help</b> dans l'appli) avec le numéro du test et une phrase sur ce que vous avez vu. C'est le seul fichier nécessaire : il contient les logs, vos réglages et votre profil, le dernier rapport, <code>DeviceSorting.txt</code>, <code>Falcon BMS User.cfg</code>, le key file vérifié et <code>RTTClient.ini</code>.</div>
+<h3>Partie 1. Tests de base (alpha.2 à alpha.5)</h3>
+<p><b>Lire les étapes.</b> <b>Top bar</b> (barre du haut) : la barre sombre en haut de la page (onglets <b>Cockpit</b>, <b>Screens</b>, <b>Troubleshoot</b>, <b>Inputs</b> ; la liste <b>Key file</b> ; <b>Run checks again</b> ; puis la version, <b>Help</b>, <b>Modules</b>, <b>Settings</b> et <b>Quit</b>). <b>Settings drawer</b> (tiroir) : cliquez sur <b>Settings</b> ; le tiroir s'ouvre à droite et <b>Close</b> le masque. <b>Colonne de gauche</b> et <b>colonne de droite</b> : les deux colonnes latérales de l'onglet Cockpit ; sur Screens la colonne de droite liste les écrans RTT, sur Inputs c'est <b>Your boards</b>. <code>Falcon BMS 4.38</code> désigne votre dossier BMS (celui affiché dans le champ <b>BMS folder</b> de <b>Troubleshoot</b>). <b>Date du fichier</b> : ouvrez le dossier dans l'Explorateur de fichiers, choisissez <b>Affichage &rsaquo; Détails</b> et lisez la colonne <b>Date de modification</b> (avec la minute) ; notez-la avant le test et comparez après. <b>Quit</b> et « relancer » signifient : cliquez sur <b>Quit</b> dans la barre du haut, puis double-cliquez sur <code>Glass-Forge.exe</code>.</p>
+<h4>A. Page Troubleshoot</h4>
+<p>Ayez <code>Glass-Forge.exe</code> dans un dossier de votre choix. BMS peut rester fermé.</p>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Résultat attendu</th><th>OK / KO</th></tr>
+<tr><td>A1</td><td>Placez <code>Glass-Forge.exe</code> dans un dossier quelconque (il n'y a pas d'installateur). Double-cliquez dessus. Si Windows SmartScreen vous avertit, cliquez sur <b>More info</b>, puis sur <b>Run anyway</b>.</td><td>En moins de 3 s, la fenêtre Glass Forge s'ouvre (ou votre navigateur sur <code>http://127.0.0.1:8722</code> si vous avez choisi le navigateur, ou sans WebView2). Elle affiche le titre Glass Forge et les onglets <b>Cockpit</b>, <b>Troubleshoot</b>, <b>Inputs</b> (et <b>Screens</b> si ce module est actif) dans la barre du haut, et la version à droite de la barre du haut (par exemple <b>v0.1.0-alpha.11.1</b>). Au tout premier démarrage, l'écran d'accueil <b>What do you want to do?</b> s'affiche d'abord : cliquez sur <b>Continue</b>.</td><td></td></tr>
+<tr><td>A2</td><td>1. Glass Forge étant toujours lancé, double-cliquez une seconde fois sur <code>Glass-Forge.exe</code>.<br>2. Appuyez sur <b>Ctrl+Maj+Échap</b> pour ouvrir le Gestionnaire des tâches ; dans l'onglet <b>Processus</b> (ou <b>Détails</b>) cherchez <b>Glass-Forge.exe</b>.</td><td>La fenêtre de la copie déjà lancée revient au premier plan (en mode navigateur : un nouvel onglet sur la même adresse). Le Gestionnaire des tâches ne liste qu'un seul <b>Glass-Forge.exe</b>.</td><td></td></tr>
+<tr><td>A3</td><td>1. Cliquez sur l'onglet <b>Troubleshoot</b> (barre du haut) et lisez le champ <b>BMS folder</b> sous la barre du haut.<br>2. Dans la barre du haut, ouvrez la liste <b>Key file</b>.<br>3. Dans l'Explorateur de fichiers, ouvrez <code>Falcon BMS 4.38\User\Config</code> (votre dossier BMS) et regardez les fichiers <code>.key</code>.</td><td>Le champ <b>BMS folder</b> contient votre dossier BMS sans que vous ayez rien tapé. La liste <b>Key file</b> montre tous les fichiers <code>.key</code> de <code>User\Config</code>, avec les mêmes noms que dans l'Explorateur. (Si le dossier n'est pas trouvé, tapez-le dans le champ, cliquez sur <b>Use this folder</b>, et notez KO.)</td><td></td></tr>
+<tr><td>A4</td><td>Restez sur <b>Troubleshoot</b>, avec votre key file habituel choisi dans la liste <b>Key file</b> (barre du haut). Regardez les pastilles (<b>error(s)</b>, <b>to review</b>, <b>check(s) passed</b>) et lisez chaque carte ambre : titre, explication et, en bas à gauche, le nom du key file et les numéros de ligne. Ouvrez ce key file dans un éditeur de texte, allez à ces lignes et vérifiez-les sur votre cockpit.</td><td>Chaque carte décrit quelque chose de réel aux lignes qu'elle cite. Notez toute fausse alerte, et tout problème connu de votre key file qu'aucune carte ne montre. (Aucune carte ambre et rien d'anormal dans votre key file est aussi une réussite.)</td><td></td></tr>
+<tr><td>A5</td><td>1. Sur <b>Troubleshoot</b>, cliquez sur <b>Mark as intended</b> en bas à droite d'une carte ambre (s'il n'y en a pas, écrivez n/a).<br>2. Dans la barre du haut cliquez sur <b>Quit</b>, puis double-cliquez à nouveau sur <code>Glass-Forge.exe</code> et cliquez sur <b>Troubleshoot</b>.</td><td>Après l'étape 1, la carte quitte la liste et une pastille <b>1 marked as intended</b> apparaît. Après le redémarrage, la pastille est toujours là, et en bas des cartes une ligne repliée <b>1 finding(s) marked as intended</b> s'ouvre sur la carte pâle, avec un bouton <b>Show again</b>.</td><td></td></tr>
+</table>
+<h4>B. Page Inputs (vos vraies cartes)</h4>
+<p>Branchez toutes vos cartes de cockpit, fermez BMS, et gardez Helios et vos autres outils fermés sauf indication contraire d'un test.</p>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Résultat attendu</th><th>OK / KO</th></tr>
+<tr><td>B1</td><td>Branchez toutes vos cartes. Cliquez sur <b>Inputs</b> (barre du haut) et lisez <b>Your boards</b> (colonne de droite).</td><td>Une carte par carte électronique, avec son nom, la ligne <b>BMS device N &middot; buttons a&ndash;b</b>, la ligne des identifiants USB (par exemple <b>1234:ABCD</b>) suivie de <b>serial &hellip;</b> ou <b>no serial number (recognised by its USB port)</b>, son nombre de boutons, et une grille de petits carrés (un par bouton).</td><td></td></tr>
+<tr><td>B2</td><td>Sur <b>Inputs</b>, regardez la liste <b>Live</b> (partie principale de la page, sous les sections ; ligne la plus récente en haut). Appuyez et relâchez quelques boutons sur différentes cartes. Si la liste est encombrée, cliquez d'abord sur <b>Clear</b> (en haut à droite de la partie principale, à hauteur de la première ligne de texte).</td><td>Une ligne par appui et une par relâché : heure, nom de la carte, <b>button N pressed</b> ou <b>released</b>, <b>BMS n</b>, puis chaque commande de votre key file avec son numéro de <b>line</b>. Un appui sans commande affiche en ambre <b>No command in the key file for this press.</b> Le carré du bouton devient vert dans la grille de sa carte (<b>Your boards</b>) tant qu'il est maintenu.</td><td></td></tr>
+<tr><td>B3</td><td>Sur <b>Inputs</b>, surveillez la liste <b>Live</b>. Basculez un interrupteur à 2 positions sur ON, puis sur OFF.</td><td>ON donne une ligne <b>pressed</b> avec une commande ; OFF donne une ligne <b>released</b> avec l'autre commande. Si la ligne de relâché indique <b>Nothing on release</b>, une carte Troubleshoot <b>Switch - a position has no command</b> doit nommer cet interrupteur.</td><td></td></tr>
+<tr><td>B4</td><td>Sur <b>Inputs</b>, surveillez la liste <b>Live</b>. Placez un interrupteur à 3 positions sur UP, puis CENTRE, puis DOWN.</td><td>UP et DOWN donnent chacun une ligne <b>pressed</b> (UP sur un bouton, DOWN sur l'autre) ; CENTRE donne une ligne <b>released</b> avec la commande du centre.</td><td></td></tr>
+<tr><td>B5</td><td>Sur <b>Inputs</b>, surveillez la liste <b>Live</b>. Poussez un chapeau (hat) dans chaque direction, puis lâchez-le.</td><td>Des lignes comme <b>hat 1 &rarr; 0&deg;</b>, <b>hat 1 &rarr; 90&deg;</b>, &hellip; avec l'angle de chaque direction, et <b>hat 1 &rarr; centre</b> quand vous lâchez.</td><td></td></tr>
+<tr><td>B6</td><td>1. Laissez Glass Forge tourner et lancez BMS ; entrez dans le cockpit 3D et utilisez des interrupteurs pendant une minute.<br>2. Revenez au navigateur, onglet <b>Inputs</b>.</td><td>BMS a réagi normalement à chaque interrupteur. Les appuis faits entre-temps figurent dans la liste <b>Live</b>.</td><td></td></tr>
+<tr><td>B7</td><td>Glass Forge tournant sur <b>Inputs</b>, lancez Helios (ou votre autre outil) et utilisez quelques contrôles.</td><td>Helios et BMS reçoivent chaque appui comme d'habitude (Glass Forge ne fait qu'écouter), et les appuis apparaissent toujours dans la liste <b>Live</b>.</td><td></td></tr>
+<tr><td>B8</td><td>Sur <b>Inputs</b>, débranchez le câble USB d'une carte, attendez 5 s, rebranchez-le.</td><td>Débranchée : une carte ambre intitulée <b>disconnected</b> en haut de la page (au-dessus des sections), et la carte de la carte électronique dans <b>Your boards</b> est grisée avec un point gris. Rebranchée : la carte redevient normale (point vert). La carte <b>disconnected</b> peut rester comme trace : <b>Clear</b> la supprime.</td><td></td></tr>
+<tr><td>B9</td><td>1. Sur <b>Inputs</b>, dans <b>Your boards</b> (colonne de droite), tapez un nom dans le champ <b>Name this board</b> de deux cartes (par exemple <b>Left console</b>), puis cliquez ailleurs sur la page.<br>2. Cliquez sur <b>Quit</b> (barre du haut), relancez Glass Forge, cliquez sur <b>Inputs</b>.</td><td>Les deux cartes affichent toujours les noms que vous avez tapés.</td><td></td></tr>
+<tr><td>B10</td><td>Seulement si vous avez un interrupteur usé ou qui rebondit : sur <b>Inputs</b>, basculez-le plusieurs fois, rapidement.</td><td>Une carte ambre en haut de la page intitulée <b>button N bounces</b> ou <b>button N chatters</b>, qui nomme ce bouton. (Pas d'interrupteur de ce genre : écrivez n/a.)</td><td></td></tr>
+</table>
+<h4>C. Settings et sécurité</h4>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Résultat attendu</th><th>OK / KO</th></tr>
+<tr><td>C1</td><td>1. Dans l'Explorateur de fichiers, créez un dossier vide dans votre dossier OneDrive ou Google Drive (par exemple <code>C:\Users\you\OneDrive\Glass Forge</code>).<br>2. Dans la barre du haut cliquez sur <b>Settings</b>. Dans le tiroir, section <b>Your profile</b>, tapez ce chemin complet dans le champ (il indique &ldquo;e.g. C:\Users\you\OneDrive\Glass Forge&rdquo;) et cliquez sur <b>Use this folder</b>.<br>3. Ouvrez le dossier dans l'Explorateur.<br>4. De retour dans le tiroir, cliquez sur <b>Back to the local folder</b>.</td><td>Après l'étape 2, la ligne <b>Folder</b> affiche votre nouveau chemin. Le dossier dans l'Explorateur contient <code>profile.json</code> (et un dossier <code>history</code>). Après l'étape 4, la ligne <b>Folder</b> se termine par <code>%APPDATA%\GlassForge\profile (local)</code>. Rien n'est perdu dans les deux cas : la ligne <b>Last saved &hellip; N finding(s) marked as intended</b> garde le même nombre.</td><td></td></tr>
+<tr><td>C2</td><td>1. Dans <b>Settings</b> (barre du haut), section <b>Your profile</b>, cliquez sur <b>Export (.zip)</b> ; un fichier <code>Glass-Forge-profile-&hellip;.zip</code> arrive dans votre dossier Téléchargements.<br>2. Changez quelque chose : sur <b>Troubleshoot</b> cliquez sur <b>Mark as intended</b> sur une carte, ou nommez une carte sur <b>Inputs</b>.<br>3. De retour dans <b>Settings</b>, cliquez sur <b>Import&hellip;</b> et choisissez ce zip.</td><td>Après l'import, ce que vous avez changé à l'étape 2 est annulé (la carte est revenue dans la liste ouverte, ou la carte électronique a retrouvé son ancien nom).</td><td></td></tr>
+<tr><td>C3</td><td>Dans la barre du haut cliquez sur <b>Settings</b>. Dans le tiroir, sous <b>Updates</b>, cliquez sur <b>Check now</b> et lisez le texte à sa droite.</td><td>Après un instant, l'un de ces textes : <b>Up to date (checked HH:MM)</b>, <b>No release published yet</b>, ou <b>Version x is available.</b> (<b>Check failed: &hellip;</b> seulement si vous n'avez pas Internet.)</td><td></td></tr>
+<tr><td>C4</td><td>Dans <b>Settings</b> (barre du haut), section <b>Debug</b> : cliquez sur <b>Save debug report (.zip)</b>, puis sur <b>Open log folder</b>.</td><td>Un fichier <code>Glass-Forge-debug-&hellip;.zip</code> est téléchargé par votre navigateur. Une fenêtre de l'Explorateur s'ouvre sur <code>%APPDATA%\GlassForge\logs</code> et liste les fichiers de log.</td><td></td></tr>
+<tr><td>C5</td><td>Avant de commencer les tests, dans l'Explorateur de fichiers, ouvrez chacun de ces dossiers, choisissez <b>Affichage &rsaquo; Détails</b> et notez la <b>Date de modification</b> de chaque fichier : <code>Falcon BMS 4.38\User\Config</code>, le dossier de votre profil Helios (les fichiers <code>.hpf</code>) et <code>Falcon BMS 4.38\Tools\RTTRemote\RTTClient.ini</code>. Regardez à nouveau à la fin des tests.</td><td>Aucune date n'a changé. Exceptions : après la partie D, un nouveau fichier <code>Glass Forge.key</code> dans <code>User\Config</code> ; <code>RTTClient.ini</code> ne change qu'entre E6 et E8.</td><td></td></tr>
+<tr><td>C6</td><td>1. Dans la barre du haut cliquez sur <b>Help</b>, puis <b>User manual</b>.<br>2. Revenez à la fenêtre Glass Forge et cliquez sur <b>Quit</b> (barre du haut). Puis appuyez sur <b>Ctrl+Maj+Échap</b> et cherchez <b>Glass-Forge.exe</b>.</td><td>Ce manuel s'ouvre dans une deuxième fenêtre. Après <b>Quit</b>, les fenêtres Glass Forge se ferment (en mode navigateur, la page indique <b>Glass Forge is closed. You can close this tab.</b>) et plus aucun <b>Glass-Forge.exe</b> ne reste dans le Gestionnaire des tâches.</td><td></td></tr>
+</table>
+<h4>D. Cockpit et apprentissage</h4>
+<p>Gardez vos cartes branchées, BMS fermé et un éditeur de texte prêt. Avant D1, notez la <b>Date de modification</b> de votre propre key file (voir « Date du fichier » plus haut). Les interrupteurs s'apprennent sur le vrai cockpit : manœuvrez chaque interrupteur vous-même quand Glass Forge le demande.</p>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Résultat attendu</th><th>OK / KO</th></tr>
+<tr><td>D1</td><td>BMS fermé, vos cartes branchées et un éditeur de texte prêt. Notez la <b>Date de modification</b> de votre propre key file (<code>Falcon BMS 4.38\User\Config</code>).<br>1. Cliquez sur l'onglet <b>Cockpit</b>. Dans la colonne de gauche, ouvrez la liste <b>Cockpit layout</b> et choisissez la variante qui correspond à votre cockpit.<br>2. Cliquez sur <b>Quit</b>, relancez Glass Forge, cliquez sur <b>Cockpit</b>.</td><td>L'image du cockpit F-16 de votre installation BMS est dessinée, avec des contours en pointillés pour ses panneaux. La liste propose les variantes (F-16A MLU, F-16C Block 50 &hellip;). Après le redémarrage, la variante choisie est de nouveau sélectionnée.</td><td></td></tr>
+<tr><td>D2</td><td>Sur <b>Cockpit</b>, dans la colonne de gauche : cliquez sur un nom de la liste <b>Panels</b> (ou sur un panneau de l'image), puis sur <b>Full</b>, puis sur <b>Mine</b> (les trois boutons <b>Full / Panel / Mine</b> sous la liste des planches).</td><td>Après le clic sur le panneau, le bouton <b>Panel</b> est allumé : l'image montre ce panneau agrandi avec chaque interrupteur entouré, et le nombre après son nom dans la liste (par exemple <b>4/10</b>) correspond aux interrupteurs entourés en bleu ou en vert. <b>Full</b> montre tous les panneaux ; <b>Mine</b> ne garde que les panneaux qui ont au moins un interrupteur affecté ou appris.</td><td></td></tr>
+<tr><td>D3</td><td>1. Sur <b>Cockpit</b>, ouvrez un panneau (vue <b>Panel</b>) et cliquez sur un interrupteur entouré de bleu que vous savez affecté. La colonne de droite affiche <b>Selected switch</b>.<br>2. Ouvrez dans un éditeur de texte le key file choisi dans la liste <b>Key file</b> de la barre du haut et allez à la ligne indiquée.<br>3. Cliquez sur <b>Inputs</b> et basculez cet interrupteur.</td><td>La colonne de droite liste chaque position avec son numéro BMS et sa ligne du key file (par exemple <b>BMS 584 line 1569</b>). La ligne du fichier contient ce numéro BMS et la commande de cette position, et la liste <b>Live</b> de <b>Inputs</b> montre le même numéro et la même ligne quand vous basculez l'interrupteur.</td><td></td></tr>
+<tr><td>D4</td><td>Choisissez un interrupteur <b>à 2 positions</b> (pas encore appris). Sur <b>Cockpit</b>, ouvrez son panneau, cliquez sur l'interrupteur, puis dans la colonne de droite cliquez sur <b>Learn this switch</b> (ou, sur <b>Troubleshoot</b>, cliquez sur <b>Learn this switch</b> à côté de <b>Mark as intended</b> sur sa carte : la page saute dessus).<br>1. La colonne de droite indique <b>Move the switch to &hellip;</b> : placez le vrai interrupteur dans cette position.<br>2. Faites de même pour la position suivante.<br>3. Quand elle indique <b>All positions found.</b>, cliquez sur <b>Save</b>.</td><td>Chaque ligne de position devient verte et affiche la carte et le bouton que vous avez utilisés. Après <b>Save</b>, le contour de l'interrupteur devient vert, et le cadre <b>Glass Forge.key</b> (colonne de droite) indique <b>N switch(es) learned:</b> et le liste.</td><td></td></tr>
+<tr><td>D5</td><td>Comme D4 avec un interrupteur <b>à 3 positions</b> câblé sur deux boutons (UP sur un bouton, DOWN sur l'autre) : <b>Learn this switch</b>, placez l'interrupteur dans chaque position demandée, <b>Save</b>. Pour le centre, voir D6.</td><td>UP et DOWN prennent chacun leur propre bouton. Le centre n'affiche aucun bouton à lui : c'est le relâché des deux autres. Après <b>Save</b>, l'interrupteur est vert.</td><td></td></tr>
+<tr><td>D6</td><td>Pendant un apprentissage (voir D4), quand la colonne de droite demande une position qui n'appuie sur aucun bouton (le centre d'un interrupteur à 3 positions, ou le côté OFF d'un interrupteur à 2 positions) et indique <b>If this position presses no button, click Next.</b> (ou <b>No button was pressed&hellip;</b>) :<br>1. Vérifiez que l'interrupteur est bien dans cette position, puis cliquez sur <b>Next</b>.<br>2. Essayez ensuite <b>Back</b>, <b>Restart</b>, et enfin <b>Cancel</b>, une fois chacun (les boutons sous la liste des positions).</td><td>La position devient le relâché des autres. <b>Back</b> revient à la position précédente, <b>Restart</b> recommence à la première, <b>Cancel</b> quitte l'apprentissage et n'enregistre rien (l'interrupteur garde sa couleur précédente).</td><td></td></tr>
+<tr><td>D7</td><td>Après <b>Save</b> en D4/D5, cliquez sur <b>Quit</b> (barre du haut), relancez Glass Forge, cliquez sur <b>Cockpit</b>, ouvrez le même panneau.</td><td>Les interrupteurs appris sont toujours verts, et le cadre <b>Glass Forge.key</b> de la colonne de droite les liste toujours.</td><td></td></tr>
+<tr><td>D8</td><td>Sur <b>Cockpit</b>, dans la colonne de droite (cadre <b>Glass Forge.key</b>, en bas), cliquez sur <b>Preview Glass Forge.key</b>.</td><td>Le cadre indique <b>Built from &hellip; (unchanged). Changes:</b> et ne montre que les lignes des interrupteurs appris : lignes ajoutées en vert (<b>+</b>), lignes supprimées en rouge (<b>-</b>). Rien n'est encore écrit. Un bouton <b>Apply: write &hellip;Glass Forge.key</b> apparaît sous les lignes.</td><td></td></tr>
+<tr><td>D9</td><td>1. Après D8, cliquez sur <b>Apply: write &hellip;Glass Forge.key</b>. Ouvrez <code>Falcon BMS 4.38\User\Config</code> dans l'Explorateur de fichiers.<br>2. Lancez BMS, ouvrez <b>Setup &rsaquo; Controllers</b>, choisissez <b>Glass Forge</b> dans la liste des key files, puis entrez dans le cockpit 3D et utilisez les interrupteurs appris dans chaque position.</td><td>Le cadre indique <b>Glass Forge.key written.</b> et <code>Glass Forge.key</code> est dans <code>User\Config</code>. Dans le cockpit, chaque interrupteur appris fonctionne dans chaque position, avec le son habituel du cockpit.</td><td></td></tr>
+<tr><td>D10</td><td>1. Fermez BMS. Dans la barre du haut cliquez sur <b>Settings</b>. Dans le tiroir, section <b>Files changed by Glass Forge</b>, lisez la liste.<br>2. Cliquez sur <b>Undo everything Glass Forge did</b> et confirmez avec <b>OK</b>.<br>3. Dans l'Explorateur de fichiers, regardez <code>Falcon BMS 4.38\User\Config</code> et comparez la date de votre propre key file avec celle que vous avez notée avant D1.</td><td>Avant l'annulation, la liste montre une ligne avec la date, <b>Glass Forge.key</b> et sa raison, et un lien <b>Remove</b>. Après l'annulation, la ligne indique <b>(restored)</b> et <code>Glass Forge.key</code> a disparu de <code>User\Config</code>. Votre propre key file a la même <b>Date de modification</b> qu'avant : il n'a jamais changé.</td><td></td></tr>
+</table>
+<h4>E. Screens et RTT</h4>
+<p>Avant E, copiez <code>Falcon BMS 4.38\Tools\RTTRemote\RTTClient.ini</code> et <code>Falcon BMS 4.38\User\Config\Falcon BMS User.cfg</code> dans un dossier sûr (par exemple votre Bureau), et notez leur <b>Date de modification</b>. L'onglet Screens n'est affiché que si <b>Screens and RTT</b> est coché sous <b>Modules</b>. Gardez BMS et le client RTT fermés sauf indication contraire d'un test.</p>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Résultat attendu</th><th>OK / KO</th></tr>
+<tr><td>E1</td><td>Cliquez sur l'onglet <b>Screens</b> (barre du haut). Comparez avec <b>Paramètres &rsaquo; Système &rsaquo; Affichage</b> de Windows et avec le <code>RTTClient.ini</code> que vous utilisez aujourd'hui.</td><td>Chaque moniteur est dessiné comme un rectangle gris là où Windows le place, avec son numéro et sa taille (par exemple <b>1920 &times; 1080</b>) ; le principal porte la mention <b>primary</b>. Les écrans RTT que vous utilisez (rectangles colorés nommés <b>MFDLEFT</b>, <b>MFDRIGHT</b>&hellip;) sont là où <code>RTTClient.ini</code> les place, sur le bon moniteur. La ligne au-dessus du dessin nomme votre <code>RTTClient.ini</code>. Pas de carte ambre <b>BMS does not export the RTT displays</b> si le RTT fonctionne déjà chez vous.</td><td></td></tr>
+<tr><td>E2</td><td>Sur <b>Screens</b> :<br>1. Faites glisser un MFD (rectangle coloré) à la souris.<br>2. Faites glisser l'un de ses carrés de coin.<br>3. Cliquez sur le MFD, puis appuyez sur les touches fléchées, puis sur <b>Maj</b> + touches fléchées.<br>4. Dans la colonne de droite, sur la carte de cet écran, cliquez sur l'un des numéros après <b>Fit to monitor</b>.<br>5. Cliquez sur <b>Discard my edits</b> (colonne de droite, sous <b>Preview</b>).</td><td>Étapes 1 à 3 : les nombres <b>X</b>, <b>Y</b>, <b>W</b>, <b>H</b> sur la carte et les deux lignes de nombres sur le rectangle suivent en direct ; une flèche déplace de 1 px, <b>Maj</b> + flèche de 10 px. Étape 4 : l'écran prend la place et la taille exactes de ce moniteur et la carte indique <b>on monitor N</b>. Étape 5 : tout revient à ce que dit <code>RTTClient.ini</code>.</td><td></td></tr>
+<tr><td>E3</td><td>Sur <b>Screens</b>, déplacez un MFD de quelques pixels, puis cliquez sur <b>Preview</b> (bouton bleu, colonne de droite). Dans l'Explorateur de fichiers, regardez la <b>Date de modification</b> de <code>Falcon BMS 4.38\Tools\RTTRemote\RTTClient.ini</code>.</td><td>Sous les boutons n'apparaissent que les lignes des écrans que vous avez changés : <b>-</b> en rouge pour l'ancienne ligne, <b>+</b> en vert pour la nouvelle, avec les numéros de ligne. Un bouton <b>Apply: write RTTClient.ini</b> apparaît. La date du fichier n'a pas changé : rien n'est encore écrit.</td><td></td></tr>
+<tr><td>E4</td><td>Sur <b>Screens</b>, cliquez sur <b>Import from Helios&hellip;</b> (au-dessus du dessin, à droite) et choisissez votre profil Helios (un fichier <code>.hpf</code>, en général dans <code>Documents\Helios\Profiles</code>). Passez ce test si vous n'utilisez pas Helios.</td><td>Une carte <b>Helios profile &hellip;</b> apparaît sous le dessin : <b>Found N monitor(s), N RTT viewport(s), N instrument(s)</b>, une ligne <b>Not imported (Helios keeps them): &hellip;</b>, et un tableau <b>RTT display / Helios / RTTClient.ini / Difference</b> avec, pour chaque écran, les deux positions et l'écart en px (ou <b>same</b>). Helios et ses fichiers sont inchangés.</td><td></td></tr>
+<tr><td>E5</td><td>Dans la carte Helios de E4, cliquez sur <b>Use Helios positions</b>. Puis dans la colonne de droite cliquez sur <b>Export RTTClient.ini only</b>. (Passez si vous avez passé E4.) Regardez la <b>Date de modification</b> de <code>Falcon BMS 4.38\Tools\RTTRemote\RTTClient.ini</code>.</td><td>Les rectangles du dessin se déplacent vers les positions Helios. Un fichier <code>RTTClient.ini</code> arrive dans votre dossier Téléchargements et la colonne de droite indique <b>RTTClient.ini downloaded. Nothing was written in your BMS folder</b>. Le fichier de <code>Tools\RTTRemote</code> a la même date qu'avant.</td><td></td></tr>
+<tr><td>E6</td><td>1. Cliquez sur <b>Discard my edits</b> (colonne de droite) pour que le dessin montre à nouveau le vrai fichier.<br>2. Déplacez un MFD de quelques pixels, cliquez sur <b>Preview</b>, puis sur <b>Apply: write RTTClient.ini</b>.<br>3. Lancez BMS avec votre client RTT (comme d'habitude) et entrez dans le cockpit.<br>4. Comparez <code>Tools\RTTRemote\RTTClient.ini</code> avec votre copie dans un éditeur de texte.</td><td>Après Apply, la colonne de droite indique <b>Written: RTTClient.ini&hellip;</b>. Dans BMS, le MFD est à sa nouvelle place. Seules les lignes montrées dans la Preview diffèrent de votre copie ; l'en-tête Helios et le bloc <code># BMS-CPD</code> sont toujours là.</td><td></td></tr>
+<tr><td>E7</td><td>Cliquez sur <b>Settings</b> (barre du haut) et lisez <b>Files changed by Glass Forge</b> dans le tiroir.</td><td>Une ligne pour <code>RTTClient.ini</code> avec la raison <b>RTT layout from the Screens page</b>, un lien <b>Restore</b>, et, si l'export RTT était désactivé, une ligne de plus pour <code>Falcon BMS User.cfg</code> (<b>g_bExportRTTTextures for RTT</b>).</td><td></td></tr>
+<tr><td>E8</td><td>1. Fermez BMS et le client RTT. Dans <b>Settings</b>, cliquez sur <b>Undo everything Glass Forge did</b> et confirmez avec <b>OK</b>.<br>2. Comparez <code>RTTClient.ini</code> et <code>Falcon BMS User.cfg</code> avec vos copies (par exemple, dans une invite de commandes : <code>fc /b "copy" "original"</code>, ou comparez les tailles dans l'Explorateur).<br>3. Cliquez sur <b>Close</b>, puis sur <b>Screens</b> et, si besoin, sur <b>Discard my edits</b>.</td><td>Les lignes de la liste indiquent <b>(restored)</b>. Les deux fichiers sont identiques à vos copies, octet pour octet (<code>fc</code> indique <b>no differences encountered</b>). La page Screens montre à nouveau les anciennes positions.</td><td></td></tr>
+</table>
+<h3>Partie 2. Ajouts version par version</h3>
+<h4>Alpha.6 — Axes</h4>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Résultat attendu</th><th>OK / KO</th></tr>
+<tr><td>B11</td><td>Ouvrez l'Alternative Launcher sur sa page des axes. Dans Glass Forge, cliquez sur <b>Inputs</b> et regardez la section <b>Axes</b> (partie principale de la page, sous les cartes ambre de problèmes ; affichée seulement si <b>Axes</b> est coché sous <b>Modules</b>). Comparez carte par carte.</td><td>Un bloc par carte, avec une ligne par axe affichant le nom BMS (<b>Throttle</b>, <b>Pitch</b>&hellip;) et une barre : les mêmes noms sur les mêmes axes (X, Y, Rx, Slider 0&hellip;) des mêmes cartes que dans le launcher. Les axes que BMS n'utilise pas sont repliés sous <b>N axis/axes not used by BMS</b>.</td><td></td></tr>
+<tr><td>B12</td><td>Sur <b>Inputs</b>, dans la section <b>Axes</b>, bougez le manche, la manette des gaz, le palonnier et quelques boutons rotatifs.</td><td>Chaque barre bleue suit aussitôt et affiche son pourcentage à droite (ou <b>move it</b> avant le premier mouvement). Une fine ligne claire sous la barre montre la course vue jusqu'ici ; <b>Reset</b> (en haut à droite de la section) l'efface.</td><td></td></tr>
+<tr><td>B13</td><td>1. Sur <b>Inputs</b>, cliquez sur <b>Reset</b> dans l'en-tête de <b>Axes</b>.<br>2. Amenez la manette des gaz du ralenti à la pleine post-combustion.<br>3. Tirez le manche à fond vers l'arrière, puis poussez-le à fond vers l'avant.</td><td>Aucune ligne ambre <b>Never reaches 0 % / 100 %</b> sous les axes des gaz ou du manche (ou une apparaît et correspond à un vrai problème : notez lequel).</td><td></td></tr>
+<tr><td>B14</td><td>Sur <b>Inputs</b>, dans la section <b>Axes</b>, trouvez les lignes <b>Pitch</b>, <b>Roll</b> et <b>Throttle</b>. Sous chaque barre cliquez sur <b>Check direction</b>, lisez la consigne qui apparaît (par exemple <b>Pull the stick fully back and hold</b>), faites-la et maintenez-la une seconde.</td><td>Sous chaque axe qui fonctionne dans le bon sens dans BMS : <b>Direction OK: BMS reads 100 % there.</b> en vert. Une ligne rouge <b>Reversed</b> signifie que l'axe agit à l'envers : notez-le. (Après 20 s sans butée atteinte : <b>No end stop reached in 20 s</b>.)</td><td></td></tr>
+<tr><td>B15</td><td>Sur <b>Inputs</b>, laissez le manche, les gaz et le palonnier intacts pendant une minute en surveillant la section <b>Axes</b>.</td><td>Aucune ligne <b>Noisy</b> ni <b>Sudden jump</b>, sauf si un potentiomètre est vraiment bruyant (notez alors quel axe).</td><td></td></tr>
+<tr><td>B16</td><td>Avant les tests, dans l'Explorateur de fichiers (<b>Affichage &rsaquo; Détails</b>), notez la <b>Date de modification</b> de <code>Falcon BMS 4.38\User\Config\axismapping.dat</code> et des fichiers <code>Falcon BMS 4.38\User\Config\Setup.v100.*.xml</code>. Regardez à nouveau après avoir utilisé la section <b>Axes</b>.</td><td>Les dates sont inchangées : Glass Forge ne fait que lire ces fichiers.</td><td></td></tr>
+</table>
+<h4>Alpha.7 — Virtual controls (utilisateurs de Joystick Gremlin)</h4>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Résultat attendu</th><th>OK / KO</th></tr>
+<tr><td>B17</td><td>Ayez votre profil Joystick Gremlin (<code>.xml</code>) sous la main. Sur <b>Inputs</b>, dans la section <b>Virtual controls</b> (affichée seulement si cochée sous <b>Modules</b>), cliquez sur <b>Import Joystick Gremlin profile&hellip;</b> (à droite du titre de la section) et choisissez le fichier.</td><td>Un bloc <b>Joystick Gremlin profile &hellip;</b> indique <b>N rules on N devices</b> et liste vos périphériques Gremlin, chacun avec une liste <b>&mdash; which board? &mdash;</b>. Les cartes dont le nom est unique sont déjà choisies dans leur liste.</td><td></td></tr>
+<tr><td>B18</td><td>1. Dans ce bloc, pour chaque périphérique dont la liste indique encore <b>&mdash; which board? &mdash;</b>, cliquez sur <b>Identify</b> à sa droite et appuyez sur un bouton de cette carte (ou choisissez <b>Skip this device</b> dans sa liste).<br>2. Cliquez sur <b>Save the rules</b> (bouton bleu, en bas du bloc).</td><td>Après l'étape 2, chaque règle apparaît sous forme d'une ligne avec sa carte, son nom et ce qu'elle fait (par exemple <b>Light Flood: 9 steps, turned up: vJoy &hellip;</b>). Si certains boutons vJoy ne sont lus par aucune ligne de votre key file, un bloc <b>vJoy buttons no line of your key file reads</b> les liste.</td><td></td></tr>
+<tr><td>B19</td><td>1. Fermez complètement Joystick Gremlin. Dans <b>Virtual controls</b>, cliquez sur <b>Run the rules</b> (à droite de la ligne d'état).<br>2. Cliquez sur <b>Stop</b>, relancez Joystick Gremlin avec son profil actif, puis cliquez à nouveau sur <b>Run the rules</b>.</td><td>Étape 1 : la ligne d'état indique <b>Running on vJoy device 1 (&hellip; buttons).</b> et le bouton affiche maintenant <b>Stop</b>. Étape 2 : un message indique que le périphérique vJoy est utilisé par un autre programme, et rien n'est envoyé. Refermez ensuite Gremlin si vous voulez continuer.</td><td></td></tr>
+<tr><td>B20</td><td>Règles en marche (B19) et BMS dans le cockpit 3D, Glass Forge étant sur <b>Inputs</b> dans la section <b>Virtual controls</b> : tournez un bouton lu par crans (éclairage, luminosité DED), basculez un interrupteur en bout de potentiomètre de volume (UHF ON), faites un appui long sur un bouton de tempo.</td><td>Le rond à gauche de la ligne de la règle correspondante devient vert pendant qu'elle agit, et dans BMS le cockpit se comporte comme avec Joystick Gremlin.</td><td></td></tr>
+<tr><td>B21</td><td>1. Fermez la fenêtre Glass Forge (règles toujours en marche), volez une minute.<br>2. Double-cliquez l'icône près de l'horloge pour faire revenir la fenêtre. Sur <b>Inputs</b>, <b>Virtual controls</b>, cliquez sur <b>Stop</b>.<br>3. Cliquez sur <b>Quit</b> (barre du haut).</td><td>Les règles ont continué de fonctionner dans BMS pendant que la fenêtre était fermée. Après <b>Stop</b>, la ligne d'état commence par <b>Off</b> ; après <b>Quit</b>, aucun bouton vJoy ne reste appuyé (Windows <b>Set up USB game controllers</b> &rsaquo; vJoy Device &rsaquo; <b>Properties</b> : aucun bouton allumé).</td><td></td></tr>
+</table>
+<h4>Alpha.7.2 — Cartes identiques et rotacteurs</h4>
+<p>Deux cartes du même modèle (deux Arduino Leonardo, deux MFD) partagent une seule ligne de modèle dans <code>DeviceSorting.txt</code>. Glass Forge les distingue désormais par leur instance DirectInput (l'ordre dans lequel BMS les prend) et affiche « identical boards, told apart by DirectInput instance ».</p>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Résultat attendu</th><th>OK / KO</th></tr>
+<tr><td>B22</td><td>Branchez deux cartes du même modèle. Cliquez sur <b>Inputs</b>, puis appuyez sur un bouton de la première carte et sur un bouton de la seconde.</td><td>Dans <b>Your boards</b> (colonne de droite), chaque carte indique <b>identical boards, told apart by DirectInput instance &hellip;</b> et a son propre numéro de <b>BMS device</b> (par exemple 4 et 9, pas &ldquo;4 or 9&rdquo;). La liste <b>Live</b> montre le bon numéro <b>BMS</b> pour chaque appui.</td><td></td></tr>
+<tr><td>B23</td><td>Dans BMS, ouvrez <b>Setup &rsaquo; Controllers</b>, affectez une fonction à un bouton de la première carte identique (ou utilisez un de ses boutons qui a déjà une fonction dans le cockpit), puis faites de même avec la seconde carte.</td><td>BMS réagit à la même carte que celle que Glass Forge a nommée pour ce bouton. Sinon, notez-le : la règle d'ordre doit être vérifiée.</td><td></td></tr>
+<tr><td>B24</td><td>Utilisateurs de Joystick Gremlin avec les deux cartes identiques : sur <b>Inputs</b>, <b>Virtual controls</b>, cliquez sur <b>Import Joystick Gremlin profile&hellip;</b> et choisissez à nouveau le profil.</td><td>Les deux cartes identiques sont déjà choisies dans leurs listes, sans passer par <b>Identify</b> (Gremlin les distingue par la même instance DirectInput).</td><td></td></tr>
+<tr><td>B25</td><td>1. Placez un commutateur rotatif (par exemple INSTR MODE) dans sa première position.<br>2. Cliquez sur <b>Cockpit</b>, ouvrez son panneau (vue <b>Panel</b>), cliquez sur l'interrupteur, puis sur <b>Learn this switch</b> dans la colonne de droite.<br>3. Cliquez sur <b>It is already there</b> (dans la phrase <b>Already in &hellip;?</b>).<br>4. Tournez l'interrupteur d'<b>un cran</b> comme le demande la colonne de droite.<br>5. Continuez avec les autres positions comme demandé, puis <b>Save</b>.</td><td>Après l'étape 4, les deux premières positions affichent chacune leur bouton (trouvés en un seul mouvement). Les autres positions sont trouvées une à une, chacune avec le bon bouton.</td><td></td></tr>
+</table>
+<h4>Alpha.8 — Cartes FreeJoy (utilisateurs de FreeJoy)</h4>
+<p>Ayez sous la main les fichiers <code>.cfg</code> de vos cartes FreeJoy (enregistrés par le FreeJoy Configurator, <b>Save to file</b>). Si une carte a changé depuis, lisez-la dans le configurateur et enregistrez à nouveau son fichier d'abord.</p>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Résultat attendu</th><th>OK / KO</th></tr>
+<tr><td>B26</td><td>Ayez les fichiers <code>.cfg</code> de vos cartes FreeJoy (enregistrés par le FreeJoy Configurator avec <b>Save to file</b>). Sur <b>Inputs</b>, dans la section <b>FreeJoy boards</b>, cliquez sur <b>Import FreeJoy .cfg&hellip;</b> et sélectionnez tous vos fichiers à la fois (Ctrl+A dans la fenêtre de fichiers).</td><td>Une carte par fichier, affichant le nom de la carte électronique, le nom du fichier, le firmware, le nombre de boutons et d'axes, et <b>Board: &hellip;</b> qui nomme la bonne carte.</td><td></td></tr>
+<tr><td>B27</td><td>Sur une carte FreeJoy, cliquez sur <b>Buttons and axes</b> pour ouvrir le tableau (colonnes <b>Button</b>, <b>Wired to</b>, <b>Type</b>). Comparez avec le FreeJoy Configurator, pages <b>Pin config</b> et <b>Buttons config</b>.</td><td>Chaque bouton a la même broche (par exemple <b>pin B12 (to GND)</b>) et le même type que dans le configurateur ; les axes sont sur leurs broches analogiques.</td><td></td></tr>
+<tr><td>B28</td><td>Sur <b>Inputs</b>, surveillez la liste <b>Live</b>. Appuyez sur trois boutons de cartes FreeJoy : un sur une broche simple, un sur une matrice ou un registre à décalage si vous en avez.</td><td>Chaque ligne d'appui se termine par la broche en jaune (par exemple <b>pin A9 (to GND)</b>), et c'est bien la broche à laquelle l'interrupteur est réellement câblé. Survoler le carré de ce bouton dans <b>Your boards</b> montre la même broche.</td><td></td></tr>
+<tr><td>B29</td><td>Cliquez sur <b>Cockpit</b>, ouvrez un panneau (vue <b>Panel</b>) et cliquez sur un interrupteur câblé sur une carte FreeJoy. Lisez la colonne de droite.</td><td>À côté de chaque numéro <b>BMS</b> des positions, la broche à laquelle il est câblé, en jaune entre parenthèses (par exemple <b>BMS 584 (pin B12 (to GND))</b>).</td><td></td></tr>
+<tr><td>B30</td><td>1. Cliquez sur <b>Quit</b> (barre du haut), relancez Glass Forge et cliquez sur <b>Inputs</b>.<br>2. Dans la section <b>FreeJoy boards</b>, cliquez sur <b>remove</b> (à droite d'une carte) et confirmez avec <b>OK</b>.<br>3. Dans l'Explorateur, regardez la date de ce fichier <code>.cfg</code>.</td><td>Après le redémarrage, toutes les cartes sont toujours là. Après l'étape 2, la carte supprimée a disparu et ses broches ne s'affichent plus dans <b>Live</b> ni sur <b>Cockpit</b>. Le fichier <code>.cfg</code> est inchangé.</td><td></td></tr>
+</table>
+<h4>Alpha.8.1 — Boards of this panel</h4>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Résultat attendu</th><th>OK / KO</th></tr>
+<tr><td>D11</td><td>1. Cliquez sur <b>Cockpit</b>. Dans la colonne de gauche, cliquez sur un panneau qui a des interrupteurs affectés (CMDS, par exemple). Si un nom d'interrupteur s'affiche dans la colonne de droite, cliquez à nouveau sur le nom du panneau pour qu'aucun interrupteur ne soit sélectionné.<br>2. Regardez le bas de la colonne de droite.<br>3. Basculez un interrupteur de ce panneau, et bougez un axe de cette carte.</td><td>Le titre <b>Boards of this panel</b> montre une carte par carte électronique qui porte un interrupteur du panneau : <b>BMS device</b> et plage de boutons, identifiants USB, ses axes et une grille de boutons avec les boutons du panneau entourés de bleu. Le bouton sur lequel vous appuyez s'allume en vert dans la grille, et la barre de l'axe que vous bougez suit.</td><td></td></tr>
+</table>
+<h4>Alpha.9 — Modules, F-15C, icône près de l'horloge</h4>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Résultat attendu</th><th>OK / KO</th></tr>
+<tr><td>H1</td><td>Lancez la nouvelle version pour la première fois (double-clic sur <code>Glass-Forge.exe</code>) ou, si c'est déjà fait, cliquez sur <b>Modules</b> dans la barre du haut.</td><td>L'écran <b>What do you want to do?</b> montre une tuile par module. Les modules que vous utilisez déjà sont cochés (<b>&#10003;</b> à droite du titre, cadre bleu) ; <b>Cockpit and switches</b> est toujours coché. <b>Instruments and touch panels</b> et <b>Outputs</b> sont grisés (&ldquo;Coming in a later version&rdquo;).</td><td></td></tr>
+<tr><td>H2</td><td>1. Sur cet écran, cliquez sur les tuiles <b>Screens and RTT</b> et <b>Axes</b> (le <b>&#10003;</b> devient <b>&#9675;</b>), puis sur <b>Continue</b> (en bas à droite).<br>2. Regardez la barre du haut, puis cliquez sur <b>Inputs</b>.<br>3. Dans l'Explorateur de fichiers, regardez la <b>Date de modification</b> de <code>Falcon BMS 4.38\Tools\RTTRemote\RTTClient.ini</code> et de <code>Falcon BMS 4.38\User\Config\axismapping.dat</code>.</td><td>La barre du haut n'a plus d'onglet <b>Screens</b>, et <b>Inputs</b> n'a plus de section <b>Axes</b>. Les deux fichiers ont la même date qu'avant.</td><td></td></tr>
+<tr><td>H3</td><td>1. Cliquez sur <b>Quit</b>, puis relancez Glass Forge.<br>2. Cliquez sur <b>Modules</b> (barre du haut), cliquez sur les tuiles <b>Screens and RTT</b> et <b>Axes</b> pour les cocher à nouveau, cliquez sur <b>Continue</b>.</td><td>Au second démarrage, la page s'ouvre directement sur <b>Cockpit</b>, sans la question <b>What do you want to do?</b> (le choix est conservé). Après l'étape 2, l'onglet <b>Screens</b> et la section <b>Axes</b> de <b>Inputs</b> sont revenus.</td><td></td></tr>
+<tr><td>H4</td><td>1. Les contrôles virtuels étant en marche (B19 : <b>Stop</b> affiché dans <b>Virtual controls</b>).<br>2. Cliquez sur <b>Modules</b> (barre du haut), cliquez sur la tuile <b>Virtual controls (vJoy)</b> pour la décocher, cliquez sur <b>Continue</b>.<br>3. Cliquez à nouveau sur <b>Modules</b>, recochez-la, <b>Continue</b>, cliquez sur <b>Inputs</b>.</td><td>Après l'étape 2, les règles s'arrêtent : aucun bouton vJoy ne reste appuyé (Windows <b>Set up USB game controllers</b> &rsaquo; vJoy Device &rsaquo; <b>Properties</b> : aucun bouton allumé). Après l'étape 3, la ligne d'état de <b>Virtual controls</b> commence par <b>Off: the rules do not run.</b></td><td></td></tr>
+<tr><td>H5</td><td>Pilotes de F-15C seulement. Cliquez sur <b>Cockpit</b>. Dans la colonne de gauche, choisissez <b>F-15C</b> dans <b>Cockpit layout</b> ; dans la barre du haut, choisissez <b>BMS - Auto-F15ABCD.key</b> (ou votre propre key file F-15) dans <b>Key file</b>. Ouvrez trois panneaux (vue <b>Panel</b>), cliquez sur quelques interrupteurs, et apprenez-en un comme en D4.</td><td>Les cadres entourés sont sur les interrupteurs de l'image ; les états affichés correspondent à votre key file ; l'apprentissage fonctionne comme sur le F-16. Notez tout interrupteur qui est mal placé.</td><td></td></tr>
+<tr><td>H6</td><td>Cherchez l'icône Glass Forge dans la zone de notification de Windows (en bas à droite de la barre des tâches, près de l'horloge ; cliquez sur la flèche <b>^</b> si elle est cachée). Double-cliquez sur l'icône, puis faites un clic droit dessus.</td><td>Le double-clic ouvre la page Glass Forge dans votre navigateur. Le menu du clic droit montre <b>Open Glass Forge</b> et <b>Quit</b>, et se ferme quand vous cliquez ailleurs (ne cliquez pas encore sur <b>Quit</b>).</td><td></td></tr>
+<tr><td>H7</td><td>1. Dans la barre du haut cliquez sur <b>Settings</b>. Dans le tiroir, sous <b>Start</b>, cochez <b>Start Glass Forge with Windows, in the background (icon near the clock)</b>.<br>2. Fermez votre session Windows puis rouvrez-la (ou redémarrez).<br>3. Appuyez sur <b>Ctrl+Maj+Échap</b> et ouvrez <b>Applications de démarrage</b> (Windows 10 : l'onglet <b>Démarrage</b>).</td><td>Après la connexion, aucune page de navigateur ne s'ouvre, mais l'icône est près de l'horloge ; un double-clic dessus ouvre Glass Forge. Le Gestionnaire des tâches liste <b>Glass Forge</b> dans la liste de démarrage (état <b>Activé</b>).</td><td></td></tr>
+<tr><td>H8</td><td>1. Ouvrez Glass Forge (double-clic sur l'icône), cliquez sur <b>Settings</b>, décochez <b>Start Glass Forge with Windows&hellip;</b>, cliquez sur <b>Close</b>.<br>2. Regardez <b>Applications de démarrage</b> dans le Gestionnaire des tâches.<br>3. Faites un clic droit sur l'icône près de l'horloge et cliquez sur <b>Quit</b>.</td><td>&ldquo;Glass Forge&rdquo; a disparu de la liste de démarrage ; après <b>Quit</b>, l'icône disparaît et <b>Glass-Forge.exe</b> n'est plus dans le Gestionnaire des tâches.</td><td></td></tr>
+</table>
+<h4>Alpha.10 — Fenêtre RWR</h4>
+<p>Falcon BMS installé ; pour I5 et I6, un deuxième écran aide. Avant : dans la barre du haut, <b>Modules</b>, cochez <b>Instruments</b>, <b>Continue</b>.</p>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Résultat attendu</th><th>OK / KO</th></tr>
+<tr><td>I1</td><td>1. BMS fermé : dans la barre du haut, cliquez l'onglet <b>Instruments</b>.<br>2. Lisez la ligne d'état sous <b>RWR window</b>.</td><td>&ldquo;Waiting for Falcon BMS&rdquo; ; le <b>Preview</b> à droite est noir.</td><td></td></tr>
+<tr><td>I2</td><td>1. Lancez BMS, un départ au parking en F-16, cockpit froid.<br>2. Démarrez l'avion jusqu'à ce que le RWR soit alimenté.</td><td>Froid : &ldquo;BMS is running: RWR power off&rdquo;, écran noir. Alimenté : &ldquo;BMS is flying: RWR on&rdquo;, cercles et symbole avion dans le <b>Preview</b>.</td><td></td></tr>
+<tr><td>I3</td><td>1. Volez (ou une mission d'entraînement) là où des radars vous regardent.<br>2. Comparez le <b>Preview</b> avec le RWR du cockpit BMS.</td><td>Mêmes symboles aux mêmes relèvements et distances du centre ; la menace prioritaire avec un losange ; le clignotement au tir en même temps.</td><td></td></tr>
+<tr><td>I4</td><td>1. Cochez <b>Show the RWR window</b>.<br>2. Choisissez votre écran dans <b>Monitor</b>, cliquez <b>Centre on it</b>, puis <b>Apply</b>.</td><td>Une fenêtre RWR carrée, sans bordure, sur cet écran ; pas de bouton Glass Forge dans la barre des tâches ni dans Alt+Tab.</td><td></td></tr>
+<tr><td>I5</td><td>1. BMS en vol, au premier plan : cliquez (ou touchez) plusieurs fois la fenêtre RWR.<br>2. Pilotez au clavier et à la souris juste après.</td><td>BMS garde le focus : clavier et souris vont toujours à BMS ; BMS ne se réduit pas et ne quitte pas le plein écran. Notez votre mode d'affichage BMS (plein écran ou fenêtre sans bordure).</td><td></td></tr>
+<tr><td>I6</td><td>1. Changez <b>Left</b>, <b>Top</b> ou <b>Size</b>, <b>Apply</b> ; essayez un écran à gauche du principal si vous en avez un.<br>2. Fermez toutes les pages Glass Forge du navigateur et attendez 2 minutes.</td><td>La fenêtre se déplace et change de taille ; Glass Forge reste actif (icône près de l'horloge) et le RWR continue de bouger.</td><td></td></tr>
+<tr><td>I7</td><td>1. Décochez <b>Show the RWR window</b>.<br>2. Dans la barre du haut, <b>Modules</b>, décochez <b>Instruments</b>, <b>Continue</b>.</td><td>La fenêtre se ferme ; l'onglet Instruments disparaît. Aucun fichier modifié dans votre dossier BMS.</td><td></td></tr>
+</table>
+<h4>Alpha.10 — Cartes de type clavier (PoKeys, IOCards/SIOC)</h4>
+<p>Pour les testeurs avec des cartes PoKeys ou des IOCards : gardez vos fichiers <code>.pkc</code> et votre script SIOC (<code>.txt</code>) à portée de main, SIOC et Lo_IOCP lancés comme d'habitude.</p>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Résultat attendu</th><th>OK / KO</th></tr>
+<tr><td>K1</td><td>1. Barre du haut, <b>Inputs</b>. Sous <b>Keyboard boards</b>, cliquez <b>Import SIOC script or PoKeys file&hellip;</b>.<br>2. Choisissez d'un coup votre script SIOC et tous vos fichiers <code>.pkc</code>.</td><td>Une carte par fichier (« SIOC script » ou « PoKeys »), avec le nombre d'entrées qui atteignent une commande et le nombre de problèmes.</td><td></td></tr>
+<tr><td>K2</td><td>1. Sur chaque carte, ouvrez <b>Inputs</b>.<br>2. Comparez cinq lignes avec ce que fait l'interrupteur dans BMS.</td><td>Chaque ligne donne l'entrée, la touche et la commande de votre key file ; les lignes orange expliquent ce qui ne va pas (mauvaise variable dans SIOC, touche inconnue du key file, touche utilisée par deux commandes).</td><td></td></tr>
+<tr><td>K3</td><td>1. Restez sur <b>Inputs</b>, descendez à <b>Live</b>.<br>2. Basculez trois interrupteurs reliés aux PoKeys ou aux IOCards.</td><td>Chaque bascule affiche « key Ctrl+… », la commande et, en jaune, l'entrée qui l'envoie (« SIOC input 5 on », « PoKeys… pin 12 press »). BMS, s'il tourne, réagit normalement.</td><td></td></tr>
+<tr><td>K4</td><td>1. <b>Cockpit</b>, panneau <b>CMDS</b> (ou un panneau relié à ces cartes).<br>2. Cliquez un interrupteur.</td><td>Ses positions affichent « key Ctrl+Alt+… (SIOC input …) » ; l'interrupteur compte comme relié.</td><td></td></tr>
+<tr><td>K5</td><td>1. Cliquez un interrupteur relié à SIOC ou PoKeys, <b>Learn this switch</b>.<br>2. Passez-le par toutes ses positions sur votre cockpit.</td><td>Le panneau indique <b>Keystrokes</b> et remplit une touche par position, avec &#10003; quand la touche atteint la bonne commande, une note orange sinon. Après la dernière position, <b>Save</b>.</td><td></td></tr>
+<tr><td>K6</td><td>Quittez, relancez, regardez l'interrupteur de K5 et les cartes de K1. Puis <b>remove</b> une carte.</td><td>Tout est conservé ; après remove, ses touches n'affichent plus leur entrée. Vos fichiers <code>.pkc</code> et <code>.txt</code> sont inchangés.</td><td></td></tr>
+</table>
+<h4>Alpha.11 — La fenêtre Glass Forge</h4>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Résultat attendu</th><th>OK / KO</th></tr>
+<tr><td>W1</td><td>Quittez tout Glass Forge en cours (icône près de l'horloge &rsaquo; <b>Quit</b>), puis double-cliquez <code>Glass-Forge.exe</code>.</td><td>Une fenêtre intitulée « Glass Forge » s'ouvre avec l'appli dedans (pas d'onglet de navigateur, pas de barre d'adresse) ; Glass Forge a son propre bouton dans la barre des tâches.</td><td></td></tr>
+<tr><td>W2</td><td>1. Redimensionnez la fenêtre, agrandissez-la, restaurez-la ; déplacez-la sur un autre écran si vous en avez un.<br>2. Utilisez l'appli comme d'habitude : un import de fichier (n'importe quel bouton d'import), une confirmation (par ex. <b>remove</b> sur une carte, puis Annuler), <b>Settings &rsaquo; Save debug report (.zip)</b>.</td><td>La page suit la taille de la fenêtre, aussi sur un autre écran ; la boîte de choix de fichier, la confirmation et le téléchargement marchent comme dans le navigateur.</td><td></td></tr>
+<tr><td>W3</td><td>1. Cliquez <b>Help</b> (barre du haut), puis <b>User manual</b>.<br>2. Dans le manuel, cliquez un lien vers GitHub (page de couverture ou section Mises à jour).</td><td>Le manuel s'ouvre dans une deuxième fenêtre Glass Forge, dans la langue de votre Windows ; le lien GitHub s'ouvre dans votre navigateur.</td><td></td></tr>
+<tr><td>W4</td><td>1. Fenêtre ouverte, double-cliquez à nouveau <code>Glass-Forge.exe</code>.<br>2. Réduisez la fenêtre, puis double-cliquez l'icône près de l'horloge.</td><td>Pas de deuxième copie (Gestionnaire des tâches : un seul Glass Forge) ; à chaque fois la fenêtre existante revient au premier plan.</td><td></td></tr>
+<tr><td>W5</td><td>1. Fermez la fenêtre avec la croix.<br>2. Relancez Glass Forge.</td><td>Glass Forge s'arrête (plus d'icône près de l'horloge, rien dans le Gestionnaire des tâches) ; au démarrage suivant la fenêtre s'ouvre à la même place et à la même taille.</td><td></td></tr>
+<tr><td>W6</td><td>1. Fenêtre RWR affichée (I4) ou contrôles virtuels en marche, fermez la fenêtre Glass Forge.<br>2. Double-cliquez l'icône près de l'horloge.<br>3. <b>Settings &rsaquo; Window</b>, cochez <b>Open Glass Forge in my web browser&hellip;</b>, Quit, relancez ; puis décochez.</td><td>1 : Glass Forge reste lancé (le RWR bouge toujours). 2 : la fenêtre revient. 3 : Glass Forge s'ouvre dans votre navigateur ; après avoir décoché et relancé, de nouveau dans sa propre fenêtre.</td><td></td></tr>
+</table>
+<h4>Alpha.11.1 — Liens de soutien</h4>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Résultat attendu</th><th>OK / KO</th></tr>
+<tr><td>S1</td><td>1. Dans la barre du haut cliquez <b>Help</b>.<br>2. Cliquez <b>Support the project (Ko-fi)</b>, puis rouvrez <b>Help</b> et cliquez <b>Join the Discord (support, bugs, ideas)</b>.</td><td>Le menu montre User manual, Support the project (Ko-fi), Join the Discord (support, bugs, ideas), About Glass Forge. Ko-fi ouvre <code>ko-fi.com/fabianfuchs</code> et Discord l'invitation à « Cross-Tell Sim Companion », tous deux dans votre navigateur.</td><td></td></tr>
+<tr><td>S2</td><td>1. <b>Help &rsaquo; About Glass Forge</b>.<br>2. Fermez avec <b>Close</b> (ou Échap). Puis <b>Settings</b>, descendez tout en bas.</td><td>À propos affiche la version, GPL-3.0, les boutons Ko-fi et Discord et le lien GitHub. Settings se termine par le lien Discord (Debug) et <b>Support</b> avec Ko-fi.</td><td></td></tr>
+</table>
+
+<p>Limites connues : un interrupteur déjà sur ON au démarrage de Glass Forge n'apparaît que lorsqu'il bouge, sauf sur les cartes WinWing, qui signalent au démarrage la position de leurs interrupteurs à position fixe. Quand vous apprenez un interrupteur, manœuvrez-le toujours dans toutes ses positions : Glass Forge apprend à partir des mouvements qu'il voit.</p>
+
+</div>
+<script>
+// Keep every heading on the same page as what follows it (Chromium ignores
+// break-after: avoid when printing): wrap the heading and its next block.
+document.querySelectorAll('h2, h3').forEach(h => {
+  const n = h.nextElementSibling;
+  if (!n || h.parentElement.classList.contains('keep')) return;
+  const k = document.createElement('div');
+  k.className = 'keep' + (h.classList.contains('pb') ? ' pb' : '');
+  h.classList.remove('pb');
+  h.before(k);
+  k.append(h);
+  // a short lead paragraph goes with the next block too
+  let m = n;
+  if (n.tagName === 'P' && n.textContent.length < 400 && n.nextElementSibling && !/^H[23]$/.test(n.nextElementSibling.tagName)) {
+    k.append(n); m = k.nextElementSibling;
+  }
+  if (m && !/^H[23]$/.test(m.tagName) && m.getBoundingClientRect().height < 700) k.append(m);
+});
+</script>
+</body>
+</html>

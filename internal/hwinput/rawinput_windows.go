@@ -6,7 +6,9 @@ package hwinput
 // with hid.dll. Registration uses RIDEV_INPUTSINK (inputs received in the
 // background) and RIDEV_DEVNOTIFY (hot plug), never RIDEV_NOLEGACY nor any
 // exclusive mode: Falcon BMS (DirectInput), Helios and the rest keep
-// receiving their inputs.
+// receiving their inputs. Keyboards are registered the same way (never
+// RIDEV_NOLEGACY, RIDEV_NOHOTKEYS nor RIDEV_CAPTUREMOUSE): every program keeps
+// its keystrokes, Glass Forge only watches them.
 //
 // Threading: everything touching the window, Raw Input and the per-device
 // decoding state runs on one goroutine locked to its OS thread. The device
@@ -44,6 +46,8 @@ var (
 	procGetRawInputDeviceList   = modUser32.NewProc("GetRawInputDeviceList")
 	procGetRawInputDeviceInfoW  = modUser32.NewProc("GetRawInputDeviceInfoW")
 	procGetRawInputData         = modUser32.NewProc("GetRawInputData")
+	procGetAsyncKeyState        = modUser32.NewProc("GetAsyncKeyState")
+	procMapVirtualKeyW          = modUser32.NewProc("MapVirtualKeyW")
 	procGetModuleHandleW        = modKernel32.NewProc("GetModuleHandleW")
 
 	procHidPGetCaps               = modHID.NewProc("HidP_GetCaps")
@@ -69,6 +73,7 @@ const (
 	ridevInputSink  = 0x00000100
 	ridevDevNotify  = 0x00002000
 	ridInput        = 0x10000003
+	rimTypeKeyboard = 1
 	rimTypeHID      = 2
 	ridiPreparsed   = 0x20000005
 	ridiDeviceName  = 0x20000007
@@ -86,9 +91,16 @@ const (
 	usageJoystick      = 0x04
 	usageGamepad       = 0x05
 	usageMultiAxis     = 0x08
+	usageKeyboard      = 0x06
 	usageX             = 0x30 // X..Wheel = 0x30..0x38: axes
 	usageWheel         = 0x38
 	usageHat           = 0x39
+
+	vkShift         = 0x10
+	vkControl       = 0x11
+	vkMenu          = 0x12
+	mapvkVKToVSCEx  = 4 // MapVirtualKey: VK -> scan code, 0xE0xx when extended
+	rawKeyboardSize = 16
 )
 
 // ---- Win32 / HID structures (layouts checked below at compile time) ----
@@ -117,6 +129,18 @@ type rawInputHeader struct {
 	dwSize  uint32
 	hDevice uintptr
 	wParam  uintptr
+}
+
+// RAWKEYBOARD: USHORT MakeCode; USHORT Flags; USHORT Reserved; USHORT VKey;
+// UINT Message; ULONG ExtraInformation. 16 bytes on every arch, at offset
+// sizeof(RAWINPUTHEADER) in RAWINPUT.
+type rawKeyboard struct {
+	MakeCode         uint16
+	Flags            uint16
+	Reserved         uint16
+	VKey             uint16
+	Message          uint32
+	ExtraInformation uint32
 }
 
 // RID_DEVICE_INFO with the RID_DEVICE_INFO_HID member of the union:
@@ -252,6 +276,9 @@ var (
 	_ = [1]byte{}[unsafe.Sizeof(rawInputDeviceList{})-2*ptrSize]
 	_ = [1]byte{}[unsafe.Sizeof(rawInputDevice{})-(8+ptrSize)]
 	_ = [1]byte{}[unsafe.Sizeof(rawInputHeader{})-(8+2*ptrSize)]
+	_ = [1]byte{}[unsafe.Sizeof(rawKeyboard{})-rawKeyboardSize]
+	_ = [1]byte{}[unsafe.Offsetof(rawKeyboard{}.VKey)-6]
+	_ = [1]byte{}[unsafe.Offsetof(rawKeyboard{}.ExtraInformation)-12]
 	_ = [1]byte{}[unsafe.Sizeof(ridDeviceInfoHID{})-32]
 	_ = [1]byte{}[unsafe.Sizeof(hidpCaps{})-64]
 	_ = [1]byte{}[unsafe.Sizeof(hidpButtonCaps{})-72]
@@ -306,8 +333,10 @@ type rawSource struct {
 	hwnd       uintptr
 	threadDone chan struct{}
 	closeOnce  sync.Once
-	destroyed  bool     // window thread only
-	buf        []uint64 // WM_INPUT buffer, window thread only
+	destroyed  bool        // window thread only
+	buf        []uint64    // WM_INPUT buffer, window thread only
+	keys       *keyTracker // under mu
+	injected   *rawDevice  // keystrokes without a device, created on the first one
 }
 
 var (
@@ -340,6 +369,7 @@ func Open() (Source, error) {
 		byKey:      map[string]*rawDevice{},
 		byHandle:   map[uintptr]*rawDevice{},
 		threadDone: make(chan struct{}),
+		keys:       newKeyTracker(),
 	}
 	ready := make(chan error, 1)
 	go s.run(ready)
@@ -374,6 +404,9 @@ func (s *rawSource) run(ready chan<- error) {
 		ready <- err
 		return
 	}
+	if err := registerKeyboards(hwnd, ridevInputSink|ridevDevNotify); err != nil {
+		log.Printf("input: keystrokes not read: %v", err) // controllers still work
+	}
 	s.enumerate()
 	ready <- nil
 
@@ -401,6 +434,9 @@ func (s *rawSource) shutdown() {
 	}
 	s.destroyed = true
 	if err := registerRawInput(0, ridevRemove); err != nil {
+		log.Printf("input: %v", err)
+	}
+	if err := registerKeyboards(0, ridevRemove); err != nil {
 		log.Printf("input: %v", err)
 	}
 	procDestroyWindow.Call(s.hwnd)
@@ -461,6 +497,18 @@ func registerRawInput(hwnd uintptr, flags uint32) error {
 	return nil
 }
 
+// registerKeyboards registers (or with ridevRemove, hwnd 0, unregisters)
+// the keyboards. Only INPUTSINK/DEVNOTIFY/REMOVE are ever passed: no
+// NOLEGACY, NOHOTKEYS nor CAPTUREMOUSE, the keystrokes still reach BMS.
+func registerKeyboards(hwnd uintptr, flags uint32) error {
+	rid := rawInputDevice{usagePage: pageGenericDesktop, usage: usageKeyboard, flags: flags, hwndTarget: hwnd}
+	r, _, e := procRegisterRawInputDevices.Call(uintptr(unsafe.Pointer(&rid)), 1, unsafe.Sizeof(rid))
+	if int32(uint32(r)) == 0 {
+		return fmt.Errorf("input: RegisterRawInputDevices(keyboard, flags 0x%X): %v", flags, e)
+	}
+	return nil
+}
+
 func wndProc(hwnd, msg, wParam, lParam uintptr) uintptr {
 	if s := current.Load(); s != nil && s.hwnd == hwnd {
 		switch msg {
@@ -501,13 +549,16 @@ func (s *rawSource) enumerate() {
 		log.Printf("input: %v", err)
 		return
 	}
-	n := 0
+	n, k := 0, 0
 	for _, d := range list {
-		if d.dwType == rimTypeHID && s.addDevice(d.hDevice, false) != nil {
+		switch {
+		case d.dwType == rimTypeHID && s.addDevice(d.hDevice, false) != nil:
 			n++
+		case d.dwType == rimTypeKeyboard && s.addDevice(d.hDevice, false) != nil:
+			k++
 		}
 	}
-	log.Printf("input: %d controller(s) found", n)
+	log.Printf("input: %d controller(s), %d keyboard(s) found", n, k)
 }
 
 func rawDeviceList() ([]rawInputDeviceList, error) {
@@ -709,6 +760,9 @@ func (s *rawSource) addDevice(h uintptr, notify bool) *rawDevice {
 	s.mu.Unlock()
 
 	info, ok := deviceInfo(h)
+	if ok && info.dwType == rimTypeKeyboard {
+		return s.addKeyboard(h, notify)
+	}
 	if !ok || !isController(info) {
 		return nil
 	}
@@ -750,6 +804,11 @@ func (s *rawSource) addDevice(h uintptr, notify bool) *rawDevice {
 	d.dev.Buttons = layout.buttons
 	d.dev.Hats = len(layout.hats)
 	d.dev.Axes = len(layout.axes)
+	us := make([]uint16, len(layout.axes))
+	for i, f := range layout.axes {
+		us[i] = f.usage
+	}
+	d.dev.AxisSlots = DIAxisSlots(us)
 	d.dev.Connected = true
 	d.pressed = make([]bool, layout.buttons)
 	s.byHandle[h] = d
@@ -803,6 +862,9 @@ func (s *rawSource) onDeviceChange(change, h uintptr) {
 		for i := range d.pressed {
 			d.pressed[i] = false
 		}
+		if d.dev.Keyboard {
+			s.keys.reset(d.dev.ID) // its keys and modifiers are up
+		}
 		dev := d.dev
 		s.mu.Unlock()
 		log.Printf("input: %s %04X:%04X disconnected", dev.Product, dev.VID, dev.PID)
@@ -828,6 +890,12 @@ func (s *rawSource) onInput(hRaw uintptr) {
 	}
 	buf := unsafe.Slice((*byte)(unsafe.Pointer(&s.buf[0])), len(s.buf)*8)[:uint32(r)]
 	hdr := (*rawInputHeader)(unsafe.Pointer(&s.buf[0]))
+	if hdr.dwType == rimTypeKeyboard {
+		if uintptr(len(buf)) >= hdrSize+rawKeyboardSize {
+			s.onKey(hdr.hDevice, (*rawKeyboard)(unsafe.Pointer(&buf[hdrSize])))
+		}
+		return
+	}
 	if hdr.dwType != rimTypeHID || uintptr(len(buf)) < hdrSize+8 {
 		return
 	}
@@ -922,6 +990,139 @@ func usageValue(f valueField, pp uintptr, rep []byte) (uint32, bool) {
 	return v, hidOK(r)
 }
 
+// ---- keyboards ----
+
+// addKeyboard registers a keyboard handle (window thread). Product is the
+// HID product string when the keyboard has one (read on its HID interface),
+// else a generic name.
+func (s *rawSource) addKeyboard(h uintptr, notify bool) *rawDevice {
+	path, err := deviceName(h)
+	if err != nil {
+		log.Printf("input: %v", err)
+		return nil
+	}
+	vid, pid := vidPIDFromPath(path)
+	var product, manufacturer, serial string
+	if hp := hidInterfacePath(path); hp != "" {
+		product, manufacturer, serial = hidStrings(hp)
+	}
+	if product == "" && manufacturer == "" && serial == "" {
+		product, manufacturer, serial = hidStrings(path)
+	}
+	if product == "" {
+		product = keyboardName(path, vid, pid)
+	}
+
+	key := strings.ToLower(path)
+	s.mu.Lock()
+	d := s.byKey[key]
+	if d == nil {
+		d = &rawDevice{dev: Device{ID: path}}
+		s.byKey[key] = d
+		s.order = append(s.order, d)
+	} else if d.handle != 0 {
+		delete(s.byHandle, d.handle)
+	}
+	d.handle = h
+	d.dev.Path = path
+	d.dev.VID, d.dev.PID = vid, pid
+	d.dev.Product, d.dev.Manufacturer, d.dev.Serial = product, manufacturer, serial
+	d.dev.Keyboard = true
+	d.dev.Connected = true
+	s.byHandle[h] = d
+	dev := d.dev
+	s.mu.Unlock()
+
+	log.Printf("input: keyboard %s %04X:%04X %s", dev.Product, dev.VID, dev.PID, dev.Path)
+	if notify {
+		s.q.push(Event{Time: time.Now(), DeviceID: dev.ID, Kind: Connect})
+	}
+	return d
+}
+
+// injectedDevice returns the pseudo-device of the keystrokes without a
+// device handle (window thread), emitting Connect when it is created.
+func (s *rawSource) injectedDevice() *rawDevice {
+	if s.injected != nil {
+		return s.injected
+	}
+	d := &rawDevice{dev: Device{ID: InjectedKeyboardID, Product: "Keystrokes sent by software (SIOC, scripts…)", Keyboard: true, Connected: true}}
+	s.mu.Lock()
+	s.byKey[strings.ToLower(d.dev.ID)] = d
+	s.order = append(s.order, d)
+	s.mu.Unlock()
+	s.injected = d
+	log.Printf("input: keystrokes injected by software seen")
+	s.q.push(Event{Time: time.Now(), DeviceID: d.dev.ID, Kind: Connect})
+	return d
+}
+
+func vkToScan(vk uint16) uint32 {
+	r, _, _ := procMapVirtualKeyW.Call(uintptr(vk), mapvkVKToVSCEx)
+	return uint32(r)
+}
+
+func asyncDown(vk uint16) bool {
+	r, _, _ := procGetAsyncKeyState.Call(uintptr(vk))
+	return uint16(r)&0x8000 != 0
+}
+
+// onKey handles one RAWKEYBOARD record (window thread).
+func (s *rawSource) onKey(h uintptr, rk *rawKeyboard) {
+	if rk.ExtraInformation == OwnKeystrokeTag {
+		return
+	}
+	scan, ok := rawKeyToDIK(rk.MakeCode, rk.Flags, rk.VKey, vkToScan)
+	if !ok {
+		return
+	}
+	var d *rawDevice
+	if h == 0 {
+		d = s.injectedDevice()
+	} else {
+		s.mu.Lock()
+		d = s.byHandle[h]
+		s.mu.Unlock()
+		if d == nil {
+			d = s.addDevice(h, true)
+		}
+	}
+	if d == nil || !d.dev.Keyboard {
+		return
+	}
+	down := rk.Flags&riKeyBreak == 0
+
+	s.mu.Lock()
+	// A modifier release missed on the secure desktop (Ctrl+Alt+Del, UAC,
+	// lock screen) would stick: on each key down, ask Windows. Its answer is
+	// trusted only when it sees the key being pressed (it can be blind to
+	// some foreground programs).
+	if down && ModifierBit(scan) == 0 && s.keys.mods() != 0 && rk.VKey != 0 && rk.VKey != vkFake && asyncDown(rk.VKey) {
+		held := func(bit int) bool {
+			switch bit {
+			case ModShift:
+				return asyncDown(vkShift)
+			case ModCtrl:
+				return asyncDown(vkControl)
+			}
+			return asyncDown(vkMenu)
+		}
+		if dropped := s.keys.resync(held); dropped != 0 {
+			log.Printf("input: modifiers %d released (release missed)", dropped)
+		}
+	}
+	emit, mods := s.keys.set(d.dev.ID, scan, down)
+	s.mu.Unlock()
+	if !emit {
+		return // auto-repeat
+	}
+	v := 0
+	if down {
+		v = 1
+	}
+	s.q.push(Event{Time: time.Now(), DeviceID: d.dev.ID, Kind: Key, Index: scan, Value: v, Mods: mods})
+}
+
 // ---- Source ----
 
 func (s *rawSource) Devices() []Device {
@@ -942,6 +1143,9 @@ func (s *rawSource) State(deviceID string) []bool {
 	d := s.byKey[strings.ToLower(deviceID)]
 	if d == nil {
 		return nil
+	}
+	if d.dev.Keyboard {
+		return keyState(s.keys, d.dev.ID)
 	}
 	return append([]bool(nil), d.pressed...)
 }

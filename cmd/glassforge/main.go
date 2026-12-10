@@ -12,6 +12,8 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"glassforge/internal/overlay"
+	"glassforge/internal/tray"
 	"io"
 	"log"
 	"net"
@@ -55,6 +57,7 @@ func main() {
 	noBrowser := flag.Bool("no-browser", false, "do not open the browser")
 	manifest := flag.String("manifest", ManifestURL, "update manifest URL")
 	sim := flag.Bool("sim", false, "simulated controllers (demo and tests)")
+	background := flag.Bool("background", false, "start without opening the page and keep running (Start with Windows)")
 	flag.Parse()
 
 	dd := dataDir()
@@ -101,14 +104,22 @@ func main() {
 	s.in.onHit = s.learn.feed
 	s.in.configure(s.set.BMSDir, s.set.KeyFile)
 	s.in.start()
+	overlay.EnableDPI()
+	s.inst.sim = *sim
+	s.applyInstruments()
 
 	ln, err := listen(*port)
 	if err != nil {
 		log.Fatal(err)
 	}
 	if ln == nil { // another copy owns the port
-		log.Printf("already running: opening its page")
-		openBrowser(fmt.Sprintf("http://127.0.0.1:%d/", DefaultPort))
+		if *background {
+			return // started with Windows while a copy already runs
+		}
+		log.Printf("already running: showing its window")
+		if !askRunningCopy(DefaultPort) { // an older copy: its page in the browser
+			openBrowser(fmt.Sprintf("http://127.0.0.1:%d/", DefaultPort))
+		}
 		return
 	}
 	s.port = ln.Addr().(*net.TCPAddr).Port
@@ -116,10 +127,16 @@ func main() {
 	log.Printf("page: %s", url)
 	srv := &http.Server{Handler: localOnly(s.routes()), ErrorLog: log.Default(), ReadHeaderTimeout: 10 * time.Second}
 	go srv.Serve(ln)
-	if !*noBrowser {
-		if err := openBrowser(url); err != nil {
-			log.Printf("browser: %v", err)
-		}
+	s.background = *background
+	stopTray, err := tray.Start("Glass Forge", func() { s.showUI() }, func() { s.stop() })
+	if err != nil {
+		log.Printf("tray: %v", err)
+	}
+	defer stopTray()
+	if *background {
+		log.Printf("background start: page not opened")
+	} else if !*noBrowser {
+		s.showUI()
 	} else {
 		fmt.Println(url)
 	}
@@ -136,9 +153,15 @@ func main() {
 		select {
 		case <-s.quit:
 			log.Printf("quit")
+			s.in.virt.shutdown()
+			s.inst.shutdown()
+			s.closeUI()
 			return
 		case <-tick.C:
 			if idle := s.idle(); idle > 90*time.Second {
+				if s.in.virt.running() || s.inst.running() || *background {
+					continue // the virtual controls (or a start with Windows) keep Glass Forge running without a page
+				}
 				log.Printf("no page for %s, quit", idle.Round(time.Second))
 				return
 			}

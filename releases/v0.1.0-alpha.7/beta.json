@@ -1,0 +1,54 @@
+{
+  "version": "0.1.0-alpha.7",
+  "url": "https://github.com/FuchyBe/Glass-Forge/releases/download/v0.1.0-alpha.7/Glass-Forge.exe",
+  "sha256": "2effa55a46c3f25463848a907f5641e9a794a57c3870f05bde2b82de65649836",
+  "notes": "Virtual controls: import a Joystick Gremlin profile and run its rules on vJoy (off by default). Manual: which programs to keep during the tests. License GPL-3.0.",
+  "date": "2026-12-04",
+  "changelog": [
+    {
+      "version": "0.1.0-alpha.7",
+      "date": "2026-12-04",
+      "notes": "Virtual controls: import a Joystick Gremlin profile and run its rules on vJoy (off by default). Manual: which programs to keep during the tests. License GPL-3.0."
+    },
+    {
+      "version": "0.1.0-alpha.6",
+      "date": "2026-12-02",
+      "notes": "Inputs: live axis bars named as BMS uses them; detects noisy pots, incomplete travel, sudden jumps and reversed axes. Read only."
+    },
+    {
+      "version": "0.1.0-alpha.5.2",
+      "date": "2026-12-02",
+      "notes": "Cockpit: the switch (or its panel in the full view) lights up when you press or release one of its buttons, with the switch, position and BMS number shown at the bottom. Rockers and up/down buttons are learned one button per side."
+    },
+    {
+      "version": "0.1.0-alpha.5.1",
+      "date": "2026-12-02",
+      "notes": "Fix: rockers and up/down buttons (FLIR Level Up / Level Down, brightness wheels…) are learned as one button per side; only the first side was asked before."
+    },
+    {
+      "version": "0.1.0-alpha.5",
+      "date": "2026-12-02",
+      "notes": "New Screens page: your monitors drawn as Windows sees them, RTT displays (MFDs, HUD, DED, RWR…) moved and resized with the mouse, import of your Helios profile with a pixel comparison. Preview, Apply with a copy, or Export RTTClient.ini without writing; Helios and BMS Glass lines are kept. Profile and learned switches kept."
+    },
+    {
+      "version": "0.1.0-alpha.4",
+      "date": "2026-12-02",
+      "notes": "New Cockpit page: your F-16 layout cut into panels, switches coloured by state. Learn a switch by moving it on your cockpit; Glass Forge writes its own Glass Forge.key (your key file is never changed), with Preview, Apply, Restore and Undo everything. Troubleshoot cards offer Learn this switch."
+    },
+    {
+      "version": "0.1.0-alpha.3.1",
+      "date": "2026-12-02",
+      "notes": "Fix: switches already ON when Glass Forge starts are now explained (alpha.3 showed them as not known to BMS). The debug report is logged once."
+    },
+    {
+      "version": "0.1.0-alpha.3",
+      "date": "2026-12-02",
+      "notes": "New Inputs page: press a button or flip a switch on your cockpit and see its BMS number and the key file commands it fires. Detects bouncing and chattering switches, boards that drop out, buttons BMS cannot see. Name your boards: Glass Forge recognises them when they come back. Nothing is written to your BMS folder."
+    },
+    {
+      "version": "0.1.0-alpha.2",
+      "date": "2026-12-02",
+      "notes": "First release with built-in updates. Your work is saved in a profile kept by every new version (synced folder, export/import, 30 previous versions). Mark findings as intended. Debug log and debug report. User manual (Help button and PDF)."
+    }
+  ]
+}

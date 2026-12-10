@@ -45,8 +45,10 @@ jobs:
           test "$want" = "$got" || { echo "the exe built here differs from the signed manifest: not published"; exit 1; }
           go run ./tools/signkey -verify "$D/beta.json"
           cp "$D/beta.json" "$D/beta.json.sig" "$D/Glass-Forge-Manual.pdf" out/
+          if [ -f "$D/Glass-Forge-Manuel-FR.pdf" ]; then cp "$D/Glass-Forge-Manuel-FR.pdf" out/; fi
           Z="Glass-Forge-$V"; mkdir -p "zip/$Z"
           cp out/Glass-Forge.exe out/Glass-Forge-Manual.pdf assets/testers/Glass-Forge-Mockups.pdf "zip/$Z/"
+          if [ -f out/Glass-Forge-Manuel-FR.pdf ]; then cp out/Glass-Forge-Manuel-FR.pdf "zip/$Z/"; fi
           sed "s/{VERSION}/$V/" assets/testers/README.txt > "zip/$Z/README.txt"
           (cd zip && zip -qr "../out/Glass-Forge-$V.zip" "$Z")
           python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["notes"])' "$D/beta.json" > notes.txt

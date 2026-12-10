@@ -19,3 +19,17 @@ Nothing is written to your BMS install in this version.
 
 Cockpit renderings: Martin "Pegasus" Schmitt — xflight.de, read from your
 BMS install, never redistributed.
+
+## Support and help
+
+- Support the project (Ko-fi): https://ko-fi.com/fabianfuchs
+- Join the Discord (support, bugs, ideas): « Cross-Tell Sim Companion »,
+  https://discord.gg/DM8kzF3gJE
+
+In the app: **Help** menu (top bar) and **Help › About Glass Forge**.
+
+## License
+
+Glass Forge is free for life and free software: GNU General Public License
+v3 (GPL-3.0), see [LICENSE](LICENSE). Donations are welcome but never
+required: https://ko-fi.com/fabianfuchs

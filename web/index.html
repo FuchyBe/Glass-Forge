@@ -22,6 +22,12 @@ button.link{background:none;border:0;color:#9fd0ff;padding:0;font-weight:500}
 button:hover{filter:brightness(1.15)}
 button:disabled{opacity:.5;cursor:default}
 main{display:flex;flex-wrap:wrap;gap:20px;padding:20px}
+.home{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:10px;background:#141b20;color:inherit;cursor:pointer}
+.tile.on{border-color:#6aa9ff;background:#16202b}.tile.fixed{cursor:default}.tile.later{opacity:.45;cursor:default}
+.tile b{font-size:15px}.tile .tk{float:right;font-size:18px;color:#6aa9ff}.tile .bg{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}.tile .bg.fly{color:#ffd27a}
+[data-mod].modoff{display:none!important}
 .col{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:10px}
 aside{flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:12px;background:var(--panel);border:1px solid var(--line);align-self:flex-start}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -35,6 +41,20 @@ aside{flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:12px;pad
 .error{background:#1c1414;border-color:#5a2626}.error .bar{background:var(--err)}
 .warning{background:#1a1712;border-color:#4a3a1d}.warning .bar{background:var(--warn)}
 .info .bar{background:var(--info)}
+.axdev{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#141b20;display:flex;flex-direction:column;gap:6px}
+.ax{display:grid;grid-template-columns:62px minmax(120px,190px) minmax(140px,1fr);gap:4px 12px;align-items:center}
+.ax .an{font:12px var(--mono);color:var(--dim)}
+.ax .ab{font-size:13px}.ax .ab.none{color:var(--dim)}
+.track{position:relative;height:16px;border:1px solid var(--line);border-radius:4px;background:#0b0e11;overflow:hidden}
+.track .rng{position:absolute;bottom:0;height:3px;background:#9fb3c4;z-index:1}
+.track .fill{position:absolute;top:3px;bottom:3px;left:0;background:var(--blue);border-radius:2px}
+.track .pct{position:absolute;right:6px;top:0;font:11px/16px var(--mono);color:#cfd8df}
+.track.sim{cursor:pointer}
+.ax .ai{grid-column:2/4;font-size:12.5px;display:flex;flex-direction:column;gap:2px}
+.ax .ai .w{color:var(--warn)}.ax .ai .ok{color:var(--ok)}.ax .ai .e{color:var(--err)}
+.vrow{display:grid;grid-template-columns:14px minmax(140px,220px) minmax(120px,1fr) minmax(160px,1.4fr) auto;gap:4px 10px;align-items:center;font-size:13px}
+.vdot{width:10px;height:10px;border-radius:50%;background:#2a3640}.vdot.on{background:var(--ok)}
+.vmap{display:grid;grid-template-columns:minmax(160px,1fr) 70px minmax(200px,1.3fr) auto;gap:6px 10px;align-items:center}
 .card.muted{opacity:.6;background:#13171b;border-color:var(--line)}
 .oks{padding:14px 16px;border-radius:10px;background:#121a15;border:1px solid #234030;color:#aab6c0;font-size:13px;line-height:1.9}
 .oks span{color:var(--ok)}
@@ -52,6 +72,17 @@ progress{width:220px;height:8px}
 details summary{cursor:pointer;color:var(--dim);font-size:13px;margin:4px 0}
 #drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--bar);border-left:1px solid var(--line);padding:20px;overflow:auto;transform:translateX(100%);transition:transform .2s;display:flex;flex-direction:column;gap:22px;z-index:5}
 #drawer.open{transform:none}
+.menuwrap{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 6px);min-width:330px;background:var(--bar);border:1px solid var(--line);border-radius:8px;padding:6px;display:flex;flex-direction:column;z-index:7;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.menu[hidden]{display:none}
+.menu button,.menu a{all:unset;cursor:pointer;padding:8px 10px;border-radius:6px;color:inherit;font-size:14px}
+.menu button:hover,.menu a:hover,.menu button:focus-visible,.menu a:focus-visible{background:rgba(255,255,255,.07)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:8}
+.modal[hidden]{display:none}
+.modalbox{background:var(--bar);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(560px,92vw);display:flex;flex-direction:column;gap:10px}
+.modalbox a{color:#9fd0ff}
+a.btnlink{display:inline-block;padding:8px 14px;border-radius:6px;border:1px solid var(--line);color:inherit;text-decoration:none;font-weight:600}
+a.btnlink.primary{background:#2f7de1;border-color:#2f7de1;color:#fff}
 #shade{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:4}
 #shade.open{display:block}
 #drawer section{display:flex;flex-direction:column;gap:8px}
@@ -85,6 +116,10 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
 #ovl{position:absolute;inset:0}
 .z{position:absolute;border:2px solid;border-radius:4px;cursor:pointer;background:rgba(0,0,0,.05)}
 .z:hover{background:rgba(255,255,255,.12)}
+.z.hot{background:rgba(110,231,160,.38);box-shadow:0 0 0 3px #fff,0 0 22px 8px rgba(110,231,160,.85);transition:none}
+.z{transition:background .5s,box-shadow .5s}
+#ctoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#17261d;border:1px solid #2f6b47;color:#dfffe9;padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;opacity:0;transition:opacity .4s;pointer-events:none;z-index:6}
+#ctoast.on{opacity:1;transition:none}
 .z.sel{box-shadow:0 0 0 3px #fff}
 .z .t{position:absolute;left:-2px;top:-20px;font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;color:#111;white-space:nowrap}
 .z.panel{border-style:dashed}
@@ -112,29 +147,78 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
 .grid i{height:9px;border-radius:2px;background:#222a31}
 .grid i.on{background:var(--ok)}
 .grid i.out{background:#3a1717}
+.grid i.mine{box-shadow:inset 0 0 0 1px #6aa9ff}
+#pboards{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 #hits{display:flex;flex-direction:column;gap:4px;max-height:60vh;overflow:auto}
 .hit{display:grid;grid-template-columns:70px 1fr;gap:10px;padding:8px 10px;border-radius:8px;background:#141b20;border:1px solid var(--line);font-size:13px}
 .hit .t{font:12px var(--mono);color:var(--dim)}
 .hit code{font:12px var(--mono);color:#cfe6ff}
+.pin{font:12px var(--mono);color:#ffd27a}
+.fjt{border-collapse:collapse;font-size:12px;margin-top:6px;width:100%}.fjt td,.fjt th{text-align:left;padding:2px 8px 2px 0;border-bottom:1px solid var(--line)}.fjt tr.off{opacity:.5}
 .hit .none{color:var(--warn)}
 .flash{animation:fl .8s}
 @keyframes fl{from{background:#1d3a2a}to{background:#141b20}}
+#tab-screens{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:0;padding:0;align-items:start}
+@media(max-width:1100px){#tab-screens{grid-template-columns:minmax(0,1fr)}}
+.smain{padding:16px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.sside{padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--panel);border-left:1px solid var(--line);min-height:calc(100vh - 60px)}
+#sdesk{position:relative;background:#0a0c0e;border-radius:8px;margin:0 auto;overflow:hidden;user-select:none}
+.mon{position:absolute;border:1px solid #34404b;background:#151b21;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#7d8993;font-size:11px;overflow:hidden;text-align:center;line-height:1.2}
+.mon b{font-size:26px;color:#46535f;line-height:1}
+.mon.prim{border-color:#5d7080}
+.mon .mn{font:10px var(--mono);color:#5d6973}
+.rtt{position:absolute;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 30%,#0d1013 40%);border-radius:2px;cursor:move;touch-action:none;outline:none;z-index:2}
+.rtt.sel{box-shadow:0 0 0 2px #fff;z-index:3}
+.rtt .nm,.rtt .xy{position:absolute;left:3px;font:600 11px var(--mono);color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000;white-space:nowrap;pointer-events:none}
+.rtt .nm{top:1px}.rtt .xy{bottom:2px;font-weight:500;font-size:10px;white-space:pre;line-height:1.2}
+.hd{position:absolute;width:10px;height:10px;background:var(--c);border:1px solid #000;border-radius:2px}
+.hd.nw{left:-6px;top:-6px;cursor:nwse-resize}.hd.se{right:-6px;bottom:-6px;cursor:nwse-resize}.hd.ne{right:-6px;top:-6px;cursor:nesw-resize}.hd.sw{left:-6px;bottom:-6px;cursor:nesw-resize}
+.sd{padding:10px 12px;border-radius:10px;background:#141b20;border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.sd.sel{border-color:#6b7f90}
+.sd.off .xywh,.sd.off .fit{opacity:.45}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.xywh{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.xywh label{display:flex;flex-direction:column;font-size:11px;color:var(--dim)}
+.xywh input{padding:4px 6px;font:12px var(--mono);width:100%;border-radius:6px}
+.fit{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px;color:var(--dim)}
+.fit button{padding:2px 9px;font-size:12px;font-weight:500;border-radius:6px}
+.hcard{padding:14px 16px;border-radius:10px;background:#141b20;border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+table.ht{border-collapse:collapse;font-size:13px;width:100%}
+table.ht th{text-align:left;font-weight:500;color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:4px 8px;border-bottom:1px solid var(--line)}
+table.ht td{padding:5px 8px;border-bottom:1px solid #1d242b;font:12px var(--mono)}
+table.ht td.d{color:var(--warn)}table.ht td.same{color:var(--ok)}
 </style>
 </head>
 <body>
 <header>
-  <h1 style="display:flex;align-items:center;gap:10px"><img src="/icon.svg" alt="" width="28" height="28" style="border-radius:7px">GLASS FORGE</h1>
-  <nav class="tabs"><button class="tab on" data-tab="cockpit">Cockpit</button><button class="tab" data-tab="check">Troubleshoot</button><button class="tab" data-tab="inputs">Inputs</button></nav>
+  <h1 title="One Forge to map them all, one Forge to find them, one Forge to light them all and in the cockpit bind them." style="display:flex;align-items:center;gap:10px"><img src="/icon.svg" alt="" width="28" height="28" style="border-radius:7px">GLASS FORGE</h1>
+  <nav class="tabs"><button class="tab on" data-tab="cockpit">Cockpit</button><button class="tab" data-tab="screens" data-mod="screens">Screens</button><button class="tab" data-tab="inst" data-mod="instruments">Instruments</button><button class="tab" data-tab="check">Troubleshoot</button><button class="tab" data-tab="inputs">Inputs</button></nav>
   <label class="label" for="key">Key file</label>
   <select id="key"></select>
   <button class="primary" id="run">Run checks again</button>
   <span class="grow"></span>
   <span class="label" id="ver" style="text-transform:none"></span>
-  <button id="help" title="Open the manual">Help</button>
+  <span class="menuwrap"><button id="help" title="Manual, support, about" aria-haspopup="menu" aria-expanded="false">Help ▾</button>
+    <div id="helpmenu" class="menu" role="menu" hidden>
+      <button role="menuitem" id="mmanual">User manual</button>
+      <a role="menuitem" href="https://ko-fi.com/fabianfuchs" target="_blank" rel="noopener" title="Glass Forge is free: a coffee keeps it going">Support the project (Ko-fi)</a>
+      <a role="menuitem" href="https://discord.gg/DM8kzF3gJE" target="_blank" rel="noopener" title="Discord « Cross-Tell Sim Companion »">Join the Discord (support, bugs, ideas)</a>
+      <button role="menuitem" id="mabout">About Glass Forge</button>
+    </div>
+  </span>
+  <button id="modbtn" title="Choose the modules you use">Modules</button>
   <button id="gear" title="Profile, updates, debug log">Settings</button>
   <button id="quit" title="Close Glass Forge">Quit</button>
 </header>
 <div id="banner"></div>
+<main id="tab-home" hidden>
+  <div class="home">
+    <h2>What do you want to do?</h2>
+    <p class="kv">Turn on what you use. The rest stays out of the way; you can change this any time with <b>Modules</b> at the top.</p>
+    <div id="tiles" class="tiles"></div>
+    <div class="row"><span class="grow"></span><button class="primary" id="modok">Continue</button></div>
+  </div>
+</main>
 <main id="tab-cockpit">
   <aside class="cside">
     <label class="label" for="lay">Cockpit layout</label>
@@ -142,7 +226,7 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
     <div class="seg"><button data-v="full" class="on">Full</button><button data-v="panel">Panel</button><button data-v="mine">Mine</button></div>
     <div class="label">Panels</div>
     <div id="plist"></div>
-    <div class="credit">Layout read from your BMS install. Rendering: Martin "Pegasus" Schmitt — xflight.de.</div>
+    <div class="credit" id="ccredit">Layout read from your BMS install. Rendering: Martin "Pegasus" Schmitt — xflight.de.</div>
   </aside>
   <div class="cmain">
     <div id="cmsg"></div>
@@ -150,6 +234,43 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
     <div class="legend"><span class="lg learned"></span>learned <span class="lg mapped"></span>mapped <span class="lg partial"></span>a position has no command <span class="lg toggle"></span>toggle command <span class="lg none"></span>not mapped</div>
   </div>
   <aside class="cright" id="cright"></aside>
+  <div id="ctoast"></div>
+</main>
+<main id="tab-inst" hidden>
+  <section class="card" style="flex:1;min-width:520px">
+    <div class="bar"></div>
+    <div style="flex:1">
+      <h2>RWR window</h2>
+      <p class="kv">Glass Forge draws the RWR from Falcon BMS, in its own window on the monitor of your choice. The window never takes the focus: BMS keeps the keyboard and the mouse. Glass Forge keeps running while it is shown (icon near the clock).</p>
+      <div class="row"><b id="ibms">…</b><span class="grow"></span></div>
+      <div class="row"><label class="tog"><input type="checkbox" id="ion"> Show the RWR window</label></div>
+      <div class="row">Monitor <select id="imon"></select> <button class="small" id="icentre">Centre on it</button></div>
+      <div class="row">Left <input id="ix" type="number" style="width:90px"> Top <input id="iy" type="number" style="width:90px"> Size <input id="isize" type="number" min="120" max="2000" style="width:90px"> px</div>
+      <div class="row">Brightness <input id="ibright" type="range" min="0.2" max="1" step="0.05" style="width:200px"><span class="grow"></span><button class="primary" id="iapply">Apply</button></div>
+      <div class="kv" id="ierr"></div>
+      <p class="kv">Positions are in Windows desktop pixels: the main monitor starts at 0,0; a monitor on its left has negative values. Nothing is written in your BMS folder.</p>
+    </div>
+  </section>
+  <section class="card" style="width:460px">
+    <div class="bar"></div>
+    <div><div class="label">Preview</div><img id="iprev" alt="RWR preview" style="width:400px;height:400px;background:#000;border-radius:8px;display:block"></div>
+  </section>
+</main>
+<main id="tab-screens" hidden>
+  <div class="smain">
+    <div id="smsg"></div>
+    <div class="row"><span class="kv" id="sinfo"></span><span class="grow"></span><button class="small" id="hbtn">Import from Helios…</button><input type="file" id="hfile" accept=".hpf" hidden></div>
+    <div id="sstage"><div id="sdesk"></div></div>
+    <div class="kv">Drag an RTT display to move it, drag a corner to resize it. Click it, then arrow keys move it by 1 px (Shift: 10 px). Positions are Windows desktop pixels, as in RTTClient.ini.</div>
+    <div id="hbox"></div>
+  </div>
+  <aside class="sside">
+    <div class="label">RTT displays</div>
+    <div id="slist" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="row"><button class="primary" id="sprev">Preview</button><button class="small" id="sexport">Export RTTClient.ini only</button><button class="small" id="sreset" title="Read RTTClient.ini again">Discard my edits</button></div>
+    <div class="kv">Glass Forge only changes the RTT lines; Helios and BMS Glass lines are kept.</div>
+    <div id="sdiff" style="display:flex;flex-direction:column;gap:8px"></div>
+  </aside>
 </main>
 <main id="tab-check" hidden>
   <div class="col">
@@ -174,6 +295,15 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
     <div id="inmsg"></div>
     <div class="row"><span class="kv">Flip a switch or press a button on your cockpit: Glass Forge shows what BMS will see. Your boards keep working in BMS and Helios meanwhile.</span><span class="grow"></span><button class="small" id="inclear">Clear</button></div>
     <div id="issues" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="row" data-mod="axes"><div class="label">Axes</div><span class="kv">Read only: shown as BMS reads them (axismapping.dat, Invert boxes of the Alternative Launcher).</span><span class="grow"></span><button class="small" id="axreset">Reset</button></div>
+    <div id="axes" data-mod="axes" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="row" data-mod="virtual"><div class="label">Virtual controls</div><span class="kv">Rules that turn a potentiometer, a long press or a button into vJoy buttons or keys, as Joystick Gremlin does.</span><span class="grow"></span><button class="small" id="vimp">Import Joystick Gremlin profile…</button><input type="file" id="vfile" accept=".xml" hidden></div>
+    <div id="virt" data-mod="virtual" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="row" data-mod="freejoy"><div class="label">FreeJoy boards</div><span class="kv">Read only: import the .cfg files saved by the FreeJoy Configurator and Glass Forge shows the pin behind every button. Nothing is sent to the boards.</span><span class="grow"></span><button class="small" id="fjimp">Import FreeJoy .cfg…</button><input type="file" id="fjfile" accept=".cfg" multiple hidden></div>
+    <div id="fj" data-mod="freejoy" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="row"><div class="label">Keyboard boards</div><span class="kv">PoKeys in keyboard mode, IOCards through SIOC and Lo_IOCP, keyboard encoders: they send keys. Import their setup to see which command each input reaches. Read only.</span><span class="grow"></span><button class="small" id="ksimp">Import SIOC script or PoKeys file…</button><input type="file" id="ksfile" accept=".txt,.pkc" multiple hidden></div>
+    <div class="kv" id="kbds"></div>
+    <div id="ks" style="display:flex;flex-direction:column;gap:8px"></div>
     <div class="label">Live</div>
     <div id="hits"></div>
   </div>
@@ -186,6 +316,19 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
 <footer id="foot"></footer>
 
 <div id="shade"></div>
+<div id="about" class="modal" role="dialog" aria-label="About Glass Forge" hidden>
+  <div class="modalbox">
+    <div class="row"><img src="/icon.svg" alt="" width="40" height="40" style="border-radius:9px"><div><h2 style="margin:0">Glass Forge</h2><div class="kv" id="aboutver"></div></div><span class="grow"></span><button class="small" id="aboutclose">Close</button></div>
+    <p class="kv" style="font-style:italic">One Forge to map them all, one Forge to find them, one Forge to light them all and in the cockpit bind them.</p>
+    <p>The visual tool for Falcon BMS cockpit builders, by Fabian Fuchs (Cross-Tell, BMS Glass family). Free for life, open source under the GPL-3.0 licence.</p>
+    <div class="row" style="flex-wrap:wrap">
+      <a class="btnlink primary" href="https://ko-fi.com/fabianfuchs" target="_blank" rel="noopener">Support the project (Ko-fi)</a>
+      <a class="btnlink" href="https://discord.gg/DM8kzF3gJE" target="_blank" rel="noopener">Join the Discord (support, bugs, ideas)</a>
+    </div>
+    <p class="kv">Discord: « Cross-Tell Sim Companion ». Source code and versions: <a href="https://github.com/FuchyBe/Glass-Forge" target="_blank" rel="noopener">github.com/FuchyBe/Glass-Forge</a>.</p>
+    <p class="kv">Falcon BMS is made by Benchmark Sims; Glass Forge is an independent tool. Cockpit renderings: Martin "Pegasus" Schmitt — xflight.de (F-16) and Falcon BMS (F-15C), read from your own BMS install and never redistributed.</p>
+  </div>
+</div>
 <div id="drawer" role="dialog" aria-label="Settings">
   <div class="row"><h2 style="margin:0">Settings</h2><span class="grow"></span><button class="small" id="close">Close</button></div>
   <section>
@@ -200,13 +343,19 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
   </section>
   <section>
     <div class="label">Files changed by Glass Forge</div>
-    <div class="kv">Every file Glass Forge writes outside its own folder (Glass Forge.key today) is copied first. Restore one, or put everything back as it was before Glass Forge.</div>
+    <div class="kv">Every file Glass Forge writes outside its own folder (Glass Forge.key, RTTClient.ini, Falcon BMS User.cfg) is copied first. Restore one, or put everything back as it was before Glass Forge.</div>
     <div id="bkl" style="font-size:12px"></div>
     <div class="row"><button class="small" id="undoall">Undo everything Glass Forge did</button></div>
   </section>
   <section>
     <div class="label">Updates</div>
     <label class="tog"><input type="checkbox" id="auto"> Check for updates when Glass Forge starts</label>
+    <div class="label">Window</div>
+    <label class="tog"><input type="checkbox" id="usebrowser"> Open Glass Forge in my web browser instead of its own window</label>
+    <div class="kv">Takes effect at the next start. The Glass Forge window uses WebView2, the Edge engine built into Windows 10 and 11; without it, Glass Forge opens your browser anyway.</div>
+    <div class="label">Start</div>
+    <label class="tog"><input type="checkbox" id="withwin"> Start Glass Forge with Windows, in the background (icon near the clock)</label>
+    <div class="kv">For the modules that run while you fly (virtual controls). Glass Forge then waits near the clock without opening a page; double-click its icon to open it. Unticking removes it from the Windows startup list.</div>
     <div class="row"><button class="small" id="check">Check now</button><span class="kv" id="ustate"></span></div>
   </section>
   <section>
@@ -214,7 +363,12 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
     <label class="tog"><input type="checkbox" id="dbg"> Detailed log (turn on when you report a bug)</label>
     <div class="kv">Log folder: <span class="path" id="ldir"></span></div>
     <div class="row"><button class="small" id="dreport">Save debug report (.zip)</button><button class="small" id="dopen">Open log folder</button></div>
-    <div class="kv">The debug report holds the logs, your settings and profile, the last report, DeviceSorting.txt, Falcon BMS User.cfg and the checked key file. Nothing is sent: you attach it yourself.</div>
+    <div class="kv">The debug report holds the logs, your settings and profile, the last report, DeviceSorting.txt, Falcon BMS User.cfg, the checked key file and RTTClient.ini. Nothing is sent: you attach it yourself.</div>
+    <div class="kv">Post it on the Discord, with one sentence on what you saw: <a href="https://discord.gg/DM8kzF3gJE" target="_blank" rel="noopener" style="color:#9fd0ff">Join the Discord (support, bugs, ideas)</a>.</div>
+  </section>
+  <section>
+    <div class="label">Support</div>
+    <div class="kv">Glass Forge is free for life. If it saves you time on your pit: <a href="https://ko-fi.com/fabianfuchs" target="_blank" rel="noopener" style="color:#9fd0ff">Support the project (Ko-fi)</a>.</div>
   </section>
 </div>
 
@@ -228,6 +382,8 @@ async function loadState() {
   try { state = await (await fetch('/api/state')).json(); } catch (e) { return false; }
   $('ver').textContent = 'v' + state.version;
   $('auto').checked = state.settings.autoUpdate;
+  $('withwin').checked = !!state.withWindows;
+  $('usebrowser').checked = !!state.settings.useBrowser;
   $('dbg').checked = state.settings.debugLog;
   $('ldir').textContent = state.logDir;
   const p = state.profile;
@@ -328,7 +484,7 @@ function show(r) {
     || '<div style="color:var(--dim)">No DeviceSorting.txt</div>';
   $('settings').innerHTML = 'g_nButtonsPerDevice ' + rp.buttonsPerDevice + '<br>g_nHotasPinkyShiftMagnitude ' + rp.shiftMagnitude;
   $('foot').innerHTML = esc(r.callbacks + ' BMS commands known · ' + r.cockpits + ' cockpit(s) read · ' + r.bmsDir) +
-    '<br>Cockpit renderings: Martin "Pegasus" Schmitt — xflight.de, read from your BMS install.';
+    '<br>Cockpit renderings: Martin "Pegasus" Schmitt — xflight.de (F-16), Falcon BMS (F-15C), read from your BMS install.';
 }
 
 async function loadHistory() {
@@ -345,19 +501,91 @@ async function apiErr(r) { try { return (await r.json()).error; } catch (e) { re
 $('run').onclick = () => load($('key').value);
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+  $('tab-home').hidden = true;
   $('tab-check').hidden = t.dataset.tab !== 'check';
   $('tab-inputs').hidden = t.dataset.tab !== 'inputs';
   $('tab-cockpit').hidden = t.dataset.tab !== 'cockpit';
+  $('tab-screens').hidden = t.dataset.tab !== 'screens';
+  $('tab-inst').hidden = t.dataset.tab !== 'inst';
   if (t.dataset.tab === 'cockpit') loadCockpit();
+  if (t.dataset.tab === 'screens') { if (sc) drawDesk(); else loadScreens(); }
   if (t.dataset.tab === 'inputs') loadInputs();
+  if (t.dataset.tab === 'inst') loadInst();
 });
+// ---------- Home: modules ----------
+const MODULES = [
+  {id: 'core', name: 'Cockpit and switches', fixed: true, run: 'setup', text: 'Learn your switches on the cockpit picture (F-16, F-15C), Glass Forge.key, Troubleshoot and the live Inputs page. Always on.'},
+  {id: 'axes', name: 'Axes', run: 'setup', text: 'Live bars named as BMS uses them; noisy pots, incomplete travel, jumps and reversed axes.'},
+  {id: 'freejoy', name: 'FreeJoy boards', run: 'setup', text: 'Import the FreeJoy Configurator files: the pin behind every button, on the cockpit and in Inputs.'},
+  {id: 'virtual', name: 'Virtual controls (vJoy)', run: 'flight', text: 'What Joystick Gremlin does: pots read as rotary steps, long presses, buttons sending keys. Glass Forge must run while you fly.'},
+  {id: 'screens', name: 'Screens and RTT', run: 'setup', text: 'Place the MFDs, HUD, DED, RWR… exported by BMS on your monitors (RTTClient.ini), import from Helios.'},
+  {id: 'instruments', name: 'Instruments', run: 'flight', text: 'The RWR from BMS in its own window on a cockpit monitor, never taking the focus. More instruments and touch panels will follow.'},
+  {id: 'outputs', name: 'Outputs', later: true, run: 'flight', text: 'Real gauges, lights, DED and CMDS on your own boards. Coming in a later version.'},
+];
+let mods = null, modPick = null;
+async function loadModules() {
+  const r = await (await fetch('/api/modules')).json();
+  mods = r.modules; applyModules(mods || r.suggest);
+  if (!mods) showHome(r.suggest);
+}
+function applyModules(list) {
+  const on = new Set(list || []);
+  document.querySelectorAll('[data-mod]').forEach(e => e.classList.toggle('modoff', !on.has(e.dataset.mod)));
+}
+function showHome(pre) {
+  modPick = new Set(pre || mods || []);
+  document.querySelectorAll('main').forEach(m => m.hidden = m.id !== 'tab-home');
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+  drawTiles();
+}
+function drawTiles() {
+  $('tiles').innerHTML = MODULES.map(m => {
+    const on = m.fixed || modPick.has(m.id);
+    return '<button class="tile' + (on && !m.later ? ' on' : '') + (m.fixed ? ' fixed' : '') + (m.later ? ' later' : '') + '" data-m="' + m.id + '"' + (m.later ? ' disabled' : '') + '><span><b>' + esc(m.name) + '</b><span class="tk">' + (m.later ? '' : on ? '✓' : '○') + '</span></span><span class="kv">' + esc(m.text) + '</span>' +
+      '<span class="bg' + (m.run === 'flight' ? ' fly' : '') + '">' + (m.run === 'flight' ? 'Runs while you fly' : 'Setup only: close Glass Forge after') + '</span></button>';
+  }).join('');
+  $('tiles').querySelectorAll('.tile:not(.fixed):not(.later)').forEach(t => t.onclick = () => { const id = t.dataset.m; modPick.has(id) ? modPick.delete(id) : modPick.add(id); drawTiles(); });
+}
+$('modbtn').onclick = () => showHome();
+$('modok').onclick = async () => {
+  mods = [...modPick];
+  await post('/api/modules', {modules: mods});
+  applyModules(mods);
+  $('tab-home').hidden = true;
+  document.querySelector('.tab[data-tab=cockpit]').click();
+};
+// ---------- Instruments ----------
+let inst = null, instTimer = null;
+async function loadInst() {
+  inst = await (await fetch('/api/instruments')).json();
+  const c = inst.rwr;
+  $('ion').checked = c.on; $('ix').value = c.x; $('iy').value = c.y; $('isize').value = c.size; $('ibright').value = c.bright;
+  $('imon').innerHTML = (inst.monitors || []).map((m, i) => '<option value="' + i + '">' + esc(m.Name || 'Monitor ' + (i + 1)) + (m.Primary ? ' (main)' : '') + ' · ' + (m.Rect.Max.X - m.Rect.Min.X) + '×' + (m.Rect.Max.Y - m.Rect.Min.Y) + ' at ' + m.Rect.Min.X + ',' + m.Rect.Min.Y + '</option>').join('') || '<option>Monitors are listed on Windows</option>';
+  instStatus();
+  clearInterval(instTimer);
+  instTimer = setInterval(() => { if ($('tab-inst').hidden) { clearInterval(instTimer); return; } $('iprev').src = '/api/rwr.png?t=' + Date.now(); fetch('/api/instruments').then(r => r.json()).then(j => { inst = j; instStatus(); }); }, 500);
+}
+function instStatus() {
+  $('ibms').textContent = inst.bms ? (inst.power ? 'BMS is flying: RWR on, ' + inst.contacts + ' contact(s)' : 'BMS is running: RWR power off') + (inst.sim ? ' (demo data)' : '') : 'Waiting for Falcon BMS (the scope stays dark until you are in the cockpit).';
+  $('ierr').textContent = inst.windowError ? 'The window could not open: ' + inst.windowError : (inst.window ? 'The RWR window is shown.' : '');
+}
+$('icentre').onclick = () => {
+  const m = (inst.monitors || [])[+$('imon').value]; if (!m) return;
+  const size = +$('isize').value || 400;
+  $('ix').value = Math.round((m.Rect.Min.X + m.Rect.Max.X - size) / 2); $('iy').value = Math.round((m.Rect.Min.Y + m.Rect.Max.Y - size) / 2);
+};
+$('iapply').onclick = async () => {
+  await post('/api/instruments', {on: $('ion').checked, x: +$('ix').value, y: +$('iy').value, size: +$('isize').value, bright: +$('ibright').value});
+  loadInst();
+};
+$('ion').onchange = () => $('iapply').click();
 // ---------- Cockpit ----------
 let ck = null, ckView = 'full', ckPanel = null, ckSel = null, lstate = null, ckLayout = null;
 const statusRank = {partial: 0, toggle: 0, none: 1, unknown: 2, mapped: 3, learned: 4};
 async function loadCockpit() {
   const lays = await (await fetch('/api/layout?list=1')).json();
-  const f16 = lays.filter(l => l.aircraft === 'F-16');
-  if (!f16.length) { $('cmsg').innerHTML = '<div class="msg">No F-16 cockpit layout found in your BMS folder (Docs\\02 Aircraft Manuals &amp; Checklists\\01 F-16\\F-16 Cockpit Layouts).</div>'; return; }
+  const f16 = lays.filter(l => l.aircraft === 'F-16' || l.aircraft === 'F-15C');
+  if (!f16.length) { $('cmsg').innerHTML = '<div class="msg">No cockpit layout found in your BMS folder (Docs\\02 Aircraft Manuals &amp; Checklists\\01 F-16\\F-16 Cockpit Layouts).</div>'; return; }
   const keep = ckLayout || (localStorageGet('gf.layout') || f16[0].id);
   $('lay').innerHTML = f16.map(l => '<option value="' + esc(l.id) + '"' + (l.id === keep ? ' selected' : '') + '>' + esc(l.name) + '</option>').join('');
   ckLayout = $('lay').value;
@@ -369,6 +597,7 @@ async function loadCockpit() {
 function localStorageGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function localStorageSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 function applyVariant() { // the server resolves the variant of the layout
+  if ($('ccredit')) $('ccredit').textContent = /^F-15/i.test(($('lay').selectedOptions[0] || {}).textContent || '') ? 'Layout read from your BMS install. F-15C cockpit artwork: Falcon BMS (Benchmark Sims).' : 'Layout read from your BMS install. Rendering: Martin "Pegasus" Schmitt — xflight.de.';
   ck.P = ck.panels || []; ck.S = (ck.switches || []).filter(x => x.family);
 }
 const stOf = s => (ck.states || {})[s.family] || {status: 'unknown', positions: []};
@@ -421,7 +650,9 @@ window.addEventListener('resize', () => { if (!$('tab-cockpit').hidden && ck) dr
 $('lay').onchange = async () => { ckLayout = $('lay').value; localStorageSet('gf.layout', ckLayout); ckPanel = null; ckSel = null;
   ck = await (await fetch('/api/cockpit?layout=' + encodeURIComponent(ckLayout))).json(); applyVariant(); drawPanels(); drawStage(); drawRight(); };
 function posLine(p, i, cur) {
-  const map = p.buttons && p.buttons.length ? p.buttons.map((b, k) => 'BMS ' + b + (p.release[k] ? ' released' : '')).join(', ') + (p.lines && p.lines.length ? ' <span class="t">line ' + p.lines.join(', ') + '</span>' : ' <span class="t">Glass Forge.key</span>') : '<span style="color:var(--warn)">no command</span>';
+  const keys = (p.keys || []).map(k => '<span class="pin">' + esc(k) + '</span>').join(', ');
+  let map = p.buttons && p.buttons.length ? p.buttons.map((b, k) => 'BMS ' + b + (p.release[k] ? ' released' : '') + (p.pins && p.pins[k] ? ' <span class="pin">(' + esc(p.pins[k]) + ')</span>' : '')).join(', ') + (p.lines && p.lines.length ? ' <span class="t">line ' + p.lines.join(', ') + '</span>' :  ' <span class="t">Glass Forge.key</span>') : keys ? '' : '<span style="color:var(--warn)">no command</span>';
+  if (keys) map += (map ? '<br>' : '') + 'key ' + keys;
   return '<div class="pos' + (cur ? ' cur' : '') + '"><b>' + esc(p.label) + '</b><span>' + map + '</span></div>';
 }
 async function drawRight() {
@@ -442,10 +673,37 @@ async function drawRight() {
     h += '<div class="label">Your cockpit</div><div class="kv">Pick a panel on the picture or in the list. Panels are coloured by the state of their switches in ' + esc(ck.keyFile || 'your key file') + '.</div>';
   }
   h += await ownKeyBox();
+  if (!ckSel && ckView === 'panel' && panel) h += '<div id="pboards"></div>';
   R.innerHTML = h;
+  if ($('pboards')) drawPanelBoards(panel);
   R.querySelectorAll('button[data-f]').forEach(b => b.onclick = () => { ckSel = b.dataset.f; drawStage(); drawRight(); });
   if ($('learnbtn')) $('learnbtn').onclick = () => learnCmd('start', ckSel);
   bindOwnKey();
+}
+// Panel view: the boards wired to the switches of this panel, with their
+// axes and a live button grid (the panel's buttons outlined).
+async function drawPanelBoards(panel) {
+  const [st, axes] = await Promise.all([fetch('/api/input/state').then(r => r.json()), fetch('/api/input/axes').then(r => r.json())]);
+  inState = st; ax = axes;
+  const el = $('pboards'); if (!el) return;
+  const bpd = ck.bpd || st.buttonsPerDevice || 32, sh = ck.shift || 0, mine = {};
+  ck.S.filter(x => x.panel === panel.id).forEach(x => (stOf(x).positions || []).forEach(p => (p.buttons || []).forEach(b => {
+    const n = sh > 0 && b >= sh ? b - sh : b;
+    for (const d of st.devices || []) if (d.slot.index >= 0 && !d.slot.ambiguous && n >= d.first && n < d.first + bpd) (mine[d.id] = mine[d.id] || new Set()).add(n - d.first);
+  })));
+  const devs = (st.devices || []).filter(d => mine[d.id]);
+  el.innerHTML = '<div class="label">Boards of this panel</div>' + (devs.length ? devs.map(d => {
+    const n = Math.max(d.buttons, 16), cells = [];
+    for (let i = 0; i < n; i++) cells.push('<i data-b="' + i + '" title="button ' + (i + 1) + (d.pins && d.pins[i] ? ' — ' + esc(d.pins[i]) : '') + '" class="' + (d.pressed.includes(i) ? 'on ' : '') + (mine[d.id].has(i) ? 'mine ' : '') + (i >= bpd ? 'out' : '') + '"></i>');
+    const ad = (axes.devices || []).find(x => x.id === d.id), used = ad ? ad.axes.filter(a => a.bms.length) : [];
+    return '<div class="board' + (d.connected ? '' : ' off') + '" data-pdev="' + esc(d.id) + '"><b><span class="dot"></span>' + esc(d.label || d.product || 'Unnamed board') + '</b>' +
+      '<div class="kv">BMS device ' + (d.slot.index + 1) + ' · buttons ' + d.first + '–' + (d.first + bpd - 1) + ' · ' + mine[d.id].size + ' used by this panel</div>' +
+      '<div class="kv">' + d.vid.toString(16).toUpperCase().padStart(4, '0') + ':' + d.pid.toString(16).toUpperCase().padStart(4, '0') + ' · ' + (d.serial ? 'serial ' + esc(d.serial) : 'no serial number') + ' · ' + d.buttons + ' buttons' + (d.freejoy ? ' · FreeJoy ' + esc(d.freejoy) : '') + '</div>' +
+      used.map(a => '<div class="ax" data-ax="' + esc(axKey(d.id, a.index)) + '"><span class="an">' + esc(a.name || 'axis ' + (a.index + 1)) + '</span><span class="ab">' + a.bms.map(k => esc(ax.names[k])).join(' + ') + (a.invert ? ' <span class="kv">(inverted)</span>' : '') + '</span><div class="track"><div class="rng"></div><div class="fill"></div><span class="pct"></span></div><div class="ai"></div></div>').join('') +
+      '<div class="grid">' + cells.join('') + '</div></div>';
+  }).join('') : '<div class="kv">No plugged board holds a button of this panel (learn or map its switches first).</div>');
+  devs.forEach(d => { const ad = (axes.devices || []).find(x => x.id === d.id); if (ad) ad.axes.forEach(a => drawAxis(ad, a)); });
+  el.querySelectorAll('[data-chk]').forEach(b => b.onclick = () => startChk(b.dataset.chk));
 }
 async function ownKeyBox() {
   const l = await (await fetch('/api/learn')).json();
@@ -485,12 +743,16 @@ function drawLearn() {
   const done = L.phase === 'done';
   const cur = L.positions[L.current];
   let h = '<div class="label">Learning</div><h2 style="margin:0">' + esc(L.family.replace(/^[^:]*:\s*/, '')) + '</h2><div class="kv">' + esc(L.positions.length + ' position(s) · ' + L.mode) + '</div>';
-  h += '<div class="msg">' + (done ? 'All positions found. Save to keep them in your profile.' : L.phase === 'failed' ? esc(L.error) + ' — click Back and move the switch again.' :
-    (L.mode === 'momentary' ? 'Press the button on your cockpit.' : 'Move the switch to <b>' + esc(cur ? cur.label : '') + '</b>.' + (L.phase === 'release-seen' ? ' No button was pressed: if the switch is in ' + esc(cur ? cur.label : '') + ' now, click Next (that position will be the release of the others).' : ' If this position presses no button, click Next.'))) + '</div>';
+  if (L.keyboard) h += '<div class="msg">' + (done ? 'Every position sent a key. Save to keep them in your profile (nothing is written: your key file already maps these keys).' : 'Keystrokes: move the switch to <b>' + esc(cur ? cur.label : '') + '</b>. Glass Forge reads the key your board sends (PoKeys, IOCards/SIOC, keyboard encoder).') + '</div>';
+  else h += '<div class="msg">' + (done ? 'All positions found. Save to keep them in your profile.' : L.phase === 'failed' ? esc(L.error) + ' — click Back and move the switch again.' :
+    (L.mode === 'momentary' ? 'Press the button on your cockpit.' : L.mode === 'one button per position' ? 'Press <b>' + esc(cur ? cur.label : '') + '</b> on your cockpit (each side of a rocker is its own button).' : 'Move the switch to <b>' + esc(cur ? cur.label : '') + '</b>.' + (L.phase === 'release-seen' ? ' No button was pressed: if the switch is in ' + esc(cur ? cur.label : '') + ' now, click Next (that position will be the release of the others).' : ' If this position presses no button, click Next.'))) + '</div>';
+  if (!L.keyboard && !done && L.current === 0 && !Object.keys(L.captured).length) h += '<div class="kv">A board that sends keys (PoKeys in keyboard mode, IOCards/SIOC, keyboard encoder)? Just move the switch: Glass Forge reads its keystrokes.</div>';
+  if (L.keyboard) {} else if (L.atFirst) h += '<div class="msg">Now turn it <b>one notch</b>, to <b>' + esc((L.positions[1] || {}).label || '') + '</b>: Glass Forge takes the button it leaves as <b>' + esc((L.positions[0] || {}).label || '') + '</b>.</div>';
+  else if (L.canAtFirst) h += '<div class="kv">Already in <b>' + esc((L.positions[0] || {}).label || '') + '</b>? <button class="link" data-a="atfirst">It is already there</button>, then turn it one notch.</div>';
   h += L.positions.map((p, i) => '<div class="pos' + (i === L.current && !done ? ' cur' : '') + (L.captured[p.label] ? ' got' : '') + '"><b>' + esc(p.label) + '</b><span>' + esc(L.captured[p.label] || (i < L.current ? 'captured ✓' : '…')) + '</span></div>').join('');
   (L.warnings || []).forEach(w => h += '<div class="kv" style="color:var(--warn)">' + esc(w) + '</div>');
   h += '<div class="row">' + (done ? '<button class="primary" data-a="save">Save</button>' : '<button class="primary" data-a="next">Next</button>') + '<button class="small" data-a="back">Back</button><button class="small" data-a="reset">Restart</button><button class="small" data-a="cancel">Cancel</button></div>';
-  if (done) h += '<div class="diff">' + (L.result || []).map(b => esc(b.Callback + ' ' + b.BMS + ' -1 -2 ' + (b.Release ? '0x42' : '0') + ' 0x0 0')).join('\n') + '</div>';
+  if (done && !L.keyboard) h += '<div class="diff">' + (L.result || []).map(b => esc(b.Callback + ' ' + b.BMS + ' -1 -2 ' + (b.Release ? '0x42' : '0') + ' 0x0 0')).join('\n') + '</div>';
   R.innerHTML = h;
   R.querySelectorAll('[data-a]').forEach(b => b.onclick = () => learnCmd(b.dataset.a, L.family));
 }
@@ -503,11 +765,246 @@ async function openSwitch(family, startLearning) {
   if (sw) { ckPanel = sw.panel; setView('panel'); } else drawRight();
   if (startLearning) learnCmd('start', family);
 }
+function startStream() {
+  if (es) return;
+  es = new EventSource('/api/input/stream');
+  es.onmessage = ev => { const h = JSON.parse(ev.data); if (h.axes) { axisFrame(h.axes); return; } virtHit(h); cockpitHit(h); if (!$('tab-inputs').hidden || inState) { addHit(h); onHit(h); } };
+}
+// Live feedback on the cockpit: the switch (panel view) or its panel (full
+// view) lights up when one of its buttons is pressed or released.
+let toastT = null;
+function cockpitHit(h) {
+  if (h.kind === 'button' && $('pboards')) { const c = $('pboards').querySelector('[data-pdev="' + CSS.escape(h.device) + '"] i[data-b="' + h.index + '"]'); if (c) c.classList.toggle('on', h.value === 1); }
+  if (!ck || h.kind !== 'button' || h.bms < 0 || $('tab-cockpit').hidden) return;
+  const list = ((h.value ? ck.press : ck.release) || {})[h.bms] || [];
+  if (!list.length) return;
+  const fams = list.map(x => x.split('|'));
+  fams.forEach(([fam]) => {
+    const sw = ck.S.find(x => x.family === fam);
+    const sel = sw && ckView === 'panel' && sw.panel === ckPanel ? '[data-f="' + CSS.escape(fam) + '"]' : sw ? '[data-p="' + CSS.escape(sw.panel) + '"]' : null;
+    const el = sel && $('ovl').querySelector(sel);
+    if (el) { el.classList.add('hot'); setTimeout(() => el.classList.remove('hot'), 350); }
+  });
+  $('ctoast').textContent = fams.map(([fam, pos]) => fam.replace(/^[^:]*:\s*/, '') + ' — ' + pos).join(' · ') + '  (BMS ' + h.bms + ')';
+  $('ctoast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('ctoast').classList.remove('on'), 1200);
+}
 let learnPoll = setInterval(async () => {
   if ($('tab-cockpit').hidden || !lstate || !lstate.active || lstate.phase === 'done') return;
   const j = await (await fetch('/api/learn')).json();
   if (JSON.stringify(j.session) !== JSON.stringify(lstate)) { lstate = j.session; drawRight(); }
 }, 300);
+
+// ---------- Screens ----------
+const SC = {MFDLEFT: '#5ab0ff', MFDRIGHT: '#6ee7a0', HUD: '#f2b04a', PFL: '#c792ea', DED: '#ff8a8a', RWR: '#7fdbca', HMS: '#ffd166'};
+let sc = null, scD = [], scOrig = [], scSel = null, scView = null, scHel = null, scDrag = null;
+const clone = o => JSON.parse(JSON.stringify(o));
+async function loadScreens() {
+  sc = await (await fetch('/api/screens')).json();
+  sc.monitors = sc.monitors || [];
+  scD = sc.rtt ? sc.rtt.layout.map(d => ({name: d.name, use: d.use, x: d.x, y: d.y, w: d.w, h: d.h, onTop: d.onTop})) : [];
+  scOrig = clone(scD);
+  $('sdiff').innerHTML = '';
+  drawScreensMsg(); drawSList(); drawDesk();
+  if (scHel) drawHelios();
+}
+function scStale() { if (!$('tab-screens').hidden) loadScreens(); else sc = null; }
+function drawScreensMsg() {
+  let h = '';
+  if (sc.error) h += '<div class="msg">' + esc(sc.error) + '</div>';
+  if (sc.cfg && sc.cfg.path && !sc.cfg.ok) {
+    h += '<div class="card warning"><div class="bar"></div><div><b>BMS does not export the RTT displays</b><p>g_bExportRTTTextures is ' + esc(sc.cfg.value || 'not set') + ' (it must be 1). Apply sets it to 1 in Falcon BMS User.cfg, above the LAUNCHER OVERRIDES line; the Preview shows the line.' +
+      (sc.cfg.below && sc.cfg.below !== '1' ? ' The launcher sets it to ' + esc(sc.cfg.below) + ' below that line, which wins: turn RTT export on in the launcher too.' : '') + '</p></div></div>';
+  }
+  if (sc.monitorSource === 'helios') h += '<div class="msg">Monitors from the Helios profile: Windows monitors cannot be read here.</div>';
+  else if (sc.monitorSource === 'env') h += '<div class="msg">Monitors from GLASSFORGE_MONITORS (test).</div>';
+  else if (!sc.monitors.length) h += '<div class="msg">No monitor found (' + esc(sc.monitorError) + '). Import a Helios profile to see its monitors.</div>';
+  if (sc.rtt && !sc.rtt.exists) h += '<div class="msg">' + esc(sc.rtt.path) + ' does not exist yet: Apply creates it.</div>';
+  $('smsg').innerHTML = h;
+  const i = sc.rtt && sc.rtt.info;
+  $('sinfo').innerHTML = sc.rtt ? 'RTTClient.ini: <span class="path">' + esc(sc.rtt.path) + '</span>' + (i ? ' · ' + (i.networked ? 'networked, server ' + esc(i.host) + ':' + esc(i.port) : 'on this PC') + ' · ' + esc(i.fps || '?') + ' FPS · renderer ' + esc(i.renderer || '?') + (i.helios ? ' · written by Helios' : '') : '') : '';
+}
+function scBox() {
+  const rs = sc.monitors.map(m => [m.x, m.y, m.w, m.h]).concat(scD.filter(d => d.use).map(d => [d.x, d.y, d.w, d.h]));
+  if (!rs.length) return [0, 0, 1920, 1080];
+  const x0 = Math.min(...rs.map(r => r[0])), y0 = Math.min(...rs.map(r => r[1]));
+  const x1 = Math.max(...rs.map(r => r[0] + r[2])), y1 = Math.max(...rs.map(r => r[1] + r[3]));
+  const m = Math.max(x1 - x0, y1 - y0) * 0.015;
+  return [x0 - m, y0 - m, x1 - x0 + 2 * m, y1 - y0 + 2 * m];
+}
+const scPos = r => 'left:' + ((r.x - scView.box[0]) * scView.s) + 'px;top:' + ((r.y - scView.box[1]) * scView.s) + 'px;width:' + (r.w * scView.s) + 'px;height:' + (r.h * scView.s) + 'px';
+function monOf(d) {
+  const cx = d.x + d.w / 2, cy = d.y + d.h / 2;
+  return sc.monitors.findIndex(m => cx >= m.x && cx < m.x + m.w && cy >= m.y && cy < m.y + m.h);
+}
+function drawDesk() {
+  if (!sc || $('tab-screens').hidden) return;
+  const st = $('sdesk'), box = scBox();
+  const focused = document.activeElement && document.activeElement.classList.contains('rtt');
+  const avail = $('sstage').clientWidth, maxH = Math.max(280, window.innerHeight - 260);
+  const s = Math.min(avail / box[2], maxH / box[3]);
+  scView = {box, s};
+  st.style.width = Math.round(box[2] * s) + 'px'; st.style.height = Math.round(box[3] * s) + 'px';
+  let h = sc.monitors.map((m, i) => '<div class="mon' + (m.primary ? ' prim' : '') + '" data-m="' + i + '" title="' + esc(m.name) + ' · ' + m.x + ',' + m.y + ' · ' + m.w + ' × ' + m.h + '" style="' + scPos(m) + '"><b>' + (i + 1) + '</b><span>' + m.w + ' × ' + m.h + (m.primary ? ' · primary' : '') + '</span>' + (m.w * s >= 170 ? '<span class="mn">' + esc(m.name) + ' · ' + m.x + ',' + m.y + (m.scale ? ' · ' + m.scale + ' %' : '') + '</span>' : '') + '</div>').join('');
+  h += scD.filter(d => d.use).map(d => '<div class="rtt' + (scSel === d.name ? ' sel' : '') + '" tabindex="0" data-d="' + d.name + '" style="' + scPos(d) + ';--c:' + SC[d.name] + '"><span class="nm">' + d.name + '</span><span class="xy"></span>' +
+    ['nw', 'ne', 'sw', 'se'].map(k => '<i class="hd ' + k + '" data-h="' + k + '"></i>').join('') + '</div>').join('');
+  st.innerHTML = h;
+  st.querySelectorAll('.rtt').forEach(el => {
+    scLabel(el);
+    el.onpointerdown = scDown; el.onkeydown = scKey; el.onfocus = () => scSelect(el.dataset.d);
+    if (focused && el.dataset.d === scSel) el.focus({preventScroll: true});
+  });
+}
+function scLabel(el) {
+  const d = scD.find(x => x.name === el.dataset.d);
+  el.querySelector('.xy').textContent = d.x + ',' + d.y + '\n' + d.w + '×' + d.h;
+  el.title = d.name + ': ' + d.x + ',' + d.y + ' ' + d.w + '×' + d.h + (d.onTop ? ', on top' : '');
+}
+function scSelect(name) {
+  scSel = name;
+  document.querySelectorAll('#sdesk .rtt').forEach(e => e.classList.toggle('sel', e.dataset.d === name));
+  document.querySelectorAll('#slist .sd').forEach(e => e.classList.toggle('sel', e.dataset.d === name));
+}
+// scUpdate shows the values of d without redrawing (the drag keeps its pointer)
+function scUpdate(d) {
+  const el = document.querySelector('#sdesk .rtt[data-d="' + d.name + '"]');
+  if (el) { el.setAttribute('style', scPos(d) + ';--c:' + SC[d.name]); scLabel(el); }
+  const card = document.querySelector('#slist .sd[data-d="' + d.name + '"]');
+  if (card) {
+    card.querySelectorAll('input[type=number]').forEach(i => { if (i !== document.activeElement) i.value = d[i.dataset.k]; });
+    const m = monOf(d);
+    card.querySelector('.where').textContent = m >= 0 ? 'on monitor ' + (m + 1) : 'outside the monitors';
+  }
+  scChanged();
+}
+function scChanged() { $('sdiff').innerHTML = ''; }
+function scDown(ev) {
+  const el = ev.currentTarget, d = scD.find(x => x.name === el.dataset.d);
+  scSelect(d.name); el.focus({preventScroll: true});
+  scDrag = {el, d, h: ev.target.dataset.h || '', sx: ev.clientX, sy: ev.clientY, o: {...d}};
+  el.setPointerCapture(ev.pointerId);
+  el.onpointermove = scMove; el.onpointerup = el.onpointercancel = scUp;
+  ev.preventDefault();
+}
+function scMove(ev) {
+  if (!scDrag) return;
+  const {d, o, h} = scDrag, s = scView.s;
+  const dx = Math.round((ev.clientX - scDrag.sx) / s), dy = Math.round((ev.clientY - scDrag.sy) / s);
+  if (!h) { d.x = o.x + dx; d.y = o.y + dy; }
+  if (h.includes('w')) { const w = Math.max(16, o.w - dx); d.x = o.x + o.w - w; d.w = w; }
+  if (h.includes('e')) d.w = Math.max(16, o.w + dx);
+  if (h.includes('n')) { const hh = Math.max(16, o.h - dy); d.y = o.y + o.h - hh; d.h = hh; }
+  if (h.includes('s')) d.h = Math.max(16, o.h + dy);
+  scUpdate(d);
+}
+function scUp() {
+  if (!scDrag) return;
+  scDrag.el.onpointermove = null; scDrag = null;
+  drawDesk(); // the drawing grows if the display left the monitors
+}
+function scKey(ev) {
+  const k = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[ev.key];
+  if (!k) return;
+  ev.preventDefault();
+  const d = scD.find(x => x.name === ev.currentTarget.dataset.d), n = ev.shiftKey ? 10 : 1;
+  d.x += k[0] * n; d.y += k[1] * n;
+  scUpdate(d);
+}
+function drawSList() {
+  if (!scD.length) { $('slist').innerHTML = '<div class="kv">RTTClient.ini cannot be read.</div>'; return; }
+  $('slist').innerHTML = scD.map(d => '<div class="sd' + (scSel === d.name ? ' sel' : '') + (d.use ? '' : ' off') + '" data-d="' + d.name + '">' +
+    '<div class="row"><span class="sw" style="background:' + SC[d.name] + '"></span><b>' + d.name + '</b><span class="grow"></span>' +
+    '<label class="tog"><input type="checkbox" data-k="use"' + (d.use ? ' checked' : '') + '> Use</label><label class="tog"><input type="checkbox" data-k="onTop"' + (d.onTop ? ' checked' : '') + '> On top</label></div>' +
+    '<div class="xywh">' + ['x', 'y', 'w', 'h'].map(k => '<label>' + k.toUpperCase() + '<input type="number" step="1" data-k="' + k + '" value="' + d[k] + '"' + (k === 'w' || k === 'h' ? ' min="1"' : '') + '></label>').join('') + '</div>' +
+    '<div class="fit">' + (sc.monitors.length ? 'Fit to monitor ' + sc.monitors.map((m, i) => '<button class="small" data-fit="' + i + '" title="' + m.w + ' × ' + m.h + ' at ' + m.x + ',' + m.y + '">' + (i + 1) + '</button>').join('') : '') + '<span class="grow"></span><span class="where"></span></div></div>').join('');
+  $('slist').querySelectorAll('.sd').forEach(card => {
+    const d = scD.find(x => x.name === card.dataset.d);
+    card.onclick = () => scSelect(d.name);
+    card.querySelectorAll('input[type=number]').forEach(i => i.oninput = () => {
+      const v = parseInt(i.value, 10); if (isNaN(v)) return;
+      d[i.dataset.k] = (i.dataset.k === 'w' || i.dataset.k === 'h') ? Math.max(1, v) : v; scUpdate(d);
+    });
+    card.querySelectorAll('input[type=number]').forEach(i => i.onchange = () => drawDesk());
+    card.querySelector('[data-k=use]').onchange = e => { d.use = e.target.checked; card.classList.toggle('off', !d.use); scChanged(); drawDesk(); };
+    card.querySelector('[data-k=onTop]').onchange = e => { d.onTop = e.target.checked; scUpdate(d); };
+    card.querySelectorAll('[data-fit]').forEach(b => b.onclick = () => {
+      const m = sc.monitors[+b.dataset.fit]; Object.assign(d, {x: m.x, y: m.y, w: m.w, h: m.h});
+      if (!d.use) { d.use = true; card.querySelector('[data-k=use]').checked = true; card.classList.remove('off'); }
+      drawDesk(); scUpdate(d);
+    });
+    const m = monOf(d); card.querySelector('.where').textContent = m >= 0 ? 'on monitor ' + (m + 1) : 'outside the monitors';
+  });
+}
+function fileDiff(f, name) {
+  return '<div class="kv"><b>' + esc(name) + '</b> · <span class="path">' + esc(f.path) + '</span>' + (f.exists ? '' : ' (new file)') + '</div>' +
+    (f.changed ? '<div class="diff">' + f.diff.map(d => '<div class="' + (d.op === '+' ? 'a' : 'r') + '">' + esc(d.op + String(d.line).padStart(4) + '  ' + d.text) + '</div>').join('') + '</div>' : '<div class="kv">No change.</div>') +
+    (f.note ? '<div class="kv" style="color:var(--warn)">' + esc(f.note) + '</div>' : '');
+}
+$('sprev').onclick = async () => {
+  const r = await post('/api/screens/preview', {displays: scD});
+  if (!r.ok) { $('sdiff').innerHTML = '<div class="msg">' + esc(await apiErr(r)) + '</div>'; return; }
+  const p = await r.json();
+  const files = [p.rtt].concat(p.cfg ? [p.cfg] : []).filter(f => f.changed);
+  let h = fileDiff(p.rtt, 'RTTClient.ini') + (p.cfg ? fileDiff(p.cfg, 'Falcon BMS User.cfg') : '');
+  h += files.length ? '<button class="primary" id="sapply">Apply: write ' + files.map(f => esc(f.path.split(/[\\/]/).pop())).join(' and ') + '</button><div class="kv">Each file is copied first: Settings › Files changed by Glass Forge puts it back. Start RTTClient again to see the new layout.</div>' :
+    '<div class="kv">Nothing to write: the files already say this.</div>';
+  $('sdiff').innerHTML = h;
+  if ($('sapply')) $('sapply').onclick = async () => {
+    const r = await post('/api/screens/apply', {displays: scD});
+    if (!r.ok) { $('sdiff').innerHTML = '<div class="msg">' + esc(await apiErr(r)) + '</div>'; return; }
+    const j = await r.json();
+    await loadScreens();
+    $('sdiff').innerHTML = '<div class="msg">Written: ' + j.written.map(esc).join(', ') + '. Start RTTClient (or BMS) again to see the new layout. To go back: Settings › Files changed by Glass Forge.</div>';
+  };
+};
+$('sexport').onclick = async () => {
+  const r = await post('/api/screens/export', {displays: scD});
+  if (!r.ok) { $('sdiff').innerHTML = '<div class="msg">' + esc(await apiErr(r)) + '</div>'; return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = 'RTTClient.ini'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  $('sdiff').innerHTML = '<div class="msg">RTTClient.ini downloaded. Nothing was written in your BMS folder: copy it into Tools\\RTTRemote yourself when you want it.</div>';
+};
+$('sreset').onclick = () => loadScreens();
+$('hbtn').onclick = () => $('hfile').click();
+$('hfile').onchange = async () => {
+  const f = $('hfile').files[0]; if (!f) return;
+  $('hfile').value = '';
+  const r = await fetch('/api/helios/import', {method: 'POST', body: f});
+  if (!r.ok) { $('hbox').innerHTML = '<div class="msg">' + esc(await apiErr(r)) + '</div>'; return; }
+  scHel = await r.json(); scHel.file = f.name;
+  if (!sc.monitors.length) { // monitors from the profile
+    const n = await (await fetch('/api/screens')).json();
+    sc.monitors = n.monitors || []; sc.monitorSource = n.monitorSource; drawScreensMsg(); drawSList(); drawDesk();
+  }
+  drawHelios();
+};
+function drawHelios() {
+  const p = scHel.profile, ni = scHel.notImported;
+  const rel = (a, b) => { const parts = []; ['x', 'y', 'w', 'h'].forEach(k => { const v = a[k] - b[k]; if (v) parts.push(k + ' ' + (v > 0 ? '+' : '−') + Math.abs(v)); }); return parts; };
+  let h = '<div class="hcard"><div class="row"><b>Helios profile ' + esc(scHel.file) + '</b><span class="grow"></span><button class="small" id="hclose">Close</button></div>';
+  h += '<div class="kv">Found ' + p.monitors.length + ' monitor(s), ' + p.viewports.length + ' RTT viewport(s), ' + p.instruments.length + ' instrument(s).</div>';
+  h += '<div class="kv">Not imported (Helios keeps them): ' + ni.controls + ' control(s) (' + Object.entries(ni.byType).sort((a, b) => b[1] - a[1]).map(([k, v]) => v + ' ' + esc(k)).join(', ') + '), ' + ni.bindings + ' binding(s), ' + ni.images + ' image(s).</div>';
+  const same = sc.monitors.length === p.monitors.length && p.monitors.every((m, i) => !rel(m, sc.monitors[i]).length);
+  if (sc.monitorSource === 'windows' || sc.monitorSource === 'env') h += '<div class="kv" style="color:' + (same ? 'var(--ok)' : 'var(--warn)') + '">' + (same ? 'Its monitors are the ones Windows has.' : 'Its monitors differ from the ones Windows has now: check the positions before you apply them.') + '</div>';
+  h += '<table class="ht"><tr><th>RTT display</th><th>Helios</th><th>RTTClient.ini</th><th>Difference</th></tr>';
+  p.viewports.forEach(v => {
+    const c = scOrig.find(d => d.name === v.display);
+    if (!c) { h += '<tr><td>' + esc(v.name) + '</td><td>' + v.x + ',' + v.y + ' ' + v.w + '×' + v.h + '</td><td colspan="2">not an RTT display Glass Forge knows</td></tr>'; return; }
+    const df = rel(v, c);
+    h += '<tr><td>' + esc(v.display) + ' <span class="kv">(monitor ' + (v.monitor + 1) + ')</span></td><td>' + v.x + ',' + v.y + ' ' + v.w + '×' + v.h + '</td><td>' + c.x + ',' + c.y + ' ' + c.w + '×' + c.h + (c.use ? '' : ' · off') + '</td><td class="' + (df.length ? 'd' : 'same') + '">' + (df.length ? df.join(' · ') + ' px' : 'same') + '</td></tr>';
+  });
+  h += '</table>';
+  if (p.instruments.length) h += '<div class="kv">Helios instruments, not imported yet: ' + p.instruments.map(i => esc(i.type) + ' (monitor ' + (i.monitor + 1) + ')').join(', ') + '.</div>';
+  h += '<div class="row"><button class="primary" id="huse"' + (p.viewports.some(v => v.display) ? '' : ' disabled') + '>Use Helios positions</button><span class="kv" id="hnote">Fills the editor only: nothing is written until you Preview and Apply.</span></div></div>';
+  $('hbox').innerHTML = h;
+  $('hclose').onclick = () => { scHel = null; $('hbox').innerHTML = ''; };
+  $('huse').onclick = () => {
+    const off = [];
+    p.viewports.forEach(v => { const d = scD.find(x => x.name === v.display); if (!d) return; Object.assign(d, {x: v.x, y: v.y, w: v.w, h: v.h, onTop: v.onTop}); if (!d.use) off.push(d.name); });
+    drawSList(); drawDesk(); scChanged();
+    $('hnote').textContent = 'Helios positions are in the editor. Preview, then Apply or Export.' + (off.length ? ' ' + off.join(', ') + ' stay' + (off.length > 1 ? '' : 's') + ' off as in RTTClient.ini: tick Use to show ' + (off.length > 1 ? 'them' : 'it') + '.' : '');
+  };
+}
+window.addEventListener('resize', () => drawDesk());
 
 let inState = null, es = null;
 async function loadInputs() {
@@ -517,22 +1014,276 @@ async function loadInputs() {
   drawBoards(); drawIssues();
   $('hits').innerHTML = '';
   (inState.recent || []).forEach(addHit);
-  if (!es) {
-    es = new EventSource('/api/input/stream');
-    es.onmessage = ev => { const h = JSON.parse(ev.data); addHit(h); onHit(h); };
+  loadAxes();
+  loadVirt();
+  loadFJ();
+  loadKS();
+  startStream();
+}
+// Axes: one bar per axis, as BMS reads it, and the problems seen live.
+let ax = null, axChk = null;
+const AXFULL = 65535;
+const AXDIR = {0: 'Pull the stick fully back and hold', 1: 'Push the stick fully right and hold', 2: 'Push the right rudder pedal fully and hold', 3: 'Throttle to full afterburner and hold', 4: 'Right throttle to full afterburner and hold'};
+async function loadAxes() {
+  ax = await (await fetch('/api/input/axes')).json();
+  drawAxes();
+}
+const axKey = (d, i) => d + '|' + i;
+function axFind(dev, i) { for (const d of (ax && ax.devices) || []) if (d.id === dev) return [d, d.axes[i]]; return []; }
+const bmsVal = a => a.stat.value < 0 ? -1 : (a.invert ? AXFULL - a.stat.value : a.stat.value);
+const pct = v => Math.round(v * 100 / AXFULL);
+function drawAxes() {
+  if (!ax) return;
+  const msg = ax.mapping ? '' : '<div class="kv">axismapping.dat not found: BMS axis names cannot be shown (start BMS once from the Alternative Launcher).</div>';
+  $('axes').innerHTML = msg + (ax.devices.filter(d => !/^vJoy/i.test(d.product || '')).map(d => '<div class="axdev"><b>' + esc(d.label || d.product || 'Unnamed board') + '</b>' +
+    '<div class="kv">' + (d.slot.index < 0 ? 'Not in DeviceSorting.txt' : d.slots && d.slots.length > 1 ? '<span class="w">BMS device ' + d.slots.map(i => i + 1).join(' or ') + ': same model plugged ' + d.slots.length + ' times, BMS cannot tell them apart and may swap them</span>' : 'BMS device ' + (d.slot.index + 1) + (d.slot.byOrder ? ' <span class="kv">(identical boards, told apart by DirectInput instance ' + esc(d.slot.instance) + ')</span>' : '')) + (d.launcher ? ' · Invert read from the Alternative Launcher' : ' · no Alternative Launcher file found: Invert unknown') + '</div>' +
+    (u => u.map(a => axRow(d, a)).join('') + (d.axes.length > u.length ? '<details><summary>' + (d.axes.length - u.length) + ' axis/axes not used by BMS</summary>' + d.axes.filter(a => !a.bms.length).map(a => axRow(d, a)).join('') + '</details>' : ''))(d.axes.filter(a => a.bms.length)) + '</div>').join('') ||
+    '<div class="kv">No axis on the plugged boards.</div>');
+  function axRow(d, a) { return '<div class="ax" data-ax="' + esc(axKey(d.id, a.index)) + '"><span class="an">' + esc(a.name || 'axis ' + (a.index + 1)) + '</span>' +
+      '<span class="ab' + (a.bms.length ? '' : ' none') + '">' + (a.cand ? Object.entries(a.cand).map(([si, ns]) => ns.map(n => esc(ax.names[n])).join(' + ') + ' <span class="kv">(if BMS device ' + (+si + 1) + ')</span>').join(' · ') : a.bms.length ? a.bms.map(n => esc(ax.names[n])).join(' + ') + (a.invert ? ' <span class="kv">(inverted)</span>' : '') : 'not used by BMS') + '</span>' +
+      '<div class="track' + (inState && inState.sim ? ' sim' : '') + '" data-dev="' + esc(d.id) + '" data-i="' + a.index + '"><div class="rng"></div><div class="fill"></div><span class="pct"></span></div><div class="ai"></div></div>'; }
+  ax.devices.forEach(d => d.axes.forEach(a => drawAxis(d, a)));
+  $('axes').querySelectorAll('.track.sim').forEach(t => t.onclick = e => {
+    const r = t.getBoundingClientRect();
+    post('/api/sim', {device: t.dataset.dev, axis: +t.dataset.i, value: Math.round((e.clientX - r.left) / r.width * AXFULL)});
+  });
+  $('axes').querySelectorAll('[data-chk]').forEach(b => b.onclick = () => startChk(b.dataset.chk));
+}
+function axIssues(a) {
+  const s = a.stat, out = [];
+  const lo = a.invert ? AXFULL - s.max : s.min, hi = a.invert ? AXFULL - s.min : s.max;
+  for (const c of s.issues) {
+    if (c === 'noisy') out.push('<span class="w">Noisy: the value shakes by ' + Math.max(1, pct(s.noise)) + ' % without being moved (' + s.noisy + ' times). If nobody touched it, the potentiometer is dirty or worn, or a wire is loose. A deadzone in the Alternative Launcher hides small noise.</span>');
+    if (c === 'no-zero' || c === 'no-full') {
+      const zero = (c === 'no-zero') !== !!a.invert;
+      out.push('<span class="w">Never reaches ' + (zero ? '0 %' : '100 %') + ' (' + (zero ? 'lowest ' + pct(lo) : 'highest ' + pct(hi)) + ' % so far). Move it to the end stop. If it is already there, calibrate the board in Windows (Set up USB game controllers) or adjust the sensor.</span>');
+    }
+    if (c === 'jump') out.push('<span class="e">Sudden jump (' + s.jumps + '×): the value leapt in a few milliseconds, faster than a hand can move it. Typical of a worn track, a bad contact or a loose wire.</span>');
+  }
+  if (axChk && axChk.key === axKey(s.device, s.index)) out.push(axChk.text);
+  else if (a.bms.length && s.value >= 0) out.push('<span><button class="link" data-chk="' + esc(axKey(s.device, s.index)) + '">Check direction</button></span>');
+  return out.join('');
+}
+function drawAxis(d, a) {
+  document.querySelectorAll('[data-ax="' + CSS.escape(axKey(d.id, a.index)) + '"]').forEach(el => drawAxisEl(el, a));
+}
+function drawAxisEl(el, a) {
+  const v = bmsVal(a), t = el.querySelector('.track');
+  if (v >= 0) {
+    const lo = a.invert ? AXFULL - a.stat.max : a.stat.min, hi = a.invert ? AXFULL - a.stat.min : a.stat.max;
+    t.querySelector('.fill').style.width = (v * 100 / AXFULL) + '%';
+    Object.assign(t.querySelector('.rng').style, {left: (lo * 100 / AXFULL) + '%', width: ((hi - lo) * 100 / AXFULL) + '%'});
+    t.querySelector('.pct').textContent = pct(v) + ' %';
+  } else t.querySelector('.pct').textContent = 'move it';
+  const ai = el.querySelector('.ai'), h = axIssues(a);
+  if (ai.innerHTML !== h) { ai.innerHTML = h; ai.querySelectorAll('[data-chk]').forEach(b => b.onclick = () => startChk(b.dataset.chk)); }
+}
+function axisFrame(list) {
+  if (!ax || ($('tab-inputs').hidden && !$('pboards'))) return;
+  for (const s of list) {
+    const [d, a] = axFind(s.device, s.index);
+    if (!a) { clearTimeout(axisFrame.t); axisFrame.t = setTimeout(loadAxes, 500); continue; }
+    a.stat = s;
+    if (axChk && axChk.key === axKey(s.device, s.index)) stepChk(a);
+    drawAxis(d, a);
   }
 }
+// Direction check: the user moves the axis to a known end; BMS should read
+// it as 100 %. Glass Forge only reports; Invert is ticked in the launcher.
+function startChk(key) {
+  const [dev, i] = key.split('|'), [d, a] = axFind(dev, +i);
+  if (!a) return;
+  const slot = a.bms[0], sure = slot in AXDIR;
+  axChk = {key, sure, since: 0, until: Date.now() + 20000, slot,
+    text: '<span class="ok">' + esc(sure ? AXDIR[slot] : 'Move it to its maximum (forward, up or clockwise) and hold') + '…</span>'};
+  drawAxis(d, a);
+  setTimeout(() => { if (axChk && axChk.key === key && !axChk.done) { axChk.text = '<span class="kv">No end stop reached in 20 s: check not finished.</span>'; axChk.done = true; drawAxis(d, a); } }, 20000);
+}
+function stepChk(a) {
+  if (axChk.done) return;
+  const v = pct(bmsVal(a)), end = v >= 85 || v <= 15;
+  if (!end) { axChk.since = 0; return; }
+  if (!axChk.since || Math.abs(v - axChk.at) > 3) { axChk.since = Date.now(); axChk.at = v; return; }
+  if (Date.now() - axChk.since < 800) return;
+  axChk.done = true;
+  const name = ax.names[axChk.slot];
+  if (v >= 85) axChk.text = '<span class="ok">Direction OK: BMS reads ' + v + ' % there.</span>';
+  else if (axChk.sure) axChk.text = '<span class="e">Reversed: BMS reads ' + v + ' % instead of 100 %. ' + esc(name) + ' will act backwards. Tick (or untick) Invert for this axis in the Alternative Launcher.</span>';
+  else axChk.text = '<span class="w">BMS reads ' + v + ' % at the maximum. If ' + esc(name) + ' acts backwards in BMS, tick (or untick) Invert for this axis in the Alternative Launcher.</span>';
+  setTimeout(() => { if (axChk && axChk.done) { const k = axChk.key; axChk = null; const [d, a] = axFind(...k.split('|').map((x, j) => j ? +x : x)); if (a) drawAxis(d, a); } }, 15000);
+}
+setInterval(() => { // an axis held still sends nothing: finish the check here
+  if (!axChk || axChk.done) return;
+  const [dev, i] = axChk.key.split('|'), [d, a] = axFind(dev, +i);
+  if (a) { stepChk(a); drawAxis(d, a); }
+}, 200);
+// Virtual controls (vJoy / keys): import of a Joystick Gremlin profile, rules, live state.
+let vs = null, vIdent = null;
+// Keyboard boards: imported SIOC scripts and PoKeys files.
+let ksOpen = {};
+async function loadKS() {
+  const r = await (await fetch('/api/keysources')).json();
+  const kb = (inState && inState.keyboards) || [];
+  $('kbds').innerHTML = kb.length ? 'Keyboards seen: ' + kb.map(k => esc(k.name) + (k.connected ? '' : ' (unplugged)')).join(' · ') : '';
+  $('ks').innerHTML = (r.sources || []).map(v => {
+    const c = v.counts || {};
+    let h = '<div class="card"><div class="bar"></div><div style="flex:1"><b>' + esc(v.name) + '</b> <span class="kv">' + (v.kind === 'sioc' ? 'SIOC script' : 'PoKeys') + ' · ' + esc(v.file) + ' · ' + (c.ok || 0) + ' input(s) reach a command' + (c.problem ? ', <span style="color:var(--warn)">' + c.problem + ' problem(s)</span>' : '') + '</span>';
+    (v.notes || []).forEach(n => h += '<div class="kv">⚠ ' + esc(n) + '</div>');
+    h += '<details data-ksd="' + v.index + '"' + (ksOpen[v.index] ? ' open' : '') + '><summary>Inputs</summary><table class="fjt"><tr><th>Input</th><th>Key</th><th>Command in your key file</th></tr>' +
+      (v.rows || []).map(x => '<tr><td>' + esc(x.input) + (x.comment ? ' <span class="kv">' + esc(x.comment) + '</span>' : '') + '</td><td>' + esc(x.key || '') + '</td><td>' + (x.callback ? '<code>' + esc(x.callback) + '</code> ' + esc(x.desc || '') : '') + (x.problem ? '<div style="color:var(--warn)">' + esc(x.problem) + '</div>' : '') + '</td></tr>').join('') + '</table></details>';
+    h += '</div><button class="link" data-ksx="' + v.index + '">remove</button></div>';
+    return h;
+  }).join('');
+  $('ks').querySelectorAll('button[data-ksx]').forEach(e => e.onclick = async () => { if (confirm('Remove this file from Glass Forge? (the file on your disk is not touched)')) { await post('/api/keysources/set', {index: +e.dataset.ksx, delete: true}); loadKS(); } });
+  $('ks').querySelectorAll('details[data-ksd]').forEach(e => e.ontoggle = () => ksOpen[e.dataset.ksd] = e.open);
+}
+$('ksimp').onclick = () => $('ksfile').click();
+$('ksfile').onchange = async () => {
+  const fs = [...$('ksfile').files]; $('ksfile').value = '';
+  const errs = [];
+  for (const f of fs) {
+    const r = await fetch('/api/keysources/import?name=' + encodeURIComponent(f.name), {method: 'POST', body: f});
+    if (!r.ok) errs.push(f.name + ': ' + await apiErr(r));
+  }
+  if (errs.length) alert(errs.join('\n'));
+  loadKS();
+};
+// FreeJoy: imported .cfg files, one card per board.
+let fjOpen = {};
+async function loadFJ() {
+  const r = await (await fetch('/api/freejoy')).json();
+  $('fj').innerHTML = (r.configs || []).map(v => {
+    const c = v.config;
+    let h = '<div class="card"><div class="bar"></div><div style="flex:1"><b>' + esc(c ? c.name : v.file) + '</b> <span class="kv">' + esc(v.file) + (c ? ' · firmware ' + esc(c.firmware) + ' · ' + c.buttons.length + ' buttons, ' + c.axes.length + ' axes' : '') + '</span>';
+    if (v.error) h += '<p class="none">' + esc(v.error) + '</p>';
+    h += '<div class="kv">' + (v.board ? 'Board: ' + esc(v.boardName || v.board) + (v.connected ? '' : ' (not plugged in)') : 'Not linked to a board yet: pick it below, or plug it in.') + '</div>';
+    if (v.candidates && v.candidates.length) h += '<div class="row">Board <select data-fjb="' + v.index + '"><option value="">—</option>' + v.candidates.map(o => '<option value="' + esc(o.identity) + '"' + (o.identity === v.board ? ' selected' : '') + '>' + esc(o.name) + ' · ' + esc(o.identity) + '</option>').join('') + '</select></div>';
+    (c && c.warnings || []).forEach(w => h += '<div class="kv">⚠ ' + esc(w) + '</div>');
+    if (c) h += '<details data-fjd="' + v.index + '"' + (fjOpen[v.index] ? ' open' : '') + '><summary>Buttons and axes</summary><table class="fjt"><tr><th>Button</th><th>Wired to</th><th>Type</th></tr>' +
+      c.buttons.map(b => '<tr' + (b.disabled ? ' class="off"' : '') + '><td>' + b.number + '</td><td>' + esc(b.source) + '</td><td>' + esc(b.type) + (b.inverted ? ', inverted' : '') + (b.shift ? ', shift ' + b.shift : '') + (b.disabled ? ', disabled' : '') + '</td></tr>').join('') +
+      c.axes.map(a => '<tr><td>' + esc(a.output) + '</td><td>' + esc(a.source) + '</td><td>axis' + (a.inverted ? ', inverted' : '') + '</td></tr>').join('') + '</table></details>';
+    h += '</div><button class="link" data-fjx="' + v.index + '">remove</button></div>';
+    return h;
+  }).join('');
+  $('fj').querySelectorAll('select[data-fjb]').forEach(e => e.onchange = async () => { await post('/api/freejoy/set', {index: +e.dataset.fjb, board: e.value}); loadFJ(); loadInputsQuiet(); });
+  $('fj').querySelectorAll('button[data-fjx]').forEach(e => e.onclick = async () => { if (confirm('Remove this FreeJoy file from Glass Forge? (the file on your disk is not touched)')) { await post('/api/freejoy/set', {index: +e.dataset.fjx, delete: true}); loadFJ(); loadInputsQuiet(); } });
+  $('fj').querySelectorAll('details[data-fjd]').forEach(e => e.ontoggle = () => fjOpen[e.dataset.fjd] = e.open);
+}
+$('fjimp').onclick = () => $('fjfile').click();
+$('fjfile').onchange = async () => {
+  const fs = [...$('fjfile').files]; $('fjfile').value = '';
+  const errs = [];
+  for (const f of fs) {
+    const r = await fetch('/api/freejoy/import?name=' + encodeURIComponent(f.name), {method: 'POST', body: f});
+    if (!r.ok) errs.push(f.name + ': ' + await apiErr(r));
+  }
+  if (errs.length) alert(errs.join('\n'));
+  loadFJ(); loadInputsQuiet();
+};
+async function loadVirt() {
+  vs = await (await fetch('/api/virtual')).json();
+  drawVirt();
+}
+const vOut = o => o.scan ? 'key ' + o.scan : 'vJoy ' + o.button;
+function vGroups(rules) {
+  const g = new Map();
+  for (const r of rules) {
+    const k = r.board + '|' + r.input + '|' + r.index + '|' + r.kind;
+    if (!g.has(k)) g.set(k, {where: r.where || 'board not plugged', name: r.name, input: r.input, index: r.index, kind: r.kind, rules: []});
+    g.get(k).rules.push(r);
+  }
+  return [...g.values()];
+}
+function vDesc(g) {
+  const r0 = g.rules[0];
+  if (g.kind === 'range') {
+    const up = new Set(), down = new Set(), any = new Set();
+    g.rules.forEach(r => (r.from === 'above' ? up : r.from === 'below' ? down : any).add(vOut(r.out)));
+    const parts = [];
+    if (up.size) parts.push('turned up: ' + [...up].join(', '));
+    if (down.size) parts.push('turned down: ' + [...down].join(', '));
+    if (any.size) parts.push('held in range: ' + [...any].join(', '));
+    return (g.rules.length > 2 ? Math.round(g.rules.length / (up.size && down.size ? 2 : 1)) + ' steps, ' : '') + parts.join(' · ');
+  }
+  if (g.kind === 'tempo') return 'short press: ' + ((r0.short || []).map(vOut).join(', ') || 'nothing') + ' · long press (' + (r0.delayMs / 1000) + ' s): ' + ((r0.long || []).map(vOut).join(', ') || 'nothing');
+  return 'sends ' + g.rules.map(r => vOut(r.out)).join(', ');
+}
+function drawVirt() {
+  if (!vs) return;
+  const st = vs.status || {};
+  let h = '';
+  if (vs.pending) h += drawVPending(vs.pending);
+  const stTxt = !vs.enabled ? 'Off: the rules do not run. Joystick Gremlin (if any) keeps working.' :
+    st.state === 'own' ? 'Running on vJoy device ' + st.device + ' (' + st.buttons + ' buttons). Glass Forge keeps running when you close this page, until you click Stop or Quit.' :
+    (st.error || 'vJoy not available.');
+  h += '<div class="row"><span class="kv">' + esc(stTxt) + '</span><span class="grow"></span>' +
+    (vs.rules.length ? 'vJoy device <select id="vdev">' + Array.from({length: 16}, (_, i) => '<option' + (i + 1 === vs.vjoy ? ' selected' : '') + '>' + (i + 1) + '</option>').join('') + '</select> ' +
+    '<button class="small" id="ven">' + (vs.enabled ? 'Stop' : 'Run the rules') + '</button> <button class="small" id="vclr">Delete all</button>' : '') + '</div>';
+  if (vs.enabled && st.state && st.state !== 'own') h += '<div class="msg">' + esc(st.error || 'vJoy device not available') + '</div>';
+  if (vs.unbound.length) h += '<div class="axdev"><b>vJoy buttons no line of your key file reads</b><div class="kv">The rules press them, but BMS does nothing with them: learn them on the Cockpit page, or check the rule.</div>' +
+    vs.unbound.map(u => '<div>vJoy ' + u.button + ' (BMS ' + u.bms + '): ' + esc(u.rules.join(', ')) + '</div>').join('') + '</div>';
+  else if (vs.rules.length && !vs.vjoyInSorting) h += '<div class="kv">vJoy is not in DeviceSorting.txt yet: start BMS once with vJoy on, to check the key file against the rules.</div>';
+  if (vs.rules.length) {
+    h += '<div class="kv">' + vs.rules.length + ' rules' + (vs.source ? ' imported from ' + esc(vs.source) : '') + '</div>';
+    for (const g of vGroups(vs.rules)) {
+      const on = g.rules.some(r => r.active);
+      h += '<div class="vrow"><span class="vdot' + (on ? ' on' : '') + '"></span><span>' + esc(g.where) + ' · ' + g.input + ' ' + (g.index + 1) + '</span><span>' + esc(g.name || '') + '</span><span class="kv">' + esc(vDesc(g)) + (g.rules[0].note ? ' (' + esc(g.rules[0].note) + ')' : '') + '</span><button class="link" data-vdel="' + esc(g.rules.map(r => r.id).join(',')) + '">Delete</button></div>';
+    }
+  } else if (!vs.pending) h += '<div class="kv">No virtual control. If you use Joystick Gremlin, import its profile: Glass Forge shows its rules on your boards and can run them instead of Gremlin.</div>';
+  $('virt').innerHTML = h;
+  if ($('ven')) $('ven').onclick = async () => { await post('/api/virtual/set', {enabled: !vs.enabled}); loadVirt(); };
+  if ($('vdev')) $('vdev').onchange = async () => { await post('/api/virtual/set', {vjoy: +$('vdev').value}); loadVirt(); };
+  if ($('vclr')) $('vclr').onclick = async () => { if (confirm('Delete every virtual control?')) { await post('/api/virtual/set', {clear: true}); loadVirt(); } };
+  $('virt').querySelectorAll('[data-vdel]').forEach(b => b.onclick = async () => { await post('/api/virtual/set', {delete: b.dataset.vdel.split(',')}); loadVirt(); });
+  $('virt').querySelectorAll('[data-vsel]').forEach(sel => sel.onchange = async () => { await post('/api/virtual/assign', {guid: sel.dataset.vsel, board: sel.value}); loadVirt(); });
+  $('virt').querySelectorAll('[data-vid]').forEach(b => b.onclick = () => { vIdent = b.dataset.vid; drawVirt(); });
+  if ($('vapply')) $('vapply').onclick = async () => { const r = await post('/api/virtual/apply'); if (!r.ok) { alert(await apiErr(r)); return; } loadVirt(); };
+  if ($('vcancel')) $('vcancel').onclick = async () => { vIdent = null; await post('/api/virtual/cancel'); loadVirt(); };
+}
+function drawVPending(p) {
+  const im = p.import;
+  let h = '<div class="axdev"><b>Joystick Gremlin profile ' + esc(p.file || '') + '</b><div class="kv">' + im.rules.length + ' rules on ' + im.devices.length + ' devices. Say which board each device is: pick it, or click Identify and press any button on it. Nothing runs until you click Run the rules.</div><div class="vmap">';
+  for (const d of im.devices) {
+    const cur = p.assign[d.guid] || '';
+    h += '<span><b>' + esc(d.label || d.name) + '</b> <span class="kv">' + esc(d.name) + '</span></span><span class="kv">' + d.rules + ' rules</span>' +
+      '<select data-vsel="' + esc(d.guid) + '"><option value=""' + (cur ? '' : ' selected') + '>— which board? —</option><option value="-"' + (cur === '-' ? ' selected' : '') + '>Skip this device</option>' +
+      vs.boards.map(b => '<option value="' + esc(b.identity) + '"' + (cur === b.identity ? ' selected' : '') + '>' + esc((b.label ? b.label + ' — ' : '') + b.product + (b.connected ? '' : ' (not plugged)')) + '</option>').join('') + '</select>' +
+      (vIdent === d.guid ? '<span class="ok">Press a button on it…</span>' : '<button class="link" data-vid="' + esc(d.guid) + '">Identify</button>');
+  }
+  h += '</div>';
+  if (im.skipped.length) h += '<div class="kv">Not carried over: ' + esc(im.skipped.join('; ')) + '</div>';
+  h += '<div class="row"><button class="primary" id="vapply">Save the rules</button><button class="small" id="vcancel">Cancel</button></div></div>';
+  return h;
+}
+function virtHit(h) { // Identify: the next press names the board
+  if (!vIdent || h.kind !== 'button' || h.value !== 1 || !vs) return;
+  const b = vs.boards.find(b => b.id === h.device);
+  if (!b) return;
+  const g = vIdent; vIdent = null;
+  post('/api/virtual/assign', {guid: g, board: b.identity}).then(loadVirt);
+}
+$('vimp').onclick = () => $('vfile').click();
+$('vfile').onchange = async () => {
+  const f = $('vfile').files[0]; if (!f) return;
+  $('vfile').value = '';
+  const r = await fetch('/api/virtual/import?name=' + encodeURIComponent(f.name), {method: 'POST', body: f});
+  if (!r.ok) { alert(await apiErr(r)); return; }
+  loadVirt();
+};
+setInterval(() => { if (vs && vs.enabled && !$('tab-inputs').hidden) loadVirt(); }, 700);
+$('axreset').onclick = async () => { await post('/api/input/axes/reset'); axChk = null; loadAxes(); };
 function drawBoards() {
   const bpd = inState.buttonsPerDevice;
   $('boards').innerHTML = (inState.devices || []).map(d => {
     const n = Math.max(d.buttons, 16), cells = [];
-    for (let i = 0; i < n; i++) cells.push('<i data-b="' + i + '" class="' + (d.pressed.includes(i) ? 'on ' : '') + (i >= bpd ? 'out' : '') + '"></i>');
+    for (let i = 0; i < n; i++) cells.push('<i data-b="' + i + '" title="button ' + (i + 1) + (d.pins && d.pins[i] ? ' — ' + esc(d.pins[i]) : '') + '" class="' + (d.pressed.includes(i) ? 'on ' : '') + (i >= bpd ? 'out' : '') + '"></i>');
     const where = d.slot.index < 0 ? 'Not in DeviceSorting.txt: start BMS once with it plugged in' :
-      'BMS device ' + (d.slot.index + 1) + ' · buttons ' + d.first + '–' + (d.first + bpd - 1) + (d.slot.ambiguous ? ' · identical boards: order not guaranteed' : '');
+      'BMS device ' + (d.slot.index + 1) + ' · buttons ' + d.first + '–' + (d.first + bpd - 1) + (d.slot.ambiguous ? ' · identical boards: order not guaranteed' : d.slot.byOrder ? ' · identical boards, told apart by DirectInput instance ' + d.slot.instance : '');
     return '<div class="board' + (d.connected ? '' : ' off') + '" id="b-' + esc(d.id) + '"><b><span class="dot"></span>' + esc(d.product || 'Unnamed board') + '</b>' +
       '<input value="' + esc(d.label) + '" placeholder="Name this board (e.g. Left console)" data-id="' + esc(d.identity) + '">' +
       '<div class="kv">' + esc(where) + '</div><div class="kv">' + d.vid.toString(16).toUpperCase().padStart(4, '0') + ':' + d.pid.toString(16).toUpperCase().padStart(4, '0') +
       ' · ' + (d.serial ? 'serial ' + esc(d.serial) : 'no serial number (recognised by its USB port)') + ' · ' + d.buttons + ' buttons' + (d.hats ? ', ' + d.hats + ' hat(s)' : '') + '</div>' +
+      (d.freejoy ? '<div class="kv">FreeJoy file ' + esc(d.freejoy) + ': hover a button to see its pin.</div>' : '') +
       '<div class="grid">' + cells.join('') + '</div></div>';
   }).join('') || '<div class="kv">No controller found.</div>';
   $('boards').querySelectorAll('input').forEach(i => i.onchange = () => post('/api/input/label', {identity: i.dataset.id, label: i.value}));
@@ -543,11 +1294,11 @@ function drawIssues() {
   $('issues').innerHTML = (inState.issues || []).map(i => '<div class="card warning"><div class="bar"></div><div><b>' + esc(i.title) + (i.count > 1 ? ' (' + i.count + '×)' : '') + '</b><p>' + esc(i.detail) + '</p></div></div>').join('');
 }
 function addHit(h) {
-  if (h.kind !== 'button' && h.kind !== 'hat') { return; }
-  const what = h.kind === 'hat' ? 'hat ' + (h.index + 1) + ' → ' + (h.value < 0 ? 'centre' : Math.round(h.value / 100) + '°') :
-    'button ' + (h.index + 1) + (h.value ? ' pressed' : ' released');
+  if (h.kind !== 'button' && h.kind !== 'hat' && h.kind !== 'key') { return; }
+  const what = h.kind === 'key' ? 'key <b>' + esc(h.key) + '</b>' + (h.pin ? ' · <span class="pin">' + esc(h.pin) + '</span>' : '') : h.kind === 'hat' ? 'hat ' + (h.index + 1) + ' → ' + (h.value < 0 ? 'centre' : Math.round(h.value / 100) + '°') :
+    'button ' + (h.index + 1) + (h.value ? ' pressed' : ' released') + (h.pin ? ' · <span class="pin">' + esc(h.pin) + '</span>' : '');
   const cmds = h.commands.length ? h.commands.map(c => '<code>' + esc(c.callback) + '</code>' + (c.shifted ? ' (shifted)' : '') + (c.desc ? ' — ' + esc(c.desc) : '') + ' <span class="t">line ' + c.line + '</span>').join('<br>') :
-    (h.bms < 0 ? '' : h.value ? '<span class="none">No command in the key file for this press.</span>' : '<span class="kv">Nothing on release (normal for a push button; a latching switch needs a release command).</span>');
+    (h.bms < 0 || h.kind === 'key' ? '' : h.value ? '<span class="none">No command in the key file for this press.</span>' : '<span class="kv">Nothing on release (normal for a push button; a latching switch needs a release command).</span>');
   const el = document.createElement('div');
   el.className = 'hit flash';
   el.innerHTML = '<span class="t">' + new Date(h.time).toLocaleTimeString() + '</span><div><b>' + esc(h.deviceName) + '</b> · ' + what +
@@ -559,6 +1310,7 @@ let issueTimer = null;
 function onHit(h) {
   const cell = document.querySelector('#b-' + CSS.escape(h.device) + ' i[data-b="' + h.index + '"]');
   if (h.kind === 'button' && cell) cell.classList.toggle('on', h.value === 1);
+  if (h.kind === 'connect' || h.kind === 'disconnect') setTimeout(loadAxes, 400);
   if (h.kind === 'connect' || h.kind === 'disconnect' || h.note) { clearTimeout(issueTimer); issueTimer = setTimeout(loadInputsQuiet, 300); }
   else { clearTimeout(issueTimer); issueTimer = setTimeout(loadInputsQuiet, 1500); }
 }
@@ -570,22 +1322,33 @@ async function loadInputsQuiet() {
 $('inclear').onclick = async () => { await post('/api/input/clear'); $('hits').innerHTML = ''; loadInputsQuiet(); };
 $('key').onchange = () => load($('key').value);
 $('setdir').onclick = async () => { await post('/api/bmsdir', {dir: $('dir').value}); load(''); };
-$('help').onclick = () => window.open('/manual/', '_blank');
+// Help menu: manual, Ko-fi, Discord, About.
+const helpMenu = on => { $('helpmenu').hidden = !on; $('help').setAttribute('aria-expanded', on ? 'true' : 'false'); };
+$('help').onclick = e => { e.stopPropagation(); helpMenu($('helpmenu').hidden); };
+document.addEventListener('click', e => { if (!$('helpmenu').hidden && !e.target.closest('.menuwrap')) helpMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { helpMenu(false); $('about').hidden = true; } });
+$('helpmenu').querySelectorAll('a').forEach(a => a.addEventListener('click', () => helpMenu(false)));
+$('mmanual').onclick = () => { helpMenu(false); window.open(/^fr/i.test(navigator.language || '') ? '/manual/fr/' : '/manual/', '_blank'); };
+$('mabout').onclick = () => { helpMenu(false); $('aboutver').textContent = $('ver').textContent + ' · GPL-3.0'; $('about').hidden = false; };
+$('aboutclose').onclick = () => $('about').hidden = true;
+$('about').onclick = e => { if (e.target === $('about')) $('about').hidden = true; };
 const drawer = on => { $('drawer').classList.toggle('open', on); $('shade').classList.toggle('open', on); if (on) loadBackups(); };
 async function loadBackups(list) {
   const b = list || await (await fetch('/api/backups')).json();
   $('bkl').innerHTML = b.length ? b.map(e => '<div class="row" style="justify-content:space-between;border-bottom:1px solid #1d242b;padding:3px 0"><span>' + esc(new Date(e.time).toLocaleString()) + ' · ' + esc(e.target.split(/[\\/]/).pop()) + ' · ' + esc(e.reason) + (e.restored ? ' (restored)' : '') + '</span>' +
     (e.restored ? '' : '<button class="link" data-bk="' + esc(e.id) + '">' + (e.existed ? 'Restore' : 'Remove') + '</button>') + '</div>').join('') : '<div class="kv">Nothing changed yet.</div>';
-  $('bkl').querySelectorAll('[data-bk]').forEach(x => x.onclick = async () => { const r = await post('/api/backups', {action: 'restore', id: x.dataset.bk}); loadBackups(await r.json()); });
+  $('bkl').querySelectorAll('[data-bk]').forEach(x => x.onclick = async () => { const r = await post('/api/backups', {action: 'restore', id: x.dataset.bk}); loadBackups(await r.json()); scStale(); });
 }
 $('gear').onclick = () => { drawer(true); loadState(); };
 $('close').onclick = () => drawer(false);
 $('shade').onclick = () => drawer(false);
 $('phist').ontoggle = () => { if ($('phist').open) loadHistory(); };
 $('auto').onchange = () => post('/api/settings', {autoUpdate: $('auto').checked});
+$('usebrowser').onchange = () => post('/api/settings', {useBrowser: $('usebrowser').checked});
+$('withwin').onchange = async () => { const r = await post('/api/settings', {withWindows: $('withwin').checked}); if (!r.ok) { alert(await apiErr(r)); $('withwin').checked = !$('withwin').checked; } };
 $('dbg').onchange = () => post('/api/settings', {debugLog: $('dbg').checked});
 $('dreport').onclick = () => { location.href = '/api/debug/report'; };
-$('undoall').onclick = async () => { if (!confirm('Put back every file Glass Forge changed, as it was before? Glass Forge.key is removed.')) return; const r = await post('/api/backups', {action: 'undoall'}); if (!r.ok) alert(await apiErr(r)); else loadBackups(await r.json()); };
+$('undoall').onclick = async () => { if (!confirm('Put back every file Glass Forge changed, as it was before? Glass Forge.key is removed; RTTClient.ini and Falcon BMS User.cfg go back to what they were.')) return; const r = await post('/api/backups', {action: 'undoall'}); if (!r.ok) alert(await apiErr(r)); else { loadBackups(await r.json()); scStale(); } };
 $('dopen').onclick = () => post('/api/debug/open');
 $('check').onclick = async () => { $('ustate').textContent = 'Checking…'; await fetch('/api/update/check'); await loadState(); };
 $('pmove').onclick = async () => {
@@ -610,7 +1373,8 @@ $('quit').onclick = async () => {
 };
 setInterval(() => fetch('/api/ping', {method: 'POST'}).catch(() => {}), 5000);
 setInterval(async () => { if (state && ['checking', 'downloading'].includes(state.update.state)) { await loadState(); } }, 1500);
-loadState().then(() => load('')).then(() => loadCockpit());
+loadState().then(() => load('')).then(() => loadCockpit()).then(() => loadModules());
+startStream();
 setTimeout(loadState, 6000); // result of the check made at start
 </script>
 </body>

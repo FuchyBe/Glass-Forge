@@ -40,7 +40,12 @@ type Line struct {
 	Dir     int  // POV direction field (0..7), DX lines: 0
 
 	// Keyboard only
-	KeyCode string
+	KeyCode   string
+	Scan      uint16 // DirectInput scan code (DIK), 0 when unbound or unparsable
+	Mods      int    // BMS modifier bits: 1 Shift, 2 Ctrl, 4 Alt
+	ComboScan uint16 // second key of a two-stroke combo, 0 = none
+	ComboMods int    // modifiers of the combo key
+	Bound     bool   // true when the line has a usable scan code
 }
 
 // File is a parsed key file.
@@ -117,8 +122,37 @@ func ParseLine(no int, raw string) Line {
 	if len(f) >= 4 {
 		l.Kind = Key
 		l.KeyCode = f[3]
+		l.Scan = parseScan(f[3])
+		l.Bound = l.Scan != 0
+		if len(f) >= 5 {
+			l.Mods = parseInt(f[4])
+		}
+		if len(f) >= 6 {
+			l.ComboScan = parseScan(f[5])
+		}
+		if len(f) >= 7 {
+			l.ComboMods = parseInt(f[6])
+		}
 	}
 	return l
+}
+
+// parseScan reads a scan code field ("0x1E", "0X2B", "30"). 0xFFFFFFFF
+// (unbound), 0 and anything that does not fit a uint16 give 0.
+func parseScan(s string) uint16 {
+	v, err := strconv.ParseUint(s, 0, 64)
+	if err != nil || v == 0 || v > 0xFFFF {
+		return 0
+	}
+	return uint16(v)
+}
+
+func parseInt(s string) int {
+	v, err := strconv.ParseInt(s, 0, 32)
+	if err != nil {
+		return 0
+	}
+	return int(v)
 }
 
 func isInvoke(s string) bool { return s == "-1" || s == "-2" || s == "-4" || s == "8" }
@@ -128,6 +162,23 @@ func (k *File) DXLines() []Line {
 	var out []Line
 	for _, l := range k.Lines {
 		if l.Kind == DX {
+			out = append(out, l)
+		}
+	}
+	return out
+}
+
+// KeyLines returns the bound keyboard lines whose key is scan with exactly
+// the modifiers mods (BMS bits: 1 Shift, 2 Ctrl, 4 Alt) and no combo key.
+// Lines of third-party references (SimDoNothing) are included; the caller
+// filters them.
+func (k *File) KeyLines(scan uint16, mods int) []Line {
+	var out []Line
+	if scan == 0 {
+		return nil
+	}
+	for _, l := range k.Lines {
+		if l.Kind == Key && l.Bound && l.Scan == scan && l.Mods == mods && l.ComboScan == 0 {
 			out = append(out, l)
 		}
 	}

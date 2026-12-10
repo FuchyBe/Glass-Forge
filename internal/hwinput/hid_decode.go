@@ -126,3 +126,40 @@ func axisMoved(last, value int) bool {
 	}
 	return d > AxisThreshold || value == 0 || value == AxisMax
 }
+
+// AxisSlotNames are the DirectInput axis names, by slot.
+var AxisSlotNames = [...]string{"X", "Y", "Z", "Rx", "Ry", "Rz", "Slider 0", "Slider 1"}
+
+// DIAxisSlots maps HID axis usages (sorted, page 0x01) to DirectInput slots:
+// X..Rz (0x30..0x35) keep their place, Slider, Dial and Wheel (0x36..0x38)
+// fill Slider 0 then Slider 1, the rest is -1.
+func DIAxisSlots(usages []uint16) []int {
+	out := make([]int, len(usages))
+	sl := 0
+	for i, u := range usages {
+		switch {
+		case u >= 0x30 && u <= 0x35:
+			out[i] = int(u - 0x30)
+		case u >= 0x36 && u <= 0x38 && sl < 2:
+			out[i] = 6 + sl
+			sl++
+		default:
+			out[i] = -1
+		}
+	}
+	return out
+}
+
+// AxisSlot returns the DirectInput slot of axis i of d.
+func (d Device) AxisSlot(i int) int {
+	if d.AxisSlots == nil {
+		if i < 8 {
+			return i
+		}
+		return -1
+	}
+	if i < 0 || i >= len(d.AxisSlots) {
+		return -1
+	}
+	return d.AxisSlots[i]
+}

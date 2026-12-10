@@ -1,0 +1,106 @@
+# Glass Forge — plan
+
+Glass Forge est gratuit à vie (Fabian, 03/12/2026). Objectif final (Fabian,
+04/12/2026) : une solution autonome, **BMS + Glass Forge** et rien d'autre
+au démarrage. Glass Forge remplace Gremlin, Helios, MFD Extractor, le client
+RTT local (affichage direct depuis la mémoire partagée de BMS), F4ToSerial,
+BMSAIT, F4ToPokeys, SIOC/LO-IOCP/FAST, DEDuino et les configurateurs de
+cartes. Pilotes : des pilotes externes sont acceptables, les nôtres sont
+préférés ; la voie retenue est le **firmware Glass Forge** (cartes vues
+comme manettes standard : aucun pilote ; crans de potentiomètre, appuis
+longs et sorties gérés dans la carte), avec vJoy en secours pour le
+matériel du commerce non reflashable. Un pilote signé maison (certificat
+EV payant chaque année) n'est envisagé qu'en dernier recours. Alternative Launcher : **option avec ou sans**, au choix du builder (Fabian,
+04/12/2026). Avec : Glass Forge lit ses fichiers et n'y écrit jamais. Sans :
+Glass Forge gère lui-même les axes (`axismapping.dat`), le choix du .key,
+les réglages de `Falcon BMS User.cfg` et le lancement de BMS, toujours par
+Apply et `internal/safewrite`. Par défaut « avec » dès que des fichiers du
+launcher sont présents ; passer à « sans » se fait explicitement. Les testeurs gardent leurs outils actuels tant
+que Glass Forge ne fait pas mieux.
+
+## Publié
+
+- alpha.4 : planche F-16, apprentissage des interrupteurs, `Glass Forge.key`.
+- alpha.5 : page Screens (RTT, import Helios en lecture).
+- alpha.6 : axes en direct dans Inputs, diagnostic (bruit, course, sauts,
+  sens), lecture seule.
+
+## Phase 1 — Entrées
+
+- **alpha.7** (branche `etape-6`, prête dans le code, à tester sur un PC avec
+  vJoy) : contrôles virtuels.
+  - Import d'un profil Joystick Gremlin, avec la correspondance des cartes
+    (automatique par nom, ou Identify en appuyant sur un bouton).
+  - Règles sur vJoy et clavier ; contrôle du .key (sorties vJoy que BMS ne
+    lit pas) ; suppression des règles obsolètes.
+  - En attente : fichiers du pit d'un testeur en configuration « jeu »
+    (hubs branchés), pour vérifier la numérotation des axes Gremlin.
+- **alpha.7.x** : rotacteur déjà en position au début de l'apprentissage.
+  On ne devine jamais parmi les boutons tenus (plusieurs rotacteurs peuvent
+  l'être) : l'utilisateur tourne d'un cran ; le bouton relâché sur la même
+  carte au même instant que le nouveau bouton enfoncé est la position de
+  départ. Les boutons déjà appris ou mappés sont écartés ; plus tard, les
+  groupes « radio buttons » de FreeJoy confirment.
+- **alpha.8 — cartes FreeJoy, lecture seule** : lire la config de chaque
+  carte FreeJoy, afficher sur la planche la broche et le type de chaque
+  interrupteur (« broche B12 de SNSR, ON/OFF, inversé »), sauvegarder les
+  configs dans le profil. *Fait (04/12/2026)* : par import des fichiers
+  `.cfg` du configurateur. La lecture directe sur la carte (rapports HID
+  CONFIG_IN) est écartée pour l'instant : le firmware coupe les boutons
+  2 s à chaque lecture (gênant en vol) et la structure binaire change
+  selon la version du firmware.
+- **Ensuite** :
+  - FreeJoy : recopier une config sur une carte de remplacement, puis
+    modifier la config depuis Glass Forge (Apply, sauvegarde, retour arrière).
+    Le firmware reste à l'outil officiel.
+  - Encodeurs clavier (I-PAC, X-keys) : détection, conseil du mode manette,
+    puis apprentissage clavier.
+  - Démarrage automatique (avec Windows ou avec BMS), pour que les contrôles
+    virtuels tournent sans y penser.
+  - Planche F-15C.
+
+## Organisation en modules (Fabian, 04/12/2026, après remarque d'un testeur)
+
+Un seul Glass Forge (un moteur, un profil, un propriétaire par fichier), mais
+présenté en modules pour ne pas effrayer :
+- **Écran d'accueil « What do you want to do? »** : une tuile par module
+  (Inputs & cockpit, Axes, Virtual controls, FreeJoy, Screens & instruments,
+  Outputs). On n'active que ce qu'on utilise ; Inputs est toujours là. Les
+  onglets suivent les modules actifs ; Settings permet d'en ajouter.
+- **Même manière de faire partout** : à gauche ce qu'on a, au centre
+  l'image, à droite le détail ; Learn ou Import, Preview, Apply.
+- **Tâche de fond seulement si nécessaire** : les modules « en vol »
+  (virtual controls, écrans et instruments, panneaux tactiles, sorties)
+  demandent que Glass Forge tourne pendant le vol (icône près de l'horloge,
+  démarrage avec Windows ou avec BMS, au choix). Les modules de réglage
+  (apprentissage, key file, troubleshoot, FreeJoy) n'en ont pas besoin : BMS
+  lit les cartes lui-même, on ferme Glass Forge après.
+
+## Phase 2 — Écrans
+
+- Éditeur multi-écrans, RTT (Glass Forge seul propriétaire de
+  `RTTClient.ini`), RWR détachable repris de Glass.
+- Instruments vectoriels (option « skin BMS »), panneaux tactiles :
+  remplacement de Helios.
+- Planche F-15C sur un 17" 1280 × 1024 (VSD, MPCD, TEWS, ADI, HSI, jauges…) :
+  **reportée, plus tard en option** (Fabian, 06/12/2026). Ne plus
+  l'annoncer aux testeurs. Maquette gardée :
+  https://claude.ai/artifact/9MWXhbPiXHnDr2XVk9Z6VB
+- Option tactile : fenêtre native WS_EX_NOACTIVATE (BMS garde le focus),
+  un toucher envoie un bouton vJoy ou une touche ; BMS en fenêtre sans
+  bordure ; option pour remettre le curseur en place.
+
+## Phase 3 — Sorties
+
+- Jauges X27.168, voyants MAX7219, DED et CMDS sur OLED SSD1322, firmware
+  fourni et flashé par l'appli.
+- Import d'un profil F4ToSerial (broches, courbes de jauges) et des configs
+  BMSAIT : on garde le câblage, on reflashe.
+- Compatibilité avec le matériel DEDuino (projet archivé en 2023, même écran
+  SSD1322).
+
+## Licence
+
+GPL-3.0 (Fabian, 03/12/2026) : on peut reprendre du code GPL (FreeJoy,
+DEDuino, BMSAIT…) en citant sa source ; tout le code de Glass Forge reste
+ouvert.

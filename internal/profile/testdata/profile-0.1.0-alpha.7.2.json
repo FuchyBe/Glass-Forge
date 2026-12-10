@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "savedBy": "0.1.0-alpha.7.2",
+  "savedOn": "vm",
+  "savedAt": "2026-12-04T18:21:30.059354286Z",
+  "ignored": [
+    {
+      "keyFile": "BMS - Auto.key",
+      "code": "switch-toggle",
+      "title": "Safety Lever — toggle command on a button",
+      "at": "2026-12-02T14:07:59Z"
+    }
+  ],
+  "boards": [
+    {
+      "identity": "0483:5765/port/7\u00261A2B3C\u00260\u00260000",
+      "vid": 1155,
+      "pid": 22373,
+      "product": "STM32Card_11",
+      "buttons": 128,
+      "firstSeen": "2026-12-03T10:00:00Z",
+      "lastSeen": "2026-12-03T10:00:00Z"
+    }
+  ],
+  "learned": [
+    {
+      "family": "GEAR: PARKING BRAKE Switch",
+      "at": "2026-12-02T15:39:00Z",
+      "bindings": [
+        {
+          "position": "ON",
+          "callback": "SimParkingBrakeUp",
+          "bms": 572,
+          "board": "4098:BE68/sn/65860002B476332163E65052",
+          "button": 60
+        },
+        {
+          "position": "ANTI SKID",
+          "callback": "SimParkingBrakeMid",
+          "bms": 572,
+          "release": true,
+          "board": "4098:BE68/sn/65860002B476332163E65052",
+          "button": 60
+        }
+      ]
+    }
+  ],
+  "baseKey": "BMS - Auto.key",
+  "virtual": {
+    "enabled": false,
+    "vjoy": 1,
+    "rules": [
+      {
+        "id": "r1",
+        "name": "HMCS",
+        "kind": "range",
+        "board": "0483:5765/port/7\u00261A2B3C\u00260\u00260000",
+        "input": "axis",
+        "index": 2,
+        "lo": 0.85,
+        "hi": 1,
+        "out": {}
+      }
+    ],
+    "source": "gremlin.xml"
+  }
+}
