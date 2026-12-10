@@ -1,6 +1,7 @@
 // Package bmsdata reads Falcon BMS live data from its shared memory (read
-// only) for the screens of Glass Forge: for now the RWR (threat contacts,
-// RWR power and the RWR/CMDS lights).
+// only) for the screens of Glass Forge: the RWR (threat contacts, RWR power
+// and the RWR/CMDS lights) and the instruments (Flight: engine, fuel,
+// attitude, HSI, air data).
 //
 // Adapted from BMS Glass (FuchyBe/BMS-CPD) internal/bms: shared memory open
 // (source_windows.go), FlightData/FlightData2 offsets (layout.go), the RWR
@@ -35,8 +36,9 @@ type RWR struct {
 
 // Snapshot is one reading of BMS.
 type Snapshot struct {
-	Running bool // BMS shared memory found and alive (changed in the last 3 s)
-	RWR     RWR  // zero (power off, no contact) when Running is false
+	Running bool   // BMS shared memory found and alive (changed in the last 3 s)
+	RWR     RWR    // zero (power off, no contact) when Running is false
+	Flight  Flight // instruments; zero when Running is false
 	Time    time.Time
 }
 
