@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="../img/icon.svg" type="image/svg+xml">
-<title>Glass Forge 0.1.0-alpha.13 - Manuel utilisateur</title>
+<title>Glass Forge 0.1.0-alpha.14 - Manuel utilisateur</title>
 <style>
 :root{--navy:#12202e;--ink:#1d2730;--dim:#5b6770;--line:#d5dce2;--soft:#f3f6f8;--blue:#2e7dd1;--amber:#c97f0a;--red:#cc3b3b;--green:#1c8a58}
 @page{size:A4;margin:16mm 15mm 18mm}
@@ -86,7 +86,7 @@ table.tests td:last-child{width:60px}
 <div class="cover">
   <h1 style="display:flex;align-items:center;gap:14px"><img src="../img/icon.svg" alt="" width="54" height="54" style="border-radius:12px">GLASS FORGE</h1>
   <p style="font-style:italic;color:#8a96a0;margin:4px 0 10px">One Forge to map them all, one Forge to find them, one Forge to light them all and in the cockpit bind them.</p>
-  <p>Manuel utilisateur - version 0.1.0-alpha.13</p>
+  <p>Manuel utilisateur - version 0.1.0-alpha.14</p>
   <p>Voyez votre cockpit de F-16 ou de F-15C, apprenez vos interrupteurs sur les vraies cartes, placez vos écrans RTT, dépannez votre key file Falcon BMS.</p>
   <span class="tag">Famille BMS Glass - Fuchs-Be - gratuit, Windows</span>
   <p class="support">Aide, bugs, idées : <a href="https://discord.gg/DM8kzF3gJE">Rejoindre le Discord (aide, bugs, idées)</a> &middot; Glass Forge est gratuit à vie : <a href="https://ko-fi.com/fabianfuchs">Soutenir le projet (Ko-fi)</a></p>
@@ -433,6 +433,16 @@ table.tests td:last-child{width:60px}
 <figcaption><b>Figure 9.</b> De votre key file à BMS. Glass Forge.key est une copie avec vos interrupteurs appris ; BMS ne l'utilise que si vous le choisissez.</figcaption>
 </figure>
 <div class="tip"><b>Annuler.</b> <b>Settings &rsaquo; Files changed by Glass Forge</b> liste chaque fichier écrit par Glass Forge, avec <b>Restore</b> (ou <b>Remove</b> quand le fichier n'existait pas avant) et <b>Undo everything Glass Forge did</b>. Voir section 11.</div>
+
+<h3>Les touches de BMS Glass dans Glass Forge.key (alpha.14)</h3>
+<p>Glass Forge est maintenant la seule appli qui écrit les attributions de touches. BMS Glass (CPD, Eagle PAD, RWR) envoie à BMS les touches qu'il <b>lit</b> dans le key file que BMS utilise ; quand Glass Forge est installé sur le PC, ses boutons <b>Attribuer</b> et <b>Harmoniser</b> sont grisés. Glass Forge donne donc une touche clavier à chaque commande que BMS Glass envoie :</p>
+<ol class="steps">
+  <li>Lancez BMS Glass sur ce PC. Dans Glass Forge, page <b>Cockpit</b>, bloc <b>BMS Glass commands</b>, cliquez <span class="btn">Read the commands of BMS Glass</span> (adresse du réglage de la <b>fenêtre BMS Glass</b>, <code>http://localhost:8740/</code> par défaut). Les nombres (F-16, F-15C) et la date s'affichent ; Glass Forge garde la liste, BMS Glass peut ensuite être fermé.</li>
+  <li><span class="btn">Preview Glass Forge.key</span> : les commandes de BMS Glass sans touche clavier reçoivent une combinaison libre (Ctrl+Alt+Shift d'abord, jamais une touche déjà prise par une autre commande), listées comme « Ctrl+Alt+Shift+F3 — SimICPTILS ». Vos interrupteurs appris passent en premier.</li>
+  <li>Si votre key file a son jumeau F-15C (<code>&lt;nom&gt;-F15ABCD.key</code>), Glass Forge construit aussi <b>Glass Forge-F15ABCD.key</b> à partir de lui, avec la <b>même touche</b> pour une commande commune aux deux avions. Sans jumeau, la Preview le dit et seul Glass Forge.key est écrit.</li>
+  <li><b>Apply</b> écrit les deux fichiers (chacun copié avant). Choisissez <b>Glass Forge</b> dans BMS (Setup &rsaquo; Controllers) : BMS Glass y trouve alors toutes ses touches.</li>
+</ol>
+<p>Troubleshoot liste les commandes de BMS Glass qui n'ont pas de touche dans le key file utilisé par BMS (et son jumeau), avec le conseil d'utiliser Glass Forge.key.</p>
 
 <h2 id="screens" class="pb"><span class="n">6</span>Les pages Screens et Instruments</h2>
 <p><b>Screens</b> place les <b>écrans RTT</b> de BMS (les MFD, HUD, PFL, DED, RWR et HMS que BMS peut afficher dans leurs propres fenêtres) sur vos moniteurs. Elle dessine votre bureau Windows à l'échelle, montre où <code>RTTClient.ini</code> place chaque écran, et vous laisse les déplacer à la souris. Le résultat est écrit dans <code>Tools\RTTRemote\RTTClient.ini</code>, le fichier que lit le client RTT de BMS, et seulement quand vous cliquez sur <b>Apply</b>.</p>
@@ -1000,7 +1010,7 @@ table.tests td:last-child{width:60px}
 <p>Ayez <code>Glass-Forge.exe</code> dans un dossier de votre choix. BMS peut rester fermé.</p>
 <table class="tests">
 <tr><th>#</th><th>Test</th><th>Résultat attendu</th><th>OK / KO</th></tr>
-<tr><td>A1</td><td>Placez <code>Glass-Forge.exe</code> dans un dossier quelconque (il n'y a pas d'installateur). Double-cliquez dessus. Si Windows SmartScreen vous avertit, cliquez sur <b>More info</b>, puis sur <b>Run anyway</b>.</td><td>En moins de 3 s, la fenêtre Glass Forge s'ouvre (ou votre navigateur sur <code>http://127.0.0.1:8722</code> si vous avez choisi le navigateur, ou sans WebView2). Elle affiche le titre Glass Forge et les onglets <b>Cockpit</b>, <b>Troubleshoot</b>, <b>Inputs</b> (et <b>Screens</b> si ce module est actif) dans la barre du haut, et la version à droite de la barre du haut (par exemple <b>v0.1.0-alpha.13</b>). Au tout premier démarrage, l'écran d'accueil <b>What do you want to do?</b> s'affiche d'abord : cliquez sur <b>Continue</b>.</td><td></td></tr>
+<tr><td>A1</td><td>Placez <code>Glass-Forge.exe</code> dans un dossier quelconque (il n'y a pas d'installateur). Double-cliquez dessus. Si Windows SmartScreen vous avertit, cliquez sur <b>More info</b>, puis sur <b>Run anyway</b>.</td><td>En moins de 3 s, la fenêtre Glass Forge s'ouvre (ou votre navigateur sur <code>http://127.0.0.1:8722</code> si vous avez choisi le navigateur, ou sans WebView2). Elle affiche le titre Glass Forge et les onglets <b>Cockpit</b>, <b>Troubleshoot</b>, <b>Inputs</b> (et <b>Screens</b> si ce module est actif) dans la barre du haut, et la version à droite de la barre du haut (par exemple <b>v0.1.0-alpha.14</b>). Au tout premier démarrage, l'écran d'accueil <b>What do you want to do?</b> s'affiche d'abord : cliquez sur <b>Continue</b>.</td><td></td></tr>
 <tr><td>A2</td><td>1. Glass Forge étant toujours lancé, double-cliquez une seconde fois sur <code>Glass-Forge.exe</code>.<br>2. Appuyez sur <b>Ctrl+Maj+Échap</b> pour ouvrir le Gestionnaire des tâches ; dans l'onglet <b>Processus</b> (ou <b>Détails</b>) cherchez <b>Glass-Forge.exe</b>.</td><td>La fenêtre de la copie déjà lancée revient au premier plan (en mode navigateur : un nouvel onglet sur la même adresse). Le Gestionnaire des tâches ne liste qu'un seul <b>Glass-Forge.exe</b>.</td><td></td></tr>
 <tr><td>A3</td><td>1. Cliquez sur l'onglet <b>Troubleshoot</b> (barre du haut) et lisez le champ <b>BMS folder</b> sous la barre du haut.<br>2. Dans la barre du haut, ouvrez la liste <b>Key file</b>.<br>3. Dans l'Explorateur de fichiers, ouvrez <code>Falcon BMS 4.38\User\Config</code> (votre dossier BMS) et regardez les fichiers <code>.key</code>.</td><td>Le champ <b>BMS folder</b> contient votre dossier BMS sans que vous ayez rien tapé. La liste <b>Key file</b> montre tous les fichiers <code>.key</code> de <code>User\Config</code>, avec les mêmes noms que dans l'Explorateur. (Si le dossier n'est pas trouvé, tapez-le dans le champ, cliquez sur <b>Use this folder</b>, et notez KO.)</td><td></td></tr>
 <tr><td>A4</td><td>Restez sur <b>Troubleshoot</b>, avec votre key file habituel choisi dans la liste <b>Key file</b> (barre du haut). Regardez les pastilles (<b>error(s)</b>, <b>to review</b>, <b>check(s) passed</b>) et lisez chaque carte ambre : titre, explication et, en bas à gauche, le nom du key file et les numéros de ligne. Ouvrez ce key file dans un éditeur de texte, allez à ces lignes et vérifiez-les sur votre cockpit.</td><td>Chaque carte décrit quelque chose de réel aux lignes qu'elle cite. Notez toute fausse alerte, et tout problème connu de votre key file qu'aucune carte ne montre. (Aucune carte ambre et rien d'anormal dans votre key file est aussi une réussite.)</td><td></td></tr>
@@ -1183,6 +1193,16 @@ table.tests td:last-child{width:60px}
 <tr><td>B3</td><td>En vol, touchez ou cliquez des OSB de cette fenêtre.</td><td>Le CPD réagit ; BMS garde le clavier (une touche de BMS marche tout de suite).</td><td></td></tr>
 <tr><td>B4</td><td>PC d'affichage : adresse du PC de BMS Glass (par ex. <code>192.168.1.20</code>), affichez la fenêtre.</td><td>BMS Glass demande une fois l'appairage (code) ; ensuite le CPD s'affiche, aussi après un redémarrage de Glass Forge.</td><td></td></tr>
 <tr><td>U1</td><td>Laissez Glass Forge tourner près de l'horloge plus de 6 heures pendant qu'une version plus récente est publiée (ou demandez à Fabian de vous prévenir).</td><td>Une notification Windows « Glass Forge X is available » ; rien n'est installé avant votre clic sur <b>Update now</b>.</td><td></td></tr>
+</table>
+<h4>Alpha.14 — Touches de BMS Glass écrites par Glass Forge</h4>
+<p>Demande BMS Glass (dernière version) sur le même PC. Notez le nom de votre key file.</p>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Attendu</th><th>OK / KO</th></tr>
+<tr><td>K7</td><td>BMS Glass lancé : Glass Forge, <b>Cockpit</b>, bloc <b>BMS Glass commands</b>, cliquez <b>Read the commands of BMS Glass</b>.</td><td>Deux nombres (F-16 environ 90, F-15C environ 40) et l'heure ; BMS Glass fermé : un message clair à la place.</td><td></td></tr>
+<tr><td>K8</td><td>Cliquez <b>Preview Glass Forge.key</b>.</td><td>Les commandes de BMS Glass sans touche sont listées avec une combinaison libre ; aucune n'utilise une touche déjà prise dans votre fichier. Si vous avez un jumeau F-15C, une deuxième Preview pour Glass Forge-F15ABCD.key, même touche pour une commande commune.</td><td></td></tr>
+<tr><td>K9</td><td><b>Apply</b>, choisissez <b>Glass Forge</b> dans BMS, volez en F-16 (et en F-15C si vous l'avez) ; appuyez sur des OSB et des touches HSI de BMS Glass.</td><td>Chaque touche de BMS Glass agit dans BMS ; vos interrupteurs marchent toujours ; votre propre key file n'a pas changé.</td><td></td></tr>
+<tr><td>K10</td><td>Page admin de BMS Glass (PC), partie des touches.</td><td>Un message dit que Glass Forge gère les touches ; Attribuer et Harmoniser sont grisés.</td><td></td></tr>
+<tr><td>K11</td><td>Remettez votre propre key file dans BMS, puis Glass Forge &rsaquo; <b>Troubleshoot</b>, <b>Run checks again</b>.</td><td>Un contrôle liste les commandes de BMS Glass sans touche et conseille Glass Forge.key.</td><td></td></tr>
 </table>
 <p>Limites connues : un interrupteur déjà sur ON au démarrage de Glass Forge n'apparaît que lorsqu'il bouge, sauf sur les cartes WinWing, qui signalent au démarrage la position de leurs interrupteurs à position fixe. Quand vous apprenez un interrupteur, manœuvrez-le toujours dans toutes ses positions : Glass Forge apprend à partir des mouvements qu'il voit.</p>
 
