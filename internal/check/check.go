@@ -56,6 +56,8 @@ type Input struct {
 	ButtonsPerDev  int // g_nButtonsPerDevice (32 if unset)
 	ShiftMagnitude int // g_nHotasPinkyShiftMagnitude (256 if unset)
 	Catalog        *catalog.Catalog
+	// Glass: the commands of BMS Glass (nil = not read yet: no check).
+	Glass *GlassInput
 }
 
 // Report is the result.
@@ -90,6 +92,7 @@ func Run(in Input) *Report {
 	r.checkUnknown(in, dx)
 	r.checkSwitches(in, dx, shift)
 	r.checkSameModel(in.Devices)
+	r.checkGlass(in)
 
 	order := map[Severity]int{Error: 0, Warning: 1, Info: 2, OK: 3}
 	sort.SliceStable(r.Findings, func(i, j int) bool { return order[r.Findings[i].Severity] < order[r.Findings[j].Severity] })

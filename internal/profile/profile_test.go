@@ -216,3 +216,47 @@ func TestAlpha72OpensAndKeepsFreeJoy(t *testing.T) {
 		t.Fatalf("freejoy not kept: %+v", f)
 	}
 }
+
+// An alpha.13 profile (modules, keySources, keyLearned, a field of a newer
+// version) opens unchanged; the BMS Glass commands are an additive field:
+// the schema stays and nothing of the older work is lost.
+func TestAlpha13OpensAndKeepsGlassCmds(t *testing.T) {
+	d := t.TempDir()
+	b, err := os.ReadFile("testdata/profile-0.1.0-alpha.13.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	os.WriteFile(filepath.Join(d, "profile.json"), b, 0o644)
+	s, err := Open(d, "0.1.0-alpha.14")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := s.Get()
+	if p.Schema != 1 || p.GlassCmds != nil || len(p.Learned) != 2 || len(p.Boards) != 2 || len(p.FreeJoy) != 1 ||
+		len(p.Modules) != 5 || len(p.KeySources) != 1 || len(p.KeyLearned) != 1 || p.Virtual == nil || p.BaseKey != "BMS - Auto.key" || len(p.Ignored) != 1 {
+		t.Fatalf("alpha.13 work lost: %+v", p)
+	}
+	at := time.Date(2026, 12, 11, 10, 0, 0, 0, time.UTC)
+	s.Update(func(p *Profile) bool {
+		p.GlassCmds = &GlassCmds{F16: []string{"SimICPTILS", "SimICPILS"}, F15: []string{"SimICPILS"}, From: "http://localhost:8740/", At: at}
+		return true
+	})
+	s2, _ := Open(d, "0.1.0-alpha.14")
+	p = s2.Get()
+	g := p.GlassCmds
+	if g == nil || len(g.F16) != 2 || len(g.F15) != 1 || g.From != "http://localhost:8740/" || !g.At.Equal(at) {
+		t.Fatalf("glass commands not kept: %+v", g)
+	}
+	if len(p.Learned) != 2 || len(p.KeySources) != 1 || len(p.KeyLearned) != 1 || len(p.Modules) != 5 {
+		t.Fatalf("older work lost after the save: %+v", p)
+	}
+	out, _ := os.ReadFile(filepath.Join(d, "profile.json"))
+	if !strings.Contains(string(out), `"futureField"`) || !strings.Contains(string(out), `"glassCmds"`) || !strings.Contains(string(out), `"schema": 1`) {
+		t.Errorf("fields not kept:\n%s", out)
+	}
+	var doc map[string]json.RawMessage
+	json.Unmarshal(out, &doc)
+	if _, ok := doc["glassCmds"]; !ok {
+		t.Error("glassCmds missing")
+	}
+}

@@ -10,6 +10,7 @@ import (
 	"glassforge/internal/catalog"
 	"glassforge/internal/check"
 	"glassforge/internal/devsort"
+	"glassforge/internal/keyassign"
 	"glassforge/internal/keyfile"
 )
 
@@ -32,7 +33,12 @@ type Result struct {
 
 // Analyze loads base and checks keyName (a base name in User\Config; "" =
 // the default key file).
-func Analyze(base, keyName string) *Result {
+func Analyze(base, keyName string) *Result { return AnalyzeGlass(base, keyName, nil, nil) }
+
+// AnalyzeGlass is Analyze with the commands BMS Glass sends (F-16 list, F-15C
+// list; both nil = not read): the report also tells which have no keyboard
+// key in the key file and its F-15C twin.
+func AnalyzeGlass(base, keyName string, glass16, glass15 []string) *Result {
 	res := &Result{BMSDir: base}
 	if !bmsdir.IsBMS(base) {
 		res.Error = "Falcon BMS not found. Choose the BMS folder (the one that holds User\\Config)."
@@ -85,7 +91,17 @@ func Analyze(base, keyName string) *Result {
 	cfg := bmscfg.Load(cfgDir)
 	res.Catalog, res.Key, res.KeyPath = cat, kf, keyPath
 	res.BPD, res.Shift = cfg.Int("g_nButtonsPerDevice", 32), cfg.Int("g_nHotasPinkyShiftMagnitude", 256)
+	var gi *check.GlassInput
+	if len(glass16) > 0 || len(glass15) > 0 {
+		gi = &check.GlassInput{F16: glass16, F15: glass15}
+		if tp := keyassign.TwinPath(keyPath); tp != "" {
+			if t, err := keyfile.ReadFile(tp); err == nil {
+				gi.Twin = t
+			}
+		}
+	}
 	res.Report = check.Run(check.Input{
+		Glass:          gi,
 		Key:            kf,
 		Devices:        devs,
 		ButtonsPerDev:  cfg.Int("g_nButtonsPerDevice", 32),

@@ -1,5 +1,10 @@
 [
   {
+    "version": "0.1.0-alpha.14",
+    "date": "2026-12-11",
+    "notes": "Glass Forge writes the keys of BMS Glass: every CPD / Eagle PAD command gets a free keyboard key in Glass Forge.key and its F-15C twin; Troubleshoot lists the missing ones"
+  },
+  {
     "version": "0.1.0-alpha.13",
     "date": "2026-12-11",
     "notes": "Several PCs: RTT and instruments on a display PC (RTTClient data mirror, RTTServer opened, PCs found on the home network); BMS Glass CPD/PAD in a Glass Forge window; update check every 6 hours"

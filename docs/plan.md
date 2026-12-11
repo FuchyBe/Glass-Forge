@@ -97,6 +97,13 @@ présenté en modules pour ne pas effrayer :
   placée comme les autres instruments, sur n'importe quel PC du cockpit.
   Rien n'est écrit chez BMS Glass. Le RWR reste dessiné par Glass Forge
   (code repris de Glass, alpha.10).
+- **Touches : Glass Forge seul auteur** (Fabian, 11/12/2026, alpha.14) :
+  Glass Forge lit la liste des commandes de BMS Glass (`GET /api/callbacks`
+  f16 / f15), leur donne une touche clavier libre dans `Glass Forge.key` et
+  `Glass Forge-F15ABCD.key` (même touche pour une commande commune,
+  `internal/keyassign`, porté de BMS Glass). BMS Glass ne fait plus que lire
+  le .key actif ; ses boutons Attribuer / Harmoniser sont grisés quand Glass
+  Forge est installé (branche `forge-touches` de BMS-CPD, contrat 2.3).
 - **Plusieurs PC** (validé par Fabian le 11/12/2026, alpha.13) : pas de
   protocole propre. RTTServer (PC de BMS) et RTTClient (PC d'affichage,
   copie de `Tools\RTTRemote`) ; RTTClient recopie la mémoire partagée

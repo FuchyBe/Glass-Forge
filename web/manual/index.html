@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-<title>Glass Forge 0.1.0-alpha.13 - User manual</title>
+<title>Glass Forge 0.1.0-alpha.14 - User manual</title>
 <style>
 :root{--navy:#12202e;--ink:#1d2730;--dim:#5b6770;--line:#d5dce2;--soft:#f3f6f8;--blue:#2e7dd1;--amber:#c97f0a;--red:#cc3b3b;--green:#1c8a58}
 @page{size:A4;margin:16mm 15mm 18mm}
@@ -85,7 +85,7 @@ table.tests td:last-child{width:60px}
 <div class="cover">
   <h1 style="display:flex;align-items:center;gap:14px"><img src="img/icon.svg" alt="" width="54" height="54" style="border-radius:12px">GLASS FORGE</h1>
   <p style="font-style:italic;color:#8a96a0;margin:4px 0 10px">One Forge to map them all, one Forge to find them, one Forge to light them all and in the cockpit bind them.</p>
-  <p>User manual - version 0.1.0-alpha.13</p>
+  <p>User manual - version 0.1.0-alpha.14</p>
   <p>See your F-16 or F-15C cockpit, learn your switches on the real boards, place your RTT displays, troubleshoot your Falcon BMS key file.</p>
   <span class="tag">BMS Glass family - Fuchs-Be - free, Windows</span>
   <p class="support">Help, bugs, ideas: <a href="https://discord.gg/DM8kzF3gJE">Join the Discord (support, bugs, ideas)</a> &middot; Glass Forge is free for life: <a href="https://ko-fi.com/fabianfuchs">Support the project (Ko-fi)</a></p>
@@ -432,6 +432,16 @@ table.tests td:last-child{width:60px}
 <figcaption><b>Figure 9.</b> From your key file to BMS. Glass Forge.key is a copy with your learned switches; BMS uses it only when you pick it.</figcaption>
 </figure>
 <div class="tip"><b>Undo.</b> <b>Settings &rsaquo; Files changed by Glass Forge</b> lists every file Glass Forge wrote, with <b>Restore</b> (or <b>Remove</b> when the file did not exist before) and <b>Undo everything Glass Forge did</b>. See section 11.</div>
+
+<h3>BMS Glass keys in Glass Forge.key (alpha.14)</h3>
+<p>Glass Forge is now the only app that writes key assignments. BMS Glass (CPD, Eagle PAD, RWR) sends to BMS the keys it <b>reads</b> in the key file BMS uses; when Glass Forge is installed on the PC, its <b>Assign</b> and <b>Harmonize</b> buttons are greyed out. So Glass Forge gives a keyboard key to every command BMS Glass sends:</p>
+<ol class="steps">
+  <li>Start BMS Glass on this PC. In Glass Forge, page <b>Cockpit</b>, block <b>BMS Glass commands</b>, click <span class="btn">Read the commands of BMS Glass</span> (address of the <b>BMS Glass window</b> setting, <code>http://localhost:8740/</code> by default). The counts (F-16, F-15C) and the date appear; Glass Forge keeps the list, BMS Glass can be closed afterwards.</li>
+  <li><span class="btn">Preview Glass Forge.key</span>: the BMS Glass commands without a keyboard key get a free combination (Ctrl+Alt+Shift first, never a key used by another command), listed as &ldquo;Ctrl+Alt+Shift+F3 — SimICPTILS&rdquo;. Your learned switches come first.</li>
+  <li>If your key file has its F-15C twin (<code>&lt;name&gt;-F15ABCD.key</code>), Glass Forge also builds <b>Glass Forge-F15ABCD.key</b> from it, with the <b>same key</b> for a command common to both aircraft. Without a twin, the preview says so and only Glass Forge.key is written.</li>
+  <li><b>Apply</b> writes both files (each copied first). Pick <b>Glass Forge</b> in BMS (Setup &rsaquo; Controllers): BMS Glass then finds all its keys.</li>
+</ol>
+<p>Troubleshoot lists the BMS Glass commands that have no key in the key file BMS uses (and its twin), with the advice to use Glass Forge.key.</p>
 
 <h2 id="screens" class="pb"><span class="n">6</span>The Screens and Instruments pages</h2>
 <p><b>Screens</b> places the BMS <b>RTT displays</b> (the MFDs, HUD, PFL, DED, RWR and HMS that BMS can show in their own windows) on your monitors. It draws your Windows desktop to scale, shows where <code>RTTClient.ini</code> puts each display, and lets you move them with the mouse. The result is written in <code>Tools\RTTRemote\RTTClient.ini</code>, the file the BMS RTT client reads, and only when you click <b>Apply</b>.</p>
@@ -999,7 +1009,7 @@ table.tests td:last-child{width:60px}
 <p>Have <code>Glass-Forge.exe</code> in a folder of your choice. BMS can stay closed.</p>
 <table class="tests">
 <tr><th>#</th><th>Test</th><th>Expected</th><th>OK / KO</th></tr>
-<tr><td>A1</td><td>Have <code>Glass-Forge.exe</code> in any folder (there is no installer). Double-click it. If Windows SmartScreen warns, click <b>More info</b>, then <b>Run anyway</b>.</td><td>Within 3 s the Glass Forge window opens (or your browser on <code>http://127.0.0.1:8722</code> if you chose the browser, or without WebView2). It shows the Glass Forge title and the tabs <b>Cockpit</b>, <b>Troubleshoot</b>, <b>Inputs</b> (and <b>Screens</b> if that module is on) in the top bar, and the version at the right of the top bar (for example <b>v0.1.0-alpha.13</b>). On a very first start the home screen <b>What do you want to do?</b> shows first: click <b>Continue</b>.</td><td></td></tr>
+<tr><td>A1</td><td>Have <code>Glass-Forge.exe</code> in any folder (there is no installer). Double-click it. If Windows SmartScreen warns, click <b>More info</b>, then <b>Run anyway</b>.</td><td>Within 3 s the Glass Forge window opens (or your browser on <code>http://127.0.0.1:8722</code> if you chose the browser, or without WebView2). It shows the Glass Forge title and the tabs <b>Cockpit</b>, <b>Troubleshoot</b>, <b>Inputs</b> (and <b>Screens</b> if that module is on) in the top bar, and the version at the right of the top bar (for example <b>v0.1.0-alpha.14</b>). On a very first start the home screen <b>What do you want to do?</b> shows first: click <b>Continue</b>.</td><td></td></tr>
 <tr><td>A2</td><td>1. With Glass Forge still running, double-click <code>Glass-Forge.exe</code> a second time.<br>2. Press <b>Ctrl+Shift+Esc</b> to open Task Manager; on the <b>Processes</b> tab (or <b>Details</b>) look for <b>Glass-Forge.exe</b>.</td><td>The window of the copy that already runs comes to the front (in browser mode: a new tab on the same address). Task Manager lists only one <b>Glass-Forge.exe</b>.</td><td></td></tr>
 <tr><td>A3</td><td>1. Click the <b>Troubleshoot</b> tab (top bar) and read the <b>BMS folder</b> field under the top bar.<br>2. In the top bar, open the <b>Key file</b> list.<br>3. In File Explorer, open <code>Falcon BMS 4.38\User\Config</code> (your BMS folder) and look at the <code>.key</code> files.</td><td>The <b>BMS folder</b> field holds your BMS folder without you typing anything. The <b>Key file</b> list shows every <code>.key</code> file of <code>User\Config</code>, the same names as in Explorer. (If the folder is not found, type it in the field, click <b>Use this folder</b>, and note it as KO.)</td><td></td></tr>
 <tr><td>A4</td><td>Stay on <b>Troubleshoot</b>, with your usual key file chosen in the <b>Key file</b> list (top bar). Look at the chips (<b>error(s)</b>, <b>to review</b>, <b>check(s) passed</b>) and read each amber card: title, explanation and, at the bottom left, the key file name and line numbers. Open that key file in a text editor, go to those lines and check them on your cockpit.</td><td>Each card describes something real at the lines it names. Note any false alarm, and any known problem of your key file that no card shows. (No amber card at all and nothing wrong in your key file is also a pass.)</td><td></td></tr>
@@ -1182,6 +1192,16 @@ table.tests td:last-child{width:60px}
 <tr><td>B3</td><td>In flight, touch or click OSBs of that window.</td><td>The CPD reacts; BMS keeps the keyboard (a key of BMS still works at once).</td><td></td></tr>
 <tr><td>B4</td><td>Display PC: address of the BMS Glass PC (e.g. <code>192.168.1.20</code>), show the window.</td><td>BMS Glass asks once to pair (code); after that the CPD shows, also after a restart of Glass Forge.</td><td></td></tr>
 <tr><td>U1</td><td>Leave Glass Forge running near the clock more than 6 hours while a newer version is published (or ask Fabian to tell you when).</td><td>A Windows notification &ldquo;Glass Forge X is available&rdquo;; nothing installed until you click <b>Update now</b>.</td><td></td></tr>
+</table>
+<h4>Alpha.14 — BMS Glass keys written by Glass Forge</h4>
+<p>Needs BMS Glass (latest version) on the same PC. Note the name of your key file.</p>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Expected</th><th>OK / KO</th></tr>
+<tr><td>K7</td><td>BMS Glass running: Glass Forge, <b>Cockpit</b>, block <b>BMS Glass commands</b>, click <b>Read the commands of BMS Glass</b>.</td><td>Two counts (F-16 about 90, F-15C about 40) and the time; BMS Glass closed: a clear message instead.</td><td></td></tr>
+<tr><td>K8</td><td>Click <b>Preview Glass Forge.key</b>.</td><td>The BMS Glass commands without a key are listed with a free combination; none uses a key already used in your file. If you have an F-15C twin, a second preview for Glass Forge-F15ABCD.key, same key for a common command.</td><td></td></tr>
+<tr><td>K9</td><td><b>Apply</b>, pick <b>Glass Forge</b> in BMS, fly the F-16 (and the F-15C if you have it); press OSBs and HSI keys of BMS Glass.</td><td>Every key of BMS Glass acts in BMS; your switches still work; your own key file is unchanged.</td><td></td></tr>
+<tr><td>K10</td><td>BMS Glass admin page (PC), section of the keys.</td><td>A note says Glass Forge manages the keys; Assign and Harmonize are greyed out.</td><td></td></tr>
+<tr><td>K11</td><td>Pick your own key file again in BMS, then Glass Forge &rsaquo; <b>Troubleshoot</b>, <b>Run checks again</b>.</td><td>A check lists the BMS Glass commands without a key and advises Glass Forge.key.</td><td></td></tr>
 </table>
 <p>Known limits: a switch already ON when Glass Forge starts appears only when it moves, except on WinWing boards, which report the position of their latched switches at start. When you learn a switch, always move it through all its positions: Glass Forge learns from the movements it sees.</p>
 

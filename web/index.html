@@ -807,28 +807,55 @@ async function drawPanelBoards(panel) {
   devs.forEach(d => { const ad = (axes.devices || []).find(x => x.id === d.id); if (ad) ad.axes.forEach(a => drawAxis(ad, a)); });
   el.querySelectorAll('[data-chk]').forEach(b => b.onclick = () => startChk(b.dataset.chk));
 }
+function glassBox(g) {
+  const c = g.cmds;
+  let h = '<div class="label" style="margin-top:14px">BMS Glass commands</div>' +
+    '<div class="kv">BMS Glass sends a keystroke for each command of its CPD (F-16) and Eagle PAD (F-15C), read from the key file in use. Glass Forge gives each of them a free key in Glass Forge.key and its F-15C twin.</div>' +
+    '<button class="small" id="gread">Read the commands of BMS Glass</button><div class="kv" id="gstat">';
+  if (c) h += '<b>' + g.f16 + '</b> CPD (F-16) and <b>' + g.f15 + '</b> Eagle PAD (F-15C) commands (' + g.common + ' in both), read ' + esc(new Date(c.at).toLocaleString()) + ' from ' + esc(c.from);
+  else h += 'Not read yet.';
+  return h + '<br>Address used: ' + esc(g.url) + ' <span style="opacity:.7">(Instruments › BMS Glass)</span></div>';
+}
 async function ownKeyBox() {
-  const l = await (await fetch('/api/learn')).json();
+  const [l, g] = await Promise.all([fetch('/api/learn').then(r => r.json()), fetch('/api/glasscmds').then(r => r.json())]);
   lstate = l.session;
   const n = (l.learned || []).length;
   let h = '<div class="label" style="margin-top:14px">Glass Forge.key</div>';
-  if (!n) return h + '<div class="kv">Learned switches go into Glass Forge.key, a copy of your key file. Your own key file is never changed.</div>';
-  h += '<div class="kv">' + n + ' switch(es) learned:</div>' + l.learned.map(x => '<div class="row" style="justify-content:space-between"><span class="kv">' + esc(x.family) + '</span><button class="link" data-forget="' + esc(x.family) + '">forget</button></div>').join('');
-  h += '<button class="small" id="kprev">Preview Glass Forge.key</button><div id="kbox"></div>';
+  if (!n) h += '<div class="kv">Learned switches go into Glass Forge.key, a copy of your key file. Your own key file is never changed.</div>';
+  else h += '<div class="kv">' + n + ' switch(es) learned:</div>' + l.learned.map(x => '<div class="row" style="justify-content:space-between"><span class="kv">' + esc(x.family) + '</span><button class="link" data-forget="' + esc(x.family) + '">forget</button></div>').join('');
+  h += glassBox(g);
+  if (n || g.cmds) h += '<button class="small" id="kprev" style="margin-top:8px">Preview Glass Forge.key</button><div id="kbox"></div>';
   return h;
+}
+// BMS Glass lines of a preview, with their key names.
+function glassLinesHtml(title, lines) {
+  if (!lines || !lines.length) return '';
+  return '<div class="kv" style="margin-top:8px"><b>' + esc(title) + '</b> (' + lines.length + ')</div><div class="diff">' + lines.map(x => '<div class="a">' + esc(x.key + ' \u2014 ' + x.callback) + (x.action === 'replace' ? ' <span class="kv">(line without a key in your file)</span>' : '') + (x.copied ? ' <span class="kv">(same key as the other aircraft)</span>' : '') + '</div>').join('') + '</div>';
 }
 function bindOwnKey() {
   document.querySelectorAll('[data-forget]').forEach(b => b.onclick = async () => { await learnCmd('forget', b.dataset.forget); });
+  if ($('gread')) $('gread').onclick = async () => {
+    $('gread').disabled = true; $('gstat').textContent = 'Asking BMS Glass\u2026';
+    const r = await post('/api/glasscmds/read');
+    if (!r.ok) { $('gread').disabled = false; $('gstat').innerHTML = '<span style="color:var(--warn)">' + esc(await apiErr(r)) + '</span>'; return; }
+    load(last && last.report ? last.report.keyFile : '');  // the Troubleshoot report now checks these commands
+    drawRight();
+  };
   if ($('kprev')) $('kprev').onclick = async () => {
     const p = await (await fetch('/api/keyfile/preview')).json();
     if (p.error) { $('kbox').innerHTML = '<div class="msg">' + esc(p.error) + '</div>'; return; }
-    $('kbox').innerHTML = '<div class="kv">Built from <b>' + esc(p.base) + '</b> (unchanged). Changes:</div><div class="diff">' +
-      p.diff.map(d => '<div class="' + (d.Op === '+' ? 'a' : 'r') + '">' + esc(d.Op + ' ' + d.Text) + '</div>').join('') + '</div>' +
-      '<button class="primary" id="kapply">Apply: write ' + esc(p.target) + '</button><div class="kv">' + (p.exists ? 'The current Glass Forge.key is copied first (Settings › Files changed by Glass Forge to restore it). ' : '') + 'Then pick "Glass Forge" in BMS Setup › Controllers › Key file. Your own key file stays as it is.</div>';
+    const diff = ds => '<div class="diff">' + ds.map(d => '<div class="' + (d.Op === '+' ? 'a' : 'r') + '">' + esc(d.Op + ' ' + d.Text) + '</div>').join('') + '</div>';
+    const t = p.twin;
+    $('kbox').innerHTML = '<div class="kv">Built from <b>' + esc(p.base) + '</b> (unchanged). Changes:</div>' + diff(p.diff) +
+      glassLinesHtml('BMS Glass commands added to Glass Forge.key (CPD, F-16)', p.glass) +
+      (t ? '<div class="kv" style="margin-top:10px">F-15C twin <b>Glass Forge-F15ABCD.key</b>, built from <b>' + esc(t.base) + '</b> (unchanged). Changes:</div>' + diff(t.diff) + glassLinesHtml('BMS Glass commands added to the F-15C twin (Eagle PAD)', t.glass) : '') +
+      (p.noTwin ? '<div class="msg" style="margin-top:8px">' + esc(p.noTwin) + '</div>' : '') +
+      (p.skipped && p.skipped.length ? '<div class="kv" style="color:var(--warn)">No key could be given to: ' + esc(p.skipped.join('; ')) + '</div>' : '') +
+      '<button class="primary" id="kapply" style="margin-top:8px">Apply: write ' + esc(p.target) + (t ? ' and ' + esc(t.target) : '') + '</button><div class="kv">' + (p.exists || (t && t.exists) ? 'The current Glass Forge file(s) are copied first (Settings › Files changed by Glass Forge to restore them). ' : '') + 'Then pick "Glass Forge" in BMS Setup › Controllers › Key file. Your own key file stays as it is.</div>';
     $('kapply').onclick = async () => {
       const r = await post('/api/keyfile/apply');
       if (!r.ok) { alert(await apiErr(r)); return; }
-      $('kbox').innerHTML = '<div class="msg">Glass Forge.key written. In BMS: Setup › Controllers › pick "Glass Forge". To go back, pick your own key file again.</div>';
+      $('kbox').innerHTML = '<div class="msg">Glass Forge.key' + (t ? ' and Glass Forge-F15ABCD.key' : '') + ' written. In BMS: Setup › Controllers › pick "Glass Forge". To go back, pick your own key file again.</div>';
     };
   };
 }
