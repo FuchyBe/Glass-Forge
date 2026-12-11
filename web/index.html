@@ -188,6 +188,7 @@ table.ht th{text-align:left;font-weight:500;color:var(--dim);font-size:11px;text
 table.ht td{padding:5px 8px;border-bottom:1px solid #1d242b;font:12px var(--mono)}
 table.ht td.d{color:var(--warn)}table.ht td.same{color:var(--ok)}
 .ifield{display:inline-flex;align-items:center;gap:4px;margin-right:10px}.ifield .istep{padding:2px 7px;min-width:0}
+.netbox{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.netbox summary{cursor:pointer}.netbox .card{padding:8px}
 .igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:10px 0}
 .icell{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:inherit;cursor:pointer}
 .icell img{width:120px;height:120px;background:#000;border-radius:6px}
@@ -283,6 +284,21 @@ table.ht td.d{color:var(--warn)}table.ht td.same{color:var(--ok)}
     <div class="row"><button class="primary" id="sprev">Preview</button><button class="small" id="sexport">Export RTTClient.ini only</button><button class="small" id="sreset" title="Read RTTClient.ini again">Discard my edits</button></div>
     <div class="kv">Glass Forge only changes the RTT lines; Helios and BMS Glass lines are kept.</div>
     <div id="sdiff" style="display:flex;flex-direction:column;gap:8px"></div>
+    <details id="netbox" class="netbox">
+      <summary class="label">Several PCs (home network)</summary>
+      <div class="kv">BMS runs on the main PC with RTTServer. A display PC runs RTTClient from a copy of the <b>Tools\RTTRemote</b> folder (no BMS needed there): it shows the RTT displays and, with the data mirror, the instruments of Glass Forge too. Install Glass Forge on each PC.</div>
+      <div id="netme" class="kv"></div>
+      <label class="tog"><input type="checkbox" id="lanon"> Find the other Glass Forge PCs of my cockpit on the home network</label>
+      <div id="netpeers" style="display:flex;flex-direction:column;gap:6px"></div>
+      <div id="netsrv"></div>
+      <div class="label" style="margin-top:8px">This PC shows displays of another PC</div>
+      <div class="row"><input id="rttdir" spellcheck="false" placeholder="RTTRemote folder, e.g. D:\RTTRemote" style="flex:1;min-width:180px"><button class="small" id="rttdirset">Use this folder</button></div>
+      <div class="kv" id="rttdirinfo"></div>
+      <div class="row">PC running BMS <input id="nhost" spellcheck="false" placeholder="192.168.1.20" style="width:120px"> port <input id="nport" type="number" style="width:76px"></div>
+      <label class="tog"><input type="checkbox" id="nmirror" checked> Send the BMS data to this PC too (instruments, RWR, BMS Glass)</label>
+      <div class="row"><label class="tog"><input type="checkbox" id="nnet" checked> Networked</label><span class="grow"></span><button class="primary" id="nprev">Preview</button></div>
+      <div id="ndiff" style="display:flex;flex-direction:column;gap:8px"></div>
+    </details>
   </aside>
 </main>
 <main id="tab-check" hidden>
@@ -997,6 +1013,70 @@ function fileDiff(f, name) {
   return '<div class="kv"><b>' + esc(name) + '</b> · <span class="path">' + esc(f.path) + '</span>' + (f.exists ? '' : ' (new file)') + '</div>' +
     (f.changed ? '<div class="diff">' + f.diff.map(d => '<div class="' + (d.op === '+' ? 'a' : 'r') + '">' + esc(d.op + String(d.line).padStart(4) + '  ' + d.text) + '</div>').join('') + '</div>' : '<div class="kv">No change.</div>') +
     (f.note ? '<div class="kv" style="color:var(--warn)">' + esc(f.note) + '</div>' : '');
+}
+// ---------- Several PCs ----------
+let net = null, netTimer = null;
+async function loadNet() {
+  net = await (await fetch('/api/rttnet')).json();
+  drawNet();
+  clearInterval(netTimer);
+  netTimer = setInterval(async () => {
+    if ($('tab-screens').hidden || !$('netbox').open) { clearInterval(netTimer); netTimer = null; return; }
+    net = await (await fetch('/api/rttnet')).json(); drawNetLive();
+  }, 3000);
+}
+function drawNet() {
+  const c = net.client, n = c && c.net;
+  $('rttdir').value = net.rttDir || '';
+  $('rttdirinfo').innerHTML = net.rttDir ? 'Display PC: RTTClient.ini of <span class="path">' + esc(net.rttDir) + '</span>. <button class="small" id="rttdirclear">Use the one of my BMS folder</button>' :
+    (net.bms ? 'Now: RTTClient.ini of your BMS folder. On a PC without BMS, give the RTTRemote folder you copied there.' : 'No BMS folder on this PC: give the RTTRemote folder you copied here.');
+  if ($('rttdirclear')) $('rttdirclear').onclick = () => setRttDir('');
+  if (n) { $('nhost').value = n.host || ''; $('nport').value = n.port || net.defaultPort; $('nnet').checked = n.networked || !!net.rttDir; $('nmirror').checked = true; }
+  else { $('nport').value = net.defaultPort; }
+  drawNetLive();
+}
+function drawNetLive() {
+  const l = net.lan || {}, me = l.me || {};
+  $('lanon').checked = !!l.on;
+  $('netme').innerHTML = 'This PC: <b>' + esc(me.name || '?') + '</b> (' + esc((l.addrs || []).join(', ') || 'no network') + ') · ' +
+    (me.role === 'main' ? '<b>main PC</b> (BMS here)' : '<b>display PC</b>') +
+    ' · BMS data here: ' + (net.bmsData ? '<b style="color:var(--ok)">yes</b>' : 'no' + (net.client && net.client.net && net.client.net.networked ? ' (start BMS and RTTServer on the main PC, then RTTClient here; turn the Instruments module on to see it)' : '')) +
+    (l.err ? '<br><span style="color:var(--warn)">' + esc(l.err) + '</span>' : '');
+  const peers = l.peers || [];
+  $('netpeers').innerHTML = !l.on ? '' : peers.length ? peers.map(p => '<div class="card"><div class="bar"></div><div style="flex:1"><b>' + esc(p.name) + '</b> · ' + esc(p.addr) + ' · ' + (p.role === 'main' ? 'main PC (BMS), RTT port ' + esc(p.rttPort || '?') : 'display PC') +
+      ' · Glass Forge ' + esc(p.version) + '<div class="kv">BMS data: ' + (p.bmsData ? 'yes' : 'no') + (p.rtt && p.rtt.length ? ' · RTT: ' + esc(p.rtt.join(', ')) : '') + (p.inst && p.inst.length ? ' · instruments: ' + esc(p.inst.join(', ')) : '') + '</div></div>' +
+      (p.role === 'main' && me.role !== 'main' ? '<button class="small" data-host="' + esc(p.addr) + '" data-port="' + esc(p.rttPort || net.defaultPort) + '">Use this PC</button>' : '') + '</div>').join('') :
+    '<div class="kv">Looking for the other Glass Forge PCs… (Glass Forge must run on them with this box ticked; allow Glass Forge in the Windows firewall when asked.)</div>';
+  $('netpeers').querySelectorAll('button[data-host]').forEach(b => b.onclick = () => { $('nhost').value = b.dataset.host; $('nport').value = b.dataset.port; $('nnet').checked = true; });
+  const sv = net.server;
+  $('netsrv').innerHTML = !sv ? '' : '<div class="label" style="margin-top:8px">This PC runs BMS: RTTServer</div><div class="kv">RTTServer.ini listens on <b>' + esc(sv.srv.host || '?') + '</b>, port <b>' + esc(sv.srv.port) + '</b>.' +
+    (sv.srv.local ? ' <span style="color:var(--warn)">Only this PC can connect: the display PCs cannot.</span> <button class="small" id="nsrvopen">Open RTTServer to my home network…</button>' : ' The display PCs can connect (start RTTServer before them; allow it in the Windows firewall).') + '</div>';
+  if ($('nsrvopen')) $('nsrvopen').onclick = () => netPreview({server: {port: sv.srv.port}});
+}
+async function setRttDir(dir) {
+  const r = await post('/api/rttnet/dir', {dir});
+  if (!r.ok) { $('rttdirinfo').innerHTML = '<span style="color:var(--warn)">' + esc(await apiErr(r)) + '</span>'; return; }
+  net = await r.json(); drawNet(); loadScreens();
+}
+$('rttdirset').onclick = () => setRttDir($('rttdir').value.trim());
+$('lanon').onchange = async () => { await post('/api/lan', {on: $('lanon').checked}); net = await (await fetch('/api/rttnet')).json(); drawNetLive(); };
+$('netbox').ontoggle = () => { if ($('netbox').open) loadNet(); };
+$('nprev').onclick = () => netPreview({client: {networked: $('nnet').checked, host: $('nhost').value.trim(), port: +$('nport').value, mirror: $('nmirror').checked}});
+async function netPreview(body) {
+  const r = await post('/api/rttnet/preview', body);
+  if (!r.ok) { $('ndiff').innerHTML = '<div class="msg">' + esc(await apiErr(r)) + '</div>'; return; }
+  const p = await r.json();
+  const files = [p.client, p.server].filter(f => f && f.changed);
+  let h = (p.client ? fileDiff(p.client, 'RTTClient.ini') : '') + (p.server ? fileDiff(p.server, 'RTTServer.ini') : '');
+  h += files.length ? '<button class="primary" id="napply">Apply: write ' + files.map(f => esc(f.path.split(/[\\/]/).pop())).join(' and ') + '</button><div class="kv">Each file is copied first: Settings › Files changed by Glass Forge puts it back. Start RTTServer / RTTClient again afterwards.</div>' : '<div class="kv">Nothing to write: the file already says this.</div>';
+  $('ndiff').innerHTML = h;
+  if ($('napply')) $('napply').onclick = async () => {
+    const r = await post('/api/rttnet/apply', body);
+    if (!r.ok) { $('ndiff').innerHTML = '<div class="msg">' + esc(await apiErr(r)) + '</div>'; return; }
+    const j = await r.json();
+    $('ndiff').innerHTML = '<div class="msg">Written: ' + j.written.map(esc).join(', ') + '. Start RTTServer (main PC) then RTTClient (this PC) again. To go back: Settings › Files changed by Glass Forge.</div>';
+    loadNet(); loadScreens();
+  };
 }
 $('sprev').onclick = async () => {
   const r = await post('/api/screens/preview', {displays: scD});
