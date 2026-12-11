@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-<title>Glass Forge 0.1.0-alpha.12 - User manual</title>
+<title>Glass Forge 0.1.0-alpha.13 - User manual</title>
 <style>
 :root{--navy:#12202e;--ink:#1d2730;--dim:#5b6770;--line:#d5dce2;--soft:#f3f6f8;--blue:#2e7dd1;--amber:#c97f0a;--red:#cc3b3b;--green:#1c8a58}
 @page{size:A4;margin:16mm 15mm 18mm}
@@ -85,7 +85,7 @@ table.tests td:last-child{width:60px}
 <div class="cover">
   <h1 style="display:flex;align-items:center;gap:14px"><img src="img/icon.svg" alt="" width="54" height="54" style="border-radius:12px">GLASS FORGE</h1>
   <p style="font-style:italic;color:#8a96a0;margin:4px 0 10px">One Forge to map them all, one Forge to find them, one Forge to light them all and in the cockpit bind them.</p>
-  <p>User manual - version 0.1.0-alpha.12</p>
+  <p>User manual - version 0.1.0-alpha.13</p>
   <p>See your F-16 or F-15C cockpit, learn your switches on the real boards, place your RTT displays, troubleshoot your Falcon BMS key file.</p>
   <span class="tag">BMS Glass family - Fuchs-Be - free, Windows</span>
   <p class="support">Help, bugs, ideas: <a href="https://discord.gg/DM8kzF3gJE">Join the Discord (support, bugs, ideas)</a> &middot; Glass Forge is free for life: <a href="https://ko-fi.com/fabianfuchs">Support the project (Ko-fi)</a></p>
@@ -503,6 +503,21 @@ table.tests td:last-child{width:60px}
 </ul>
 <p>RWR symbols as in the F-16: threat labels by bearing, closer to the centre when more lethal, a diamond around the priority threat, a hat over airborne threats, a chevron under new ones, a circle around a threat guiding a missile, flashing at launch. Nothing is written in your BMS folder.</p>
 
+<h3>Several PCs: displays on another PC (alpha.13)</h3>
+<p>Big cockpits often use a second (or third) PC for the displays, so that the PC running BMS keeps all its power for the 4K screens or projectors. BMS already knows how to do it with <b>RTT</b>: <b>RTTServer</b> runs on the main PC (BMS), <b>RTTClient</b> runs on the display PC from a copy of the <code>Tools\RTTRemote</code> folder (no BMS install needed there). RTTClient can also <b>copy the BMS data</b> (shared memory) to the display PC: Glass Forge (instruments, RWR) and BMS Glass then work there as on the main PC. Glass Forge sets all this for you, on the <b>Screens</b> page, section <b>Several PCs (home network)</b> at the bottom on the right.</p>
+<ol>
+  <li><b>On each PC</b>: install Glass Forge. On the display PC, copy the <code>Tools\RTTRemote</code> folder of your BMS install (for example to <code>D:\RTTRemote</code>).</li>
+  <li><b>Find the PCs</b>: on each PC, tick <b>Find the other Glass Forge PCs of my cockpit on the home network</b>. Allow Glass Forge in the Windows firewall when Windows asks. Each PC lists the others: name, address, <b>main PC (BMS)</b> or <b>display PC</b>, RTT displays and instrument windows shown, and whether the BMS data reach it. Only a small &ldquo;here I am&rdquo; message is sent on your home network, every 3 seconds; nothing leaves your home and no file or command goes through it.</li>
+  <li><b>Main PC</b>: the section shows where RTTServer listens. If it says <b>Only this PC can connect</b>, click <span class="btn">Open RTTServer to my home network…</span>, check the Preview, then <b>Apply</b> (RTTServer.ini: <code>HOST = 0.0.0.0</code>).</li>
+  <li><b>Display PC</b>: under <b>This PC shows displays of another PC</b>, type the RTTRemote folder and click <span class="btn">Use this folder</span>. Click <span class="btn">Use this PC</span> next to the main PC found (or type its address and port, 44000 by default), keep <b>Send the BMS data to this PC too</b> ticked, then <span class="btn p">Preview</span> and <b>Apply</b> (RTTClient.ini: <code>NETWORKED = 1</code>, <code>HOST</code>, <code>PORT</code>, <code>DATA_F4</code>, <code>DATA_BMS</code>, <code>STRING_STR</code> = 1).</li>
+  <li>Place the RTT displays of the display PC on the Screens page of that PC (it now edits the RTTClient.ini of the RTTRemote folder), and its instrument windows on its Instruments page.</li>
+  <li>To fly: start BMS and RTTServer on the main PC, then RTTClient on the display PC. The line <b>BMS data here: yes</b> confirms that the instruments of that PC are live.</li>
+</ol>
+<p>Each file is copied before it is written (Settings &rsaquo; Files changed by Glass Forge puts it back). Glass Forge does not start RTTServer or RTTClient itself.</p>
+
+<h3>BMS Glass in a Glass Forge window (alpha.13)</h3>
+<p>BMS Glass stays a separate app (CPD of the F-16, Eagle PAD of the F-15C). If you use it, Glass Forge can show its page in a window placed like an instrument, on the main PC or on a display PC: Instruments page, section <b>BMS Glass (CPD / PAD)</b>. Type the address of BMS Glass (<code>http://localhost:8740/</code> on the PC running it, or the address of that PC from another one, e.g. <code>192.168.1.20</code>), tick <b>Show the BMS Glass window</b>, pick the monitor, <span class="btn">Fill it</span> or type the place, <b>Apply</b>. The window never takes the focus: touch it like the tablet, BMS keeps the keyboard. CPD or PAD, language and every setting stay in BMS Glass. From another PC, BMS Glass asks once to pair the window (same code as for a tablet).</p>
+
 <h2 id="inputs" class="pb"><span class="n">7</span>The Inputs page</h2>
 <p>Click <b>Inputs</b> in the top bar. Flip a switch or press a button on your cockpit: Glass Forge shows at once what BMS will see. Your boards keep working in BMS and Helios at the same time; Glass Forge only listens.</p>
 <figure><img src="img/inputs.png" alt="The Inputs page"><figcaption><b>Figure.</b> The Inputs page: hardware problems at the top, the live list below, your boards on the right.</figcaption></figure>
@@ -858,7 +873,7 @@ table.tests td:last-child{width:60px}
 <h2 id="updates"><span class="n">13</span>Updates</h2>
 <p>In the drawer, section <b>Updates</b>:</p>
 <ul>
-  <li><b>Check for updates when Glass Forge starts</b> - on by default. The result appears a few seconds after the page opens.</li>
+  <li><b>Check for updates when Glass Forge starts</b> - on by default. The result appears a few seconds after the page opens. While Glass Forge runs (near the clock, for days), it checks again every 6 hours and, when a new version exists, says so once in a Windows notification. Nothing is installed without your click on <b>Update now</b>.</li>
   <li><span class="btn">Check now</span> - checks at once. The line next to it says "Checking...", "Up to date (checked HH:MM)", "Version X is available." or "Check failed: ..." (for example when you have no Internet), or "No release published yet".</li>
 </ul>
 <p>When a new version exists, a blue banner appears at the top of the page. It says <b>Glass Forge X is available.</b>, tells you that your profile and settings are kept, and lists the changes (changelog). Click <span class="btn p">Update now</span>.</p>
@@ -968,9 +983,9 @@ table.tests td:last-child{width:60px}
 <p>Where Glass Forge is going, so you know what your tests prepare. The order may change with your feedback; each step comes as a new alpha with its own tests. The goal at the end: <b>Falcon BMS and Glass Forge only</b>, with no other program to keep running. Glass Forge stays free for life (GPL-3.0).</p>
 <table>
 <tr><th>Step</th><th>What it brings</th></tr>
-<tr><td><b>Done</b> (alpha.2 to alpha.12)</td><td>Key file troubleshoot, live inputs, board memory, cockpit layouts (F-16, F-15C) and switch learning into <code>Glass Forge.key</code>, RTT screens and Helios import, axes, virtual controls (Joystick Gremlin replacement), FreeJoy pins, modules, icon near the clock, keyboard boards (PoKeys, IOCards/SIOC), the Glass Forge window, the F-16 instruments each in its own window (RWR, ADI, HSI, engine, fuel…).</td></tr>
+<tr><td><b>Done</b> (alpha.2 to alpha.13)</td><td>Key file troubleshoot, live inputs, board memory, cockpit layouts (F-16, F-15C) and switch learning into <code>Glass Forge.key</code>, RTT screens and Helios import, axes, virtual controls (Joystick Gremlin replacement), FreeJoy pins, modules, icon near the clock, keyboard boards (PoKeys, IOCards/SIOC), the Glass Forge window, the F-16 instruments each in its own window (RWR, ADI, HSI, engine, fuel…), several PCs (RTT and instruments on a display PC), BMS Glass in a Glass Forge window.</td></tr>
 <tr><td><b>Phase 1, end: inputs</b></td><td>Copy and edit FreeJoy setups from Glass Forge (Preview, Apply, Undo). A <b>without launcher</b> option: Glass Forge manages axes, key file, <code>Falcon BMS User.cfg</code> and starts BMS, only if you choose it. Import of other tools' setups (F4ToPokeys, FAST, MFD Extractor).</td></tr>
-<tr><td><b>Phase 2: screens and instruments</b></td><td>Made for cockpit builders: one instrument per window, on the screen behind its cut-out. Started in alpha.10 (RWR), alpha.12 brings the first F-16 instruments. Next: standby instruments, EPU, HYD, clock, lights; a view of all the windows on your monitors; the BMS cockpit skin as an option; touch panels for builders that never take the focus from BMS. These run while you fly: Glass Forge waits near the clock.</td></tr>
+<tr><td><b>Phase 2: screens and instruments</b></td><td>Made for cockpit builders: one instrument per window, on the screen behind its cut-out. Started in alpha.10 (RWR), alpha.12 brings the first F-16 instruments, alpha.13 the display PCs and the BMS Glass window. Next: standby instruments, EPU, HYD, clock, lights; a view of all the windows on your monitors; the BMS cockpit skin as an option; touch panels for builders that never take the focus from BMS. These run while you fly: Glass Forge waits near the clock.</td></tr>
 <tr><td><b>Phase 3: outputs</b></td><td>Real gauges (X27.168 stepper motors), lights (MAX7219), DED and CMDS displays (256&times;64 OLED), on boards with a firmware supplied and flashed by Glass Forge. Import of F4ToSerial, BMSAIT and DEDuino setups, so nobody starts again from zero.</td></tr>
 </table>
 <p>Ideas and wishes are welcome: <a href="https://discord.gg/DM8kzF3gJE">Join the Discord (support, bugs, ideas)</a>, or open an issue on <code>github.com/FuchyBe/Glass-Forge/issues</code>. Glass Forge stays free for life; if it saves you time on your pit: <a href="https://ko-fi.com/fabianfuchs">Support the project (Ko-fi)</a>.</p>
@@ -984,7 +999,7 @@ table.tests td:last-child{width:60px}
 <p>Have <code>Glass-Forge.exe</code> in a folder of your choice. BMS can stay closed.</p>
 <table class="tests">
 <tr><th>#</th><th>Test</th><th>Expected</th><th>OK / KO</th></tr>
-<tr><td>A1</td><td>Have <code>Glass-Forge.exe</code> in any folder (there is no installer). Double-click it. If Windows SmartScreen warns, click <b>More info</b>, then <b>Run anyway</b>.</td><td>Within 3 s the Glass Forge window opens (or your browser on <code>http://127.0.0.1:8722</code> if you chose the browser, or without WebView2). It shows the Glass Forge title and the tabs <b>Cockpit</b>, <b>Troubleshoot</b>, <b>Inputs</b> (and <b>Screens</b> if that module is on) in the top bar, and the version at the right of the top bar (for example <b>v0.1.0-alpha.12</b>). On a very first start the home screen <b>What do you want to do?</b> shows first: click <b>Continue</b>.</td><td></td></tr>
+<tr><td>A1</td><td>Have <code>Glass-Forge.exe</code> in any folder (there is no installer). Double-click it. If Windows SmartScreen warns, click <b>More info</b>, then <b>Run anyway</b>.</td><td>Within 3 s the Glass Forge window opens (or your browser on <code>http://127.0.0.1:8722</code> if you chose the browser, or without WebView2). It shows the Glass Forge title and the tabs <b>Cockpit</b>, <b>Troubleshoot</b>, <b>Inputs</b> (and <b>Screens</b> if that module is on) in the top bar, and the version at the right of the top bar (for example <b>v0.1.0-alpha.13</b>). On a very first start the home screen <b>What do you want to do?</b> shows first: click <b>Continue</b>.</td><td></td></tr>
 <tr><td>A2</td><td>1. With Glass Forge still running, double-click <code>Glass-Forge.exe</code> a second time.<br>2. Press <b>Ctrl+Shift+Esc</b> to open Task Manager; on the <b>Processes</b> tab (or <b>Details</b>) look for <b>Glass-Forge.exe</b>.</td><td>The window of the copy that already runs comes to the front (in browser mode: a new tab on the same address). Task Manager lists only one <b>Glass-Forge.exe</b>.</td><td></td></tr>
 <tr><td>A3</td><td>1. Click the <b>Troubleshoot</b> tab (top bar) and read the <b>BMS folder</b> field under the top bar.<br>2. In the top bar, open the <b>Key file</b> list.<br>3. In File Explorer, open <code>Falcon BMS 4.38\User\Config</code> (your BMS folder) and look at the <code>.key</code> files.</td><td>The <b>BMS folder</b> field holds your BMS folder without you typing anything. The <b>Key file</b> list shows every <code>.key</code> file of <code>User\Config</code>, the same names as in Explorer. (If the folder is not found, type it in the field, click <b>Use this folder</b>, and note it as KO.)</td><td></td></tr>
 <tr><td>A4</td><td>Stay on <b>Troubleshoot</b>, with your usual key file chosen in the <b>Key file</b> list (top bar). Look at the chips (<b>error(s)</b>, <b>to review</b>, <b>check(s) passed</b>) and read each amber card: title, explanation and, at the bottom left, the key file name and line numbers. Open that key file in a text editor, go to those lines and check them on your cockpit.</td><td>Each card describes something real at the lines it names. Note any false alarm, and any known problem of your key file that no card shows. (No amber card at all and nothing wrong in your key file is also a pass.)</td><td></td></tr>
@@ -1151,6 +1166,22 @@ table.tests td:last-child{width:60px}
 <tr><td>G5b</td><td>1. On a shown window, click the <b>&#9654;</b> of <b>Left</b> five times, then with Shift once.<br>2. <b>Keep the shape</b> ticked: click the <b>&#9654;</b> of <b>Width</b>. Untick it, click the <b>&#9664;</b> of <b>Height</b>.</td><td>1: the window moves right 5 px, then 10 px, without clicking Apply. 2: ticked, width and height grow together (same shape); unticked, only the height changes.</td><td></td></tr>
 <tr><td>G6</td><td>1. Close every Glass Forge window and page; fly two minutes.<br>2. Quit Glass Forge (icon near the clock &rsaquo; <b>Quit</b>), start it again.</td><td>1: the instrument windows keep updating. 2: they come back at the same places. No file changed in your BMS folder.</td><td></td></tr>
 <tr><td>G7</td><td>Look at the instruments for a few minutes of flight, on the monitor you would use in your pit.</td><td>Readable and smooth (no flicker). Note what you would change: colours, thickness, size of the numbers, a missing instrument.</td><td></td></tr>
+</table>
+<h4>Alpha.13 — Several PCs, BMS Glass window, update check</h4>
+<p>N tests need two PCs on the same home network (a laptop is fine as display PC); copy <code>Tools\RTTRemote</code> of BMS to the second PC and install Glass Forge there. B tests need BMS Glass.</p>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Expected</th><th>OK / KO</th></tr>
+<tr><td>N1</td><td>On both PCs: Screens, open <b>Several PCs (home network)</b>, tick <b>Find the other Glass Forge PCs…</b>; allow the firewall.</td><td>Within 10 s each PC lists the other, with its name and address; the BMS PC says <b>main PC (BMS)</b>, the other <b>display PC</b>.</td><td></td></tr>
+<tr><td>N2</td><td>Main PC: read the RTTServer line. If it says <b>Only this PC can connect</b>, click <b>Open RTTServer to my home network…</b>, <b>Apply</b>.</td><td>Preview shows only <code>HOST = 0.0.0.0</code> (and the port); after Apply the line says the display PCs can connect.</td><td></td></tr>
+<tr><td>N3</td><td>Display PC: type the RTTRemote folder, <b>Use this folder</b>; click <b>Use this PC</b> next to the main PC; <b>Preview</b>, <b>Apply</b>.</td><td>The Screens page now edits that RTTClient.ini (path at the top); Preview shows NETWORKED, HOST, PORT and the DATA_F4, DATA_BMS, STRING_STR lines; nothing else changes.</td><td></td></tr>
+<tr><td>N4</td><td>Start BMS and RTTServer (main), RTTClient (display PC); fly.</td><td>The RTT displays of the display PC show BMS; <b>BMS data here: yes</b> on the display PC (Instruments module on).</td><td></td></tr>
+<tr><td>N5</td><td>Display PC: Instruments, show the ADI and the RWR windows there.</td><td>They move with BMS as on the main PC.</td><td></td></tr>
+<tr><td>N6</td><td>Settings &rsaquo; Files changed by Glass Forge, on each PC.</td><td>RTTServer.ini / RTTClient.ini listed with their copy; Restore puts the old file back.</td><td></td></tr>
+<tr><td>B1</td><td>PC running BMS Glass: Instruments, <b>BMS Glass (CPD / PAD)</b>, address <code>http://localhost:8740/</code>.</td><td>&ldquo;BMS Glass answers&rdquo;.</td><td></td></tr>
+<tr><td>B2</td><td>Tick <b>Show the BMS Glass window</b>, pick a monitor, <b>Fill it</b>, <b>Apply</b>.</td><td>The CPD (or PAD) page of BMS Glass fills that monitor, no border.</td><td></td></tr>
+<tr><td>B3</td><td>In flight, touch or click OSBs of that window.</td><td>The CPD reacts; BMS keeps the keyboard (a key of BMS still works at once).</td><td></td></tr>
+<tr><td>B4</td><td>Display PC: address of the BMS Glass PC (e.g. <code>192.168.1.20</code>), show the window.</td><td>BMS Glass asks once to pair (code); after that the CPD shows, also after a restart of Glass Forge.</td><td></td></tr>
+<tr><td>U1</td><td>Leave Glass Forge running near the clock more than 6 hours while a newer version is published (or ask Fabian to tell you when).</td><td>A Windows notification &ldquo;Glass Forge X is available&rdquo;; nothing installed until you click <b>Update now</b>.</td><td></td></tr>
 </table>
 <p>Known limits: a switch already ON when Glass Forge starts appears only when it moves, except on WinWing boards, which report the position of their latched switches at start. When you learn a switch, always move it through all its positions: Glass Forge learns from the movements it sees.</p>
 

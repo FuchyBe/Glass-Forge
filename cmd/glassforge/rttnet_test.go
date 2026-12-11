@@ -117,3 +117,16 @@ func TestRTTNetworkDisplayAndMainPC(t *testing.T) {
 }
 
 func mustJSON(v any) []byte { b, _ := json.Marshal(v); return b }
+
+func TestCleanGlassURL(t *testing.T) {
+	for in, want := range map[string]string{"": DefaultGlassURL, "192.168.1.20": "http://192.168.1.20:8740/", "pc:9000": "http://pc:9000/", "http://localhost:8740": "http://localhost:8740/", "https://x/y": "https://x/y"} {
+		if got, ok := cleanGlassURL(in); !ok || got != want {
+			t.Errorf("%q: %q %v", in, got, ok)
+		}
+	}
+	for _, bad := range []string{"ftp://x", "http://u:p@x/", "javascript:alert(1)"} {
+		if _, ok := cleanGlassURL(bad); ok {
+			t.Errorf("accepted %q", bad)
+		}
+	}
+}

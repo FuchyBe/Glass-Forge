@@ -108,6 +108,7 @@ func main() {
 	s.inst.sim = *sim
 	s.applyInstruments()
 	s.applyLan()
+	s.applyGlass()
 
 	ln, err := listen(*port)
 	if err != nil {
@@ -157,6 +158,7 @@ func main() {
 			log.Printf("quit")
 			s.in.virt.shutdown()
 			s.inst.shutdown()
+			s.closeGlass()
 			s.closeUI()
 			return
 		case <-tick.C:
@@ -172,7 +174,7 @@ func main() {
 				}
 			}
 			if idle := s.idle(); idle > 90*time.Second {
-				if s.in.virt.running() || s.inst.running() || *background {
+				if s.in.virt.running() || s.inst.running() || s.glassShown() || *background {
 					continue // the virtual controls (or a start with Windows) keep Glass Forge running without a page
 				}
 				log.Printf("no page for %s, quit", idle.Round(time.Second))

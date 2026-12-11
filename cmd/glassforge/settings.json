@@ -1,5 +1,15 @@
 {
   "bmsDir": "",
+  "glass": {
+    "on": false,
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "bright": 0,
+    "url": "",
+    "zoom": 0
+  },
   "debugLog": false,
   "autoUpdate": false,
   "window": {

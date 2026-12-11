@@ -39,12 +39,14 @@ type settings struct {
 	// the one of the BMS folder).
 	RTTDir string `json:"rttDir,omitempty"`
 	// Lan: find the other Glass Forge PCs of the cockpit (off by default).
-	Lan        bool   `json:"lan,omitempty"`
-	LanID      string `json:"lanId,omitempty"`
-	KeyFile    string `json:"keyFile,omitempty"`
-	ProfileDir string `json:"profileDir,omitempty"` // "" = <data>\profile
-	DebugLog   bool   `json:"debugLog"`
-	AutoUpdate bool   `json:"autoUpdate"`
+	Lan   bool   `json:"lan,omitempty"`
+	LanID string `json:"lanId,omitempty"`
+	// Glass: the BMS Glass CPD / PAD page in a window of Glass Forge.
+	Glass      GlassWin `json:"glass"`
+	KeyFile    string   `json:"keyFile,omitempty"`
+	ProfileDir string   `json:"profileDir,omitempty"` // "" = <data>\profile
+	DebugLog   bool     `json:"debugLog"`
+	AutoUpdate bool     `json:"autoUpdate"`
 	// Instruments module: one window per instrument ("rwr", "adi"…).
 	Instruments map[string]InstWin `json:"instruments,omitempty"`
 	RWR         *RWRWin            `json:"rwr,omitempty"` // alpha.10/11, moved to Instruments
@@ -87,6 +89,7 @@ type server struct {
 	learn      *learner
 	lan        lanState
 	notified   string // version already announced near the clock
+	glass      glassState
 }
 
 func newServer(data, manifest string) *server {
@@ -195,6 +198,7 @@ func (s *server) routes() http.Handler {
 	h("/api/rttnet/preview", s.apiRTTNetPreview)
 	h("/api/rttnet/apply", s.apiRTTNetApply)
 	h("/api/lan", s.apiLan)
+	h("/api/glass", s.apiGlass)
 	h("/api/keysources", s.in.apiKeySources)
 	h("/api/keysources/import", s.in.apiKeySourceImport)
 	h("/api/keysources/set", s.in.apiKeySourceSet)
