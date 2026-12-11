@@ -90,6 +90,22 @@ présenté en modules pour ne pas effrayer :
   - ensuite : instruments de secours (SAI, altimètre et badin de secours),
     EPU, HYD, compas, horloge, voyants ; aperçu de la disposition sur les
     écrans (éditeur multi-écrans) ; skin BMS.
+- **CPD / PAD de BMS Glass : accueillis, pas absorbés** (voie A, Fabian
+  11/12/2026). BMS Glass garde son code (TSD, DLINK, PDC, liaison console,
+  escadrille). Glass Forge détecte BMS Glass et propose une fenêtre sans
+  focus qui affiche sa page CPD ou PAD (servie par BMS Glass sur le réseau),
+  placée comme les autres instruments, sur n'importe quel PC du cockpit.
+  Rien n'est écrit chez BMS Glass. Le RWR reste dessiné par Glass Forge
+  (code repris de Glass, alpha.10).
+- **Plusieurs PC** (validé par Fabian le 11/12/2026, alpha.13) : pas de
+  protocole propre. RTTServer (PC de BMS) et RTTClient (PC d'affichage,
+  copie de `Tools\RTTRemote`) ; RTTClient recopie la mémoire partagée
+  (`DATA_F4`, `DATA_BMS`, `STRING_STR`), donc les instruments de Glass
+  Forge et BMS Glass marchent sur le PC d'affichage. Glass Forge règle
+  `RTTClient.ini` (dossier RTTRemote choisi) et `RTTServer.ini` (HOST
+  0.0.0.0) par Preview/Apply/safewrite, et trouve les autres copies par une
+  balise UDP locale (port 44045, désactivée par défaut, `internal/lan`).
+  Plus tard : cartes branchées sur un PC secondaire relayées au PC de BMS.
 - Panneaux tactiles pour builders (un bouton à l'écran par commande
   manquante, ICP, etc.) : fenêtre native WS_EX_NOACTIVATE (BMS garde le
   focus), un toucher envoie un bouton vJoy ou une touche ; option pour

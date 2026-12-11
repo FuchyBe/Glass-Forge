@@ -6,3 +6,6 @@ package tray
 func Start(tip string, onOpen, onQuit func()) (stop func(), err error) {
 	return func() {}, nil
 }
+
+// Notify does nothing outside Windows.
+func Notify(title, text string) {}

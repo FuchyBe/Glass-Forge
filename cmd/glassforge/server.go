@@ -25,6 +25,7 @@ import (
 	"glassforge/internal/logx"
 	"glassforge/internal/profile"
 	"glassforge/internal/rtt"
+	"glassforge/internal/tray"
 	"glassforge/internal/update"
 	"glassforge/web"
 )
@@ -32,11 +33,20 @@ import (
 // settings belong to this computer (settings.json in the data folder); the
 // user's work is in the profile.
 type settings struct {
-	BMSDir     string `json:"bmsDir"`
-	KeyFile    string `json:"keyFile,omitempty"`
-	ProfileDir string `json:"profileDir,omitempty"` // "" = <data>\profile
-	DebugLog   bool   `json:"debugLog"`
-	AutoUpdate bool   `json:"autoUpdate"`
+	BMSDir string `json:"bmsDir"`
+	// RTTDir: display PC of a cockpit with several PCs — the copy of the
+	// Tools\RTTRemote folder whose RTTClient.ini Glass Forge places ("" =
+	// the one of the BMS folder).
+	RTTDir string `json:"rttDir,omitempty"`
+	// Lan: find the other Glass Forge PCs of the cockpit (off by default).
+	Lan   bool   `json:"lan,omitempty"`
+	LanID string `json:"lanId,omitempty"`
+	// Glass: the BMS Glass CPD / PAD page in a window of Glass Forge.
+	Glass      GlassWin `json:"glass"`
+	KeyFile    string   `json:"keyFile,omitempty"`
+	ProfileDir string   `json:"profileDir,omitempty"` // "" = <data>\profile
+	DebugLog   bool     `json:"debugLog"`
+	AutoUpdate bool     `json:"autoUpdate"`
 	// Instruments module: one window per instrument ("rwr", "adi"…).
 	Instruments map[string]InstWin `json:"instruments,omitempty"`
 	RWR         *RWRWin            `json:"rwr,omitempty"` // alpha.10/11, moved to Instruments
@@ -77,6 +87,9 @@ type server struct {
 	last       *app.Result // last report, for the debug report
 	in         *inputs
 	learn      *learner
+	lan        lanState
+	notified   string // version already announced near the clock
+	glass      glassState
 }
 
 func newServer(data, manifest string) *server {
@@ -180,6 +193,12 @@ func (s *server) routes() http.Handler {
 	h("/api/instruments", s.apiInstruments)
 	h("/api/rwr.png", s.apiInstPNG)
 	h("/api/inst.png", s.apiInstPNG)
+	h("/api/rttnet", s.apiRTTNet)
+	h("/api/rttnet/dir", s.apiRTTNetDir)
+	h("/api/rttnet/preview", s.apiRTTNetPreview)
+	h("/api/rttnet/apply", s.apiRTTNetApply)
+	h("/api/lan", s.apiLan)
+	h("/api/glass", s.apiGlass)
 	h("/api/keysources", s.in.apiKeySources)
 	h("/api/keysources/import", s.in.apiKeySourceImport)
 	h("/api/keysources/set", s.in.apiKeySourceSet)
@@ -606,6 +625,12 @@ func (s *server) apiDebugReport(w http.ResponseWriter, r *http.Request) {
 		if p, ok := rtt.Find(set.BMSDir); ok {
 			addFile("bms/RTTClient.ini", p)
 		}
+		if p, ok := rtt.FindServer(set.BMSDir); ok {
+			addFile("bms/RTTServer.ini", p)
+		}
+	}
+	if set.RTTDir != "" {
+		addFile("rttremote/RTTClient.ini", filepath.Join(set.RTTDir, "RTTClient.ini"))
 	}
 }
 
@@ -625,4 +650,26 @@ func (s *server) apiDebugOpen(w http.ResponseWriter, r *http.Request) {
 func withWindows() bool {
 	on, _ := autostart.Enabled()
 	return on
+}
+
+// updateEvery: time between two update checks while Glass Forge runs.
+const updateEvery = 6 * time.Hour
+
+// periodicUpdateCheck checks for a new version and, the first time one is
+// seen, says so near the clock (the page shows its banner as usual).
+// Nothing is downloaded or installed without the user's click.
+func (s *server) periodicUpdateCheck() {
+	defer logx.Crash("update check", false)
+	u := s.checkUpdate()
+	if u.State != "ready" || u.Latest == "" {
+		return
+	}
+	s.mu.Lock()
+	first := s.notified != u.Latest
+	s.notified = u.Latest
+	s.mu.Unlock()
+	if first {
+		log.Printf("update: %s available, notification shown", u.Latest)
+		tray.Notify("Glass Forge "+u.Latest+" is available", "Open Glass Forge and click Update now. Your profile and settings are kept.")
+	}
 }

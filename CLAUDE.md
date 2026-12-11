@@ -13,7 +13,10 @@ Même famille que BMS Glass (`FuchyBe/BMS-CPD`) : Go + page web locale.
 2. **Écrans** : éditeur multi-écrans, RTT (Glass Forge devient seul
    propriétaire de `RTTClient.ini`), RWR détachable repris de Glass,
    instruments (vectoriels par défaut, option « skin BMS »), panneaux
-   tactiles. Le CPD reste à BMS Glass.
+   tactiles. Le CPD reste à BMS Glass : Glass Forge l'**accueille sans
+   l'absorber** (voie A, Fabian 11/12/2026) — il peut afficher la page CPD /
+   PAD servie par BMS Glass dans une de ses fenêtres sans focus, sans en
+   reprendre le code.
 3. **Sorties** : jauges (X27.168), voyants (MAX7219), DED et CMDS (OLED
    SSD1322 256 × 64), firmware fourni et flashé par l'appli.
 

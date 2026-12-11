@@ -26,8 +26,9 @@
 //	above copyright notice and this permission notice appear in all copies.)
 //
 // This file is part of Glass Forge (GPL-3.0); the code is written anew.
+// (Moved from internal/appwin to internal/wv2, unchanged in substance.)
 
-package appwin
+package wv2
 
 import (
 	"errors"
@@ -47,10 +48,15 @@ const (
 	loadWithAlteredSearchPath = 0x00000008
 )
 
-var procLoadLibraryEx = kernel.NewProc("LoadLibraryExW")
+var (
+	kernel = syscall.NewLazyDLL("kernel32.dll")
 
-// errNoRuntime: no usable WebView2 Runtime on this PC.
-var errNoRuntime = errors.New("WebView2 Runtime not installed")
+	procLoadLibraryEx  = kernel.NewProc("LoadLibraryExW")
+	procGetProcAddress = kernel.NewProc("GetProcAddress")
+)
+
+// ErrNoRuntime: no usable WebView2 Runtime on this PC.
+var ErrNoRuntime = errors.New("WebView2 Runtime not installed")
 
 // readReg is the regReader of this PC.
 func readReg(hkcu bool, path, name string) string {
@@ -92,29 +98,29 @@ func readReg(hkcu bool, path, name string) string {
 	return ""
 }
 
-// findRuntime returns the runtime DLL to load and its version.
-func findRuntime() (string, version, error) {
-	lowest, _ := parseVersion(minRuntime)
+// FindRuntime returns the runtime DLL to load and its version.
+func FindRuntime() (string, Version, error) {
+	lowest, _ := ParseVersion(MinRuntime)
 	for _, dir := range runtimeDirs(readReg, os.Getenv) {
-		v, ok := parseVersion(winBase(dir))
-		if !ok || v.compare(lowest) < 0 {
+		v, ok := ParseVersion(winBase(dir))
+		if !ok || v.Compare(lowest) < 0 {
 			continue
 		}
 		dll, err := clientDLL(dir, runtime.GOARCH)
 		if err != nil {
-			return "", version{}, err
+			return "", Version{}, err
 		}
 		if st, err := os.Stat(dll); err == nil && !st.IsDir() {
 			return dll, v, nil
 		}
 	}
-	return "", version{}, errNoRuntime
+	return "", Version{}, ErrNoRuntime
 }
 
 // Available reports whether the WebView2 Runtime (Evergreen, per-machine
 // or per-user) is installed.
 func Available() bool {
-	_, _, err := findRuntime()
+	_, _, err := FindRuntime()
 	return err == nil
 }
 
@@ -124,9 +130,9 @@ var (
 	symbol = []byte("CreateWebViewEnvironmentWithOptionsInternal\x00")
 )
 
-// createProc loads the runtime DLL (kept for the life of the process) and
-// returns its environment factory.
-func createProc(dll string, v version) (uintptr, error) {
+// CreateProc loads the runtime DLL (kept for the life of the process) and
+// returns its environment factory. v is only logged.
+func CreateProc(dll string, v Version) (uintptr, error) {
 	loadMu.Lock()
 	defer loadMu.Unlock()
 	if p, ok := loaded[dll]; ok {
@@ -147,6 +153,31 @@ func createProc(dll string, v version) (uintptr, error) {
 		return 0, fmt.Errorf("%s has no CreateWebViewEnvironmentWithOptionsInternal: %v", dll, e)
 	}
 	loaded[dll] = p
-	log.Printf("appwin: WebView2 Runtime %s (%s)", v, dll)
+	log.Printf("wv2: WebView2 Runtime %s (%s)", v, dll)
 	return p, nil
+}
+
+// CreateEnvironment asks the runtime in dll (loaded by CreateProc) for an
+// environment using the user data folder udf; done (an
+// ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler, IID
+// IIDEnvCompletedHandler) receives it on the calling thread, which must be
+// an STA thread with a message loop.
+func CreateEnvironment(dll, udf string, done *Handler) error {
+	create, err := CreateProc(dll, Version{})
+	if err != nil {
+		return err
+	}
+	p, err := syscall.UTF16PtrFromString(udf)
+	if err != nil {
+		return err
+	}
+	initVtables()
+	const checkRuntimeVersion, runtimeInstalled = 1, 0
+	hr, _, _ := syscall.SyscallN(create, checkRuntimeVersion, runtimeInstalled,
+		uintptr(unsafe.Pointer(p)), options.ref(), done.Ref())
+	runtime.KeepAlive(p)
+	if Failed(hr) {
+		return fmt.Errorf("WebView2 environment: HRESULT 0x%08X", uint32(hr))
+	}
+	return nil
 }

@@ -107,6 +107,8 @@ func main() {
 	overlay.EnableDPI()
 	s.inst.sim = *sim
 	s.applyInstruments()
+	s.applyLan()
+	s.applyGlass()
 
 	ln, err := listen(*port)
 	if err != nil {
@@ -149,17 +151,30 @@ func main() {
 	}
 
 	tick := time.NewTicker(10 * time.Second)
+	lastCheck := time.Now()
 	for {
 		select {
 		case <-s.quit:
 			log.Printf("quit")
 			s.in.virt.shutdown()
 			s.inst.shutdown()
+			s.closeGlass()
 			s.closeUI()
 			return
 		case <-tick.C:
+			// Glass Forge may run for days near the clock (start with
+			// Windows, instruments): look for a new version every 6 hours.
+			if time.Since(lastCheck) >= updateEvery {
+				lastCheck = time.Now()
+				s.mu.Lock()
+				auto := s.set.AutoUpdate
+				s.mu.Unlock()
+				if auto {
+					go s.periodicUpdateCheck()
+				}
+			}
 			if idle := s.idle(); idle > 90*time.Second {
-				if s.in.virt.running() || s.inst.running() || *background {
+				if s.in.virt.running() || s.inst.running() || s.glassShown() || *background {
 					continue // the virtual controls (or a start with Windows) keep Glass Forge running without a page
 				}
 				log.Printf("no page for %s, quit", idle.Round(time.Second))

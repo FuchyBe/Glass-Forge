@@ -51,6 +51,7 @@ func (s *server) apiModules(w http.ResponseWriter, r *http.Request) {
 		}
 		s.in.virt.apply(s.prof.Get())
 		s.applyInstruments()
+		s.applyGlass()
 	}
 	p := s.prof.Get()
 	writeJSON(w, map[string]any{"modules": p.Modules, "suggest": suggestModules(p)})
