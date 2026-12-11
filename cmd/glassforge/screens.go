@@ -110,19 +110,22 @@ func (s *server) apiScreens(w http.ResponseWriter, r *http.Request) {
 	base := s.bmsDir()
 	mons, src, merr := monitors()
 	out := map[string]any{"monitors": mons, "monitorSource": src, "monitorError": merr, "displays": rtt.Displays}
-	if !bmsdir.IsBMS(base) {
-		out["error"] = "Pick your BMS folder first (Troubleshoot tab)."
+	path, exists, display, perr := s.rttClientPath()
+	if perr != nil {
+		out["error"] = perr.Error()
 		writeJSON(w, out)
 		return
 	}
-	path, exists := rtt.Find(base)
+	out["displayPC"] = display
 	f, err := rtt.ReadFile(path)
 	if err != nil {
 		httpErr(w, err)
 		return
 	}
 	out["rtt"] = map[string]any{"path": path, "exists": exists, "layout": f.Layout(), "info": f.Info()}
-	out["cfg"] = readCfgInfo(base)
+	if !display {
+		out["cfg"] = readCfgInfo(base)
+	}
 	writeJSON(w, out)
 }
 
@@ -140,13 +143,13 @@ type fileChange struct {
 // the new User.cfg, from the current files.
 func (s *server) screensPlan(b screensBody) (iniCh, cfgCh *fileChange, err error) {
 	base := s.bmsDir()
-	if !bmsdir.IsBMS(base) {
-		return nil, nil, errors.New("pick your BMS folder first (Troubleshoot tab)")
+	path, exists, display, perr := s.rttClientPath()
+	if perr != nil {
+		return nil, nil, perr
 	}
 	if len(b.Displays) == 0 {
 		return nil, nil, errors.New("no display given")
 	}
-	path, exists := rtt.Find(base)
 	old := ""
 	if exists {
 		raw, err := os.ReadFile(path)
@@ -175,6 +178,9 @@ func (s *server) screensPlan(b screensBody) (iniCh, cfgCh *fileChange, err error
 	iniCh = &fileChange{Path: path, Exists: exists, Changed: text != old, Diff: rtt.Diff(old, text), old: old, text: text}
 	if f.GeneratedByHelios() {
 		iniCh.Note = "Helios wrote this file: if Helios writes it again, it puts its own positions back. Helios users can keep Helios in charge and use Export instead."
+	}
+	if display { // User.cfg is on the PC of BMS
+		return iniCh, nil, nil
 	}
 	ci := readCfgInfo(base)
 	if ci.Path != "" && !ci.OK {
@@ -222,7 +228,7 @@ func (s *server) apiScreensApply(w http.ResponseWriter, r *http.Request) {
 	written := []string{}
 	if ini.Changed {
 		if st, err := os.Stat(filepath.Dir(ini.Path)); err != nil || !st.IsDir() {
-			httpErr(w, errors.New("no Tools\\RTTRemote folder in your BMS install: Glass Forge does not create it"))
+			httpErr(w, errors.New("no RTTRemote folder (Tools\\RTTRemote of BMS, or the folder chosen for a display PC): Glass Forge does not create it"))
 			return
 		}
 		if _, err := s.learn.journal.Write(ini.Path, []byte(ini.text), "RTT layout from the Screens page"); err != nil {

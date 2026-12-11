@@ -343,3 +343,34 @@ func wndProc(hwnd, message, wParam, lParam uintptr) uintptr {
 	r, _, _ := procDefWindowProc.Call(hwnd, message, wParam, lParam)
 	return r
 }
+
+const (
+	nifInfo  = 0x10
+	niifInfo = 0x1
+)
+
+// Notify shows a Windows notification from the icon near the clock (title
+// and text, clipped). Nothing happens when the icon is not shown.
+func Notify(title, text string) {
+	mu.Lock()
+	defer mu.Unlock()
+	for _, ic := range icons {
+		if !ic.added {
+			continue
+		}
+		n := ic.nid // copy: only the balloon changes
+		n.Flags = nifInfo
+		n.InfoFlags = niifInfo
+		t := utf16.Encode([]rune(title))
+		if len(t) > len(n.InfoTitle)-1 {
+			t = t[:len(n.InfoTitle)-1]
+		}
+		copy(n.InfoTitle[:], t)
+		b := utf16.Encode([]rune(text))
+		if len(b) > len(n.Info)-1 {
+			b = b[:len(n.Info)-1]
+		}
+		copy(n.Info[:], b)
+		procShellNotifyIcon.Call(nimModify, uintptr(unsafe.Pointer(&n)))
+	}
+}
