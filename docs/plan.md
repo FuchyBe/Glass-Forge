@@ -90,6 +90,18 @@ présenté en modules pour ne pas effrayer :
   - ensuite : instruments de secours (SAI, altimètre et badin de secours),
     EPU, HYD, compas, horloge, voyants ; aperçu de la disposition sur les
     écrans (éditeur multi-écrans) ; skin BMS.
+- **CPD / PAD de BMS Glass : accueillis, pas absorbés** (voie A, Fabian
+  11/12/2026). BMS Glass garde son code (TSD, DLINK, PDC, liaison console,
+  escadrille). Glass Forge détecte BMS Glass et propose une fenêtre sans
+  focus qui affiche sa page CPD ou PAD (servie par BMS Glass sur le réseau),
+  placée comme les autres instruments, sur n'importe quel PC du cockpit.
+  Rien n'est écrit chez BMS Glass. Le RWR reste dessiné par Glass Forge
+  (code repris de Glass, alpha.10).
+- **Proposé, à valider** : mode réseau « principal / affichage » — le PC de
+  BMS envoie les données des instruments (≈ 1 Ko, 30-60 Hz) aux PC
+  d'affichage du réseau local, qui dessinent leurs fenêtres eux-mêmes ;
+  `RTTClient.ini` écrit sur le PC d'affichage avec l'adresse du PC de BMS ;
+  plus tard, cartes branchées sur un PC secondaire relayées au PC de BMS.
 - Panneaux tactiles pour builders (un bouton à l'écran par commande
   manquante, ICP, etc.) : fenêtre native WS_EX_NOACTIVATE (BMS garde le
   focus), un toucher envoie un bouton vJoy ou une touche ; option pour
