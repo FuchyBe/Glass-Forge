@@ -15,6 +15,7 @@ import (
 	"unsafe"
 
 	"glassforge/internal/overlay"
+	"glassforge/internal/wv2"
 )
 
 var (
@@ -51,7 +52,6 @@ var (
 	procGetMonitorInfo    = user32.NewProc("GetMonitorInfoW")
 	procCreateSolidBrush  = gdi32.NewProc("CreateSolidBrush")
 	procGetModuleHandle   = kernel.NewProc("GetModuleHandleW")
-	procGetProcAddress    = kernel.NewProc("GetProcAddress")
 )
 
 const (
@@ -181,7 +181,7 @@ type Window struct {
 	env       uintptr
 	ctrl      uintptr
 	view      uintptr
-	handlers  []*handler
+	handlers  []*wv2.Handler
 }
 
 var (
@@ -266,6 +266,10 @@ func monitorWork(hwnd uintptr) image.Rectangle {
 	return mi.Work.image()
 }
 
+// Available reports whether the WebView2 Runtime (Evergreen, per-machine
+// or per-user) is installed.
+func Available() bool { return wv2.Available() }
+
 // Open creates the window and shows it once WebView2 has started loading
 // o.URL. It returns an error (at most 15 s later) when the runtime is
 // missing or anything fails; the caller then uses the default browser.
@@ -279,7 +283,7 @@ func Open(o Options) (*Window, error) {
 	if o.Title == "" {
 		o.Title = "Glass Forge"
 	}
-	dll, v, err := findRuntime()
+	dll, v, err := wv2.FindRuntime()
 	if err != nil {
 		return nil, err
 	}
@@ -294,7 +298,7 @@ func Open(o Options) (*Window, error) {
 	if err := os.MkdirAll(udf, 0o755); err != nil {
 		return nil, fmt.Errorf("appwin: %v", err)
 	}
-	if _, err := createProc(dll, v); err != nil {
+	if _, err := wv2.CreateProc(dll, v); err != nil {
 		return nil, err
 	}
 	w := &Window{opt: o, dll: dll, udf: udf, done: make(chan struct{}), ready: make(chan error, 1)}
@@ -322,11 +326,11 @@ func (w *Window) run(r image.Rectangle) {
 	// COM state.
 	runtime.LockOSThread()
 	defer close(w.done)
-	if hr, _, _ := procCoInitializeEx.Call(0, coinitApartmentThreaded); failed(hr) {
+	if hr := wv2.CoInitialize(); wv2.Failed(hr) {
 		w.signal(fmt.Errorf("appwin: CoInitializeEx: 0x%08X", uint32(hr)))
 		return
 	}
-	defer procCoUninitialize.Call()
+	defer wv2.CoUninitialize()
 	if err := register(); err != nil {
 		w.signal(err)
 		return
@@ -373,7 +377,7 @@ func (w *Window) run(r image.Rectangle) {
 	// The handlers stay pinned (WebView2 may still hold them) but no
 	// longer keep this window alive.
 	for _, hd := range w.handlers {
-		hd.invoke = nil
+		hd.Detach()
 	}
 	w.signal(errors.New("appwin: window closed while starting"))
 }
@@ -393,134 +397,120 @@ func (w *Window) signal(err error) {
 // startWebView (window thread) asks the runtime for an environment; the
 // rest happens in the completion handlers.
 func (w *Window) startWebView() error {
-	create, err := createProc(w.dll, version{})
-	if err != nil {
-		return err
-	}
-	envDone := newHandler(iidEnvCompletedHandler, w.environmentCreated)
+	envDone := wv2.NewHandler(wv2.IIDEnvCompletedHandler, w.environmentCreated)
 	w.handlers = append(w.handlers, envDone)
-	udf, err := syscall.UTF16PtrFromString(w.udf)
-	if err != nil {
-		return err
-	}
-	const checkRuntimeVersion, runtimeInstalled = 1, 0
-	hr, _, _ := syscall.SyscallN(create, checkRuntimeVersion, runtimeInstalled,
-		uintptr(unsafe.Pointer(udf)), options.ref(), envDone.ref())
-	if failed(hr) {
-		return fmt.Errorf("WebView2 environment: HRESULT 0x%08X", uint32(hr))
-	}
-	return nil
+	return wv2.CreateEnvironment(w.dll, w.udf, envDone)
 }
 
 func (w *Window) environmentCreated(code, env uintptr) uintptr {
 	hwnd := w.hwnd.Load()
 	if w.abandoned.Load() || hwnd == 0 {
 		w.destroy()
-		return sOK
+		return wv2.SOK
 	}
-	if failed(code) || env == 0 {
+	if wv2.Failed(code) || env == 0 {
 		w.signal(fmt.Errorf("WebView2 environment: HRESULT 0x%08X", uint32(code)))
 		w.destroy()
-		return sOK
+		return wv2.SOK
 	}
 	// As the official loader does: hold the environment through its own
 	// interface.
-	if e := queryInterface(env, &iidEnvironment); e != 0 {
+	if e := wv2.QueryInterface(env, &wv2.IIDEnvironment); e != 0 {
 		w.env = e
 	} else {
-		comCall(env, unknownAddRef)
+		wv2.Call(env, wv2.UnknownAddRef)
 		w.env = env
 	}
-	ctrlDone := newHandler(iidCtrlCompletedHandler, w.controllerCreated)
+	ctrlDone := wv2.NewHandler(wv2.IIDCtrlCompletedHandler, w.controllerCreated)
 	w.handlers = append(w.handlers, ctrlDone)
-	if hr := comCall(w.env, envCreateController, hwnd, ctrlDone.ref()); failed(hr) {
+	if hr := wv2.Call(w.env, wv2.EnvCreateController, hwnd, ctrlDone.Ref()); wv2.Failed(hr) {
 		w.signal(fmt.Errorf("WebView2 controller: HRESULT 0x%08X", uint32(hr)))
 		w.destroy()
 	}
-	return sOK
+	return wv2.SOK
 }
 
 func (w *Window) controllerCreated(code, ctrl uintptr) uintptr {
-	if failed(code) || ctrl == 0 {
+	if wv2.Failed(code) || ctrl == 0 {
 		w.signal(fmt.Errorf("WebView2 controller: HRESULT 0x%08X", uint32(code)))
 		w.destroy()
-		return sOK
+		return wv2.SOK
 	}
-	comCall(ctrl, unknownAddRef)
+	wv2.Call(ctrl, wv2.UnknownAddRef)
 	w.ctrl = ctrl
 	if w.abandoned.Load() || w.hwnd.Load() == 0 {
 		w.destroy()
-		return sOK
+		return wv2.SOK
 	}
-	if hr := comCall(ctrl, ctrlGetCoreWebView2, uintptr(unsafe.Pointer(&w.view))); failed(hr) || w.view == 0 {
+	if hr := wv2.Call(ctrl, wv2.CtrlGetCoreWebView2, uintptr(unsafe.Pointer(&w.view))); wv2.Failed(hr) || w.view == 0 {
 		w.view = 0
 		w.signal(fmt.Errorf("WebView2 view: HRESULT 0x%08X", uint32(hr)))
 		w.destroy()
-		return sOK
+		return wv2.SOK
 	}
 	w.configure()
 
 	// Background until the page paints (ICoreWebView2Controller2, runtime
 	// 86+; ignored if missing).
-	if c2 := queryInterface(ctrl, &iidController2); c2 != 0 {
+	if c2 := wv2.QueryInterface(ctrl, &wv2.IIDController2); c2 != 0 {
 		bg := uintptr(bgWebViewDark)
 		if w.opt.child {
 			bg = bgWebViewLight
 		}
-		comCall(c2, ctrl2PutBackgroundColor, bg)
-		release(c2)
+		wv2.Call(c2, wv2.Ctrl2PutBackgroundColor, bg)
+		wv2.Release(c2)
 	}
 	w.resize()
-	comCall(ctrl, ctrlPutIsVisible, 1)
+	wv2.Call(ctrl, wv2.CtrlPutIsVisible, 1)
 
 	u, err := syscall.UTF16PtrFromString(w.opt.URL)
 	if err != nil {
 		w.signal(fmt.Errorf("appwin: bad URL: %v", err))
 		w.destroy()
-		return sOK
+		return wv2.SOK
 	}
-	if hr := comCall(w.view, viewNavigate, uintptr(unsafe.Pointer(u))); failed(hr) {
+	if hr := wv2.Call(w.view, wv2.ViewNavigate, uintptr(unsafe.Pointer(u))); wv2.Failed(hr) {
 		w.signal(fmt.Errorf("WebView2 Navigate: HRESULT 0x%08X", uint32(hr)))
 		w.destroy()
-		return sOK
+		return wv2.SOK
 	}
 	h := w.hwnd.Load()
 	procShowWindow.Call(h, swShowNormal)
 	w.toFront()
 	w.signal(nil)
-	return sOK
+	return wv2.SOK
 }
 
 // configure (window thread) sets the settings and the event handlers.
 func (w *Window) configure() {
 	var settings uintptr
-	if hr := comCall(w.view, viewGetSettings, uintptr(unsafe.Pointer(&settings))); !failed(hr) && settings != 0 {
-		comCall(settings, settingsPutStatusBar, 0)
+	if hr := wv2.Call(w.view, wv2.ViewGetSettings, uintptr(unsafe.Pointer(&settings))); !wv2.Failed(hr) && settings != 0 {
+		wv2.Call(settings, wv2.SettingsPutStatusBar, 0)
 		dev := uintptr(0)
 		if w.opt.DevTools {
 			dev = 1
 		}
-		comCall(settings, settingsPutDevTools, dev)
+		wv2.Call(settings, wv2.SettingsPutDevTools, dev)
 		// Default context menus, script dialogs (alert/confirm), file
 		// pickers and downloads stay as WebView2 provides them.
-		release(settings)
+		wv2.Release(settings)
 	}
 	var token int64
-	add := func(idx int, iid guid, f func(a, b uintptr) uintptr) {
-		h := newHandler(iid, f)
+	add := func(idx int, iid wv2.GUID, f func(a, b uintptr) uintptr) {
+		h := wv2.NewHandler(iid, f)
 		w.handlers = append(w.handlers, h)
-		if hr := comCall(w.view, idx, h.ref(), uintptr(unsafe.Pointer(&token))); failed(hr) {
+		if hr := wv2.Call(w.view, idx, h.Ref(), uintptr(unsafe.Pointer(&token))); wv2.Failed(hr) {
 			log.Printf("appwin: event %d: HRESULT 0x%08X", idx, uint32(hr))
 		}
 	}
-	add(viewAddNewWindow, iidNewWindowHandler, w.newWindowRequested)
-	add(viewAddNavStarting, iidNavStartingHandler, w.navigationStarting)
-	add(viewAddProcessFailed, iidProcessFailedHandler, func(sender, args uintptr) uintptr {
+	add(wv2.ViewAddNewWindow, wv2.IIDNewWindowHandler, w.newWindowRequested)
+	add(wv2.ViewAddNavStarting, wv2.IIDNavStartingHandler, w.navigationStarting)
+	add(wv2.ViewAddProcessFailed, wv2.IIDProcessFailedHandler, func(sender, args uintptr) uintptr {
 		log.Printf("appwin: a WebView2 process failed")
-		return sOK
+		return wv2.SOK
 	})
 	if w.opt.child {
-		add(viewAddTitleChanged, iidTitleChangedHandler, w.titleChanged)
+		add(wv2.ViewAddTitleChanged, wv2.IIDTitleChangedHandler, w.titleChanged)
 	}
 }
 
@@ -528,40 +518,40 @@ func (w *Window) configure() {
 // pages (the manual) open in a second app window, other sites in the
 // user's browser (OnExternal).
 func (w *Window) newWindowRequested(sender, args uintptr) uintptr {
-	uri := getString(args, newWindowArgsGetURI)
+	uri := wv2.GetString(args, wv2.NewWindowArgsGetURI)
 	switch classify(w.opt.origin, uri) {
 	case linkInternal:
-		comCall(args, newWindowArgsPutHandled, 1)
+		wv2.Call(args, wv2.NewWindowArgsPutHandled, 1)
 		go w.openChild(uri)
 	case linkExternal:
 		if f := w.opt.OnExternal; f != nil {
-			comCall(args, newWindowArgsPutHandled, 1)
+			wv2.Call(args, wv2.NewWindowArgsPutHandled, 1)
 			go f(uri)
 		}
 	}
-	return sOK
+	return wv2.SOK
 }
 
 // navigationStarting keeps the app window on the app: a link to another
 // site, followed in place, goes to the browser instead.
 func (w *Window) navigationStarting(sender, args uintptr) uintptr {
-	uri := getString(args, navStartingArgsGetURI)
+	uri := wv2.GetString(args, wv2.NavStartingArgsGetURI)
 	if classify(w.opt.origin, uri) == linkExternal {
 		if f := w.opt.OnExternal; f != nil {
-			comCall(args, navStartingArgsPutCancel, 1)
+			wv2.Call(args, wv2.NavStartingArgsPutCancel, 1)
 			go f(uri)
 		}
 	}
-	return sOK
+	return wv2.SOK
 }
 
 func (w *Window) titleChanged(sender, args uintptr) uintptr {
-	if t := getString(sender, viewGetDocumentTitle); t != "" {
+	if t := wv2.GetString(sender, wv2.ViewGetDocumentTitle); t != "" {
 		if p, err := syscall.UTF16PtrFromString(t); err == nil {
 			procSetWindowText.Call(w.hwnd.Load(), uintptr(unsafe.Pointer(p)))
 		}
 	}
-	return sOK
+	return wv2.SOK
 }
 
 // openChild shows u in the window opened by the page, opening it if
@@ -611,7 +601,7 @@ func (w *Window) resize() {
 	}
 	var cr rect
 	procGetClientRect.Call(w.hwnd.Load(), uintptr(unsafe.Pointer(&cr)))
-	putBounds(w.ctrl, cr)
+	wv2.PutBounds(w.ctrl, wv2.Rect(cr))
 }
 
 // trackNormal (window thread) remembers the rectangle of the window when
@@ -644,18 +634,18 @@ func (w *Window) toFront() {
 		procSetWindowPos.Call(h, hwndNoTopmost, 0, 0, 0, 0, swpNoMove|swpNoSize|swpNoActivate)
 	}
 	if w.ctrl != 0 {
-		comCall(w.ctrl, ctrlMoveFocus, moveFocusProgrammatic)
+		wv2.Call(w.ctrl, wv2.CtrlMoveFocus, wv2.MoveFocusProgrammatic)
 	}
 }
 
 // teardown (window thread) closes WebView2; it may run more than once.
 func (w *Window) teardown() {
 	if w.ctrl != 0 {
-		comCall(w.ctrl, ctrlClose)
+		wv2.Call(w.ctrl, wv2.CtrlClose)
 	}
-	release(w.view)
-	release(w.ctrl)
-	release(w.env)
+	wv2.Release(w.view)
+	wv2.Release(w.ctrl)
+	wv2.Release(w.env)
 	w.view, w.ctrl, w.env = 0, 0, 0
 }
 
@@ -717,7 +707,7 @@ func (w *Window) Navigate(url string) {
 			return
 		}
 		if u, err := syscall.UTF16PtrFromString(url); err == nil {
-			comCall(w.view, viewNavigate, uintptr(unsafe.Pointer(u)))
+			wv2.Call(w.view, wv2.ViewNavigate, uintptr(unsafe.Pointer(u)))
 		}
 	})
 }
@@ -773,7 +763,7 @@ func (w *Window) Rect() image.Rectangle {
 func wndProc(hwnd, message, wParam, lParam uintptr) uintptr {
 	if message == wmGetMinMaxInfo {
 		// Also sent during CreateWindowEx, before the window is known.
-		mi := (*minMaxInfo)(ptr(lParam))
+		mi := (*minMaxInfo)(wv2.Ptr(lParam))
 		p := minTrack(windowDPI(hwnd), monitorWork(hwnd))
 		mi.MinTrackSize = point{int32(p.X), int32(p.Y)}
 		return 0
@@ -792,9 +782,9 @@ func wndProc(hwnd, message, wParam, lParam uintptr) uintptr {
 	case wmSize:
 		if w.ctrl != 0 {
 			if wParam == sizeMinimized {
-				comCall(w.ctrl, ctrlPutIsVisible, 0) // saves CPU while minimised
+				wv2.Call(w.ctrl, wv2.CtrlPutIsVisible, 0) // saves CPU while minimised
 			} else {
-				comCall(w.ctrl, ctrlPutIsVisible, 1)
+				wv2.Call(w.ctrl, wv2.CtrlPutIsVisible, 1)
 				w.resize()
 			}
 		}
@@ -803,19 +793,19 @@ func wndProc(hwnd, message, wParam, lParam uintptr) uintptr {
 	case wmMove:
 		if w.ctrl != 0 {
 			// Keeps <select> drop-downs and other pop-ups in place.
-			comCall(w.ctrl, ctrlNotifyParentMoved)
+			wv2.Call(w.ctrl, wv2.CtrlNotifyParentMoved)
 		}
 		w.trackNormal()
 		return 0
 	case wmSetFocus:
 		if w.ctrl != 0 {
-			comCall(w.ctrl, ctrlMoveFocus, moveFocusProgrammatic)
+			wv2.Call(w.ctrl, wv2.CtrlMoveFocus, wv2.MoveFocusProgrammatic)
 		}
 		return 0
 	case wmDpiChanged:
 		// Per-monitor DPI: take the size Windows suggests for the new
 		// monitor; WebView2 rescales the page itself.
-		r := (*rect)(ptr(lParam))
+		r := (*rect)(wv2.Ptr(lParam))
 		procSetWindowPos.Call(hwnd, 0, uintptr(r.Left), uintptr(r.Top),
 			uintptr(r.Right-r.Left), uintptr(r.Bottom-r.Top), swpNoZOrder|swpNoActivate)
 		return 0
