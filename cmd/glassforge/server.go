@@ -199,6 +199,8 @@ func (s *server) routes() http.Handler {
 	h("/api/rttnet/apply", s.apiRTTNetApply)
 	h("/api/lan", s.apiLan)
 	h("/api/glass", s.apiGlass)
+	h("/api/glasscmds", s.apiGlassCmds)
+	h("/api/glasscmds/read", s.apiGlassCmdsRead)
 	h("/api/keysources", s.in.apiKeySources)
 	h("/api/keysources/import", s.in.apiKeySourceImport)
 	h("/api/keysources/set", s.in.apiKeySourceSet)
@@ -279,9 +281,13 @@ func (s *server) apiReport(w http.ResponseWriter, r *http.Request) {
 	s.lastPing = time.Now()
 	s.mu.Unlock()
 	t0 := time.Now()
-	res := app.Analyze(dir, key)
+	var g16, g15 []string
+	if g := s.prof.Get().GlassCmds; g != nil {
+		g16, g15 = g.F16, g.F15
+	}
+	res := app.AnalyzeGlass(dir, key, g16, g15)
 	if res.Error != "" && key != "" && res.Report == nil && bmsdir.IsBMS(dir) {
-		res = app.Analyze(dir, "") // remembered key file gone: default one
+		res = app.AnalyzeGlass(dir, "", g16, g15) // remembered key file gone: default one
 	}
 	if res.Report != nil {
 		p := s.prof.Get()

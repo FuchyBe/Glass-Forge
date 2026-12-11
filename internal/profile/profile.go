@@ -105,13 +105,16 @@ type Profile struct {
 	// only), and switches learned from their keystrokes.
 	KeySources []KeySource  `json:"keySources,omitempty"`
 	KeyLearned []KeyLearned `json:"keyLearned,omitempty"`
+	// GlassCmds: the commands BMS Glass sends (CPD / Eagle PAD), read from
+	// BMS Glass; Glass Forge.key gives each of them a keyboard key.
+	GlassCmds *GlassCmds `json:"glassCmds,omitempty"`
 
 	// Extra holds the top-level fields this version does not know (written
 	// by a newer version): kept and written back unchanged.
 	Extra map[string]json.RawMessage `json:"-"`
 }
 
-var known = map[string]bool{"schema": true, "savedBy": true, "savedOn": true, "savedAt": true, "ignored": true, "boards": true, "learned": true, "baseKey": true, "virtual": true, "freejoy": true, "modules": true, "keySources": true, "keyLearned": true}
+var known = map[string]bool{"schema": true, "savedBy": true, "savedOn": true, "savedAt": true, "ignored": true, "boards": true, "learned": true, "baseKey": true, "virtual": true, "freejoy": true, "modules": true, "keySources": true, "keyLearned": true, "glassCmds": true}
 
 // Virtual holds the virtual controls: rules turning a physical input into a
 // vJoy button or a key (what Joystick Gremlin did), and whether they run.
@@ -154,6 +157,17 @@ type KeyLearned struct {
 	Mods     int       `json:"mods"`
 	Device   string    `json:"device,omitempty"` // keyboard that sent it
 	At       time.Time `json:"at"`
+}
+
+// GlassCmds is the list of callbacks BMS Glass sends, as read from its
+// /api/callbacks (F16: the CPD; F15: the Eagle PAD), with the address it came
+// from and when. Decision of Fabian, 11/12/2026: Glass Forge is the only
+// writer of key assignments; BMS Glass only reads the key file.
+type GlassCmds struct {
+	F16  []string  `json:"f16"`
+	F15  []string  `json:"f15"`
+	From string    `json:"from"` // BMS Glass address it was read from
+	At   time.Time `json:"at"`
 }
 
 // MarshalJSON writes the known fields and Extra.

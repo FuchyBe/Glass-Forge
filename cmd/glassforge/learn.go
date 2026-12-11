@@ -14,6 +14,7 @@ import (
 	"glassforge/internal/app"
 	"glassforge/internal/bmsdir"
 	"glassforge/internal/catalog"
+	"glassforge/internal/keyassign"
 	"glassforge/internal/keyfile"
 	"glassforge/internal/learn"
 	"glassforge/internal/live"
@@ -375,28 +376,58 @@ func (s *server) apiLearn(w http.ResponseWriter, r *http.Request) {
 
 // ---- Glass Forge.key ----
 
-// ownKey builds Glass Forge.key from the user's key file and the learned
-// switches. It returns the base name, the new text and the diff.
-func (s *server) ownKey() (base string, text string, diff []learn.DiffLine, err error) {
+// OwnTwin is the F-15C key file Glass Forge builds next to Glass Forge.key
+// (BMS reads "<name>-F15ABCD.key" when the F-15C is in 3D).
+const OwnTwin = "Glass Forge-F15ABCD.key"
+
+// ownBuild is what Preview shows and Apply writes.
+type ownBuild struct {
+	Base string // the user's key file Glass Forge.key is built from
+	Text string
+	Diff []learn.DiffLine
+	// Glass: the lines added for the commands of BMS Glass (F-16 file).
+	Glass   []glassLine
+	Skipped []string // BMS Glass commands that got no key (no free combination)
+	// Twin: Glass Forge-F15ABCD.key, built from the user's F-15C key file;
+	// nil when the user has none (NoTwin says so).
+	Twin   *ownTwin
+	NoTwin string
+}
+
+type ownTwin struct {
+	Base  string // the user's F-15C key file
+	Text  string
+	Diff  []learn.DiffLine
+	Glass []glassLine
+}
+
+// ownKey builds Glass Forge.key from the user's key file, the learned
+// switches and the commands of BMS Glass, and its F-15C twin. The user's
+// files are only read.
+func (s *server) ownKey() (*ownBuild, error) {
 	p := s.prof.Get()
 	res := s.lastResult()
 	if res == nil || res.Report == nil {
-		return "", "", nil, errors.New("run the checks first")
+		return nil, errors.New("run the checks first")
 	}
-	base = p.BaseKey
+	base := p.BaseKey
 	if base == "" {
 		base = res.Report.KeyFile
 	}
+	b := &ownBuild{Base: base}
 	if strings.EqualFold(base, OwnKey) {
-		return "", "", nil, errors.New("pick your own key file in the Key file list, not Glass Forge.key")
+		return nil, errors.New("pick your own key file in the Key file list, not Glass Forge.key")
 	}
-	if len(p.Learned) == 0 {
-		return base, "", nil, errors.New("no switch learned yet")
+	gc := p.GlassCmds
+	hasGlass := gc != nil && (len(gc.F16) > 0 || len(gc.F15) > 0)
+	if len(p.Learned) == 0 && !hasGlass {
+		return b, errors.New("no switch learned yet, and the commands of BMS Glass are not read yet")
 	}
 	cfgDir := bmsdir.ConfigDir(s.set.BMSDir)
-	kf, err := keyfile.ReadFile(filepath.Join(cfgDir, filepath.Base(base)))
+	basePath := filepath.Join(cfgDir, filepath.Base(base))
+	kf, err := keyfile.ReadFile(basePath)
 	if err != nil {
-		return base, "", nil, err
+		return b, err
 	}
 	var groups []learn.Learned
 	for _, ls := range p.Learned {
@@ -406,15 +437,15 @@ func (s *server) ownKey() (base string, text string, diff []learn.DiffLine, err 
 				g.Purge = append(g.Purge, pos.Callback)
 			}
 		}
-		for _, b := range ls.Bindings {
-			g.Bindings = append(g.Bindings, learn.Binding{Callback: b.Callback, BMS: b.BMS, Release: b.Release, Position: b.Position, Family: ls.Family})
-			if !contains(g.Purge, b.Callback) {
-				g.Purge = append(g.Purge, b.Callback)
+		for _, bd := range ls.Bindings {
+			g.Bindings = append(g.Bindings, learn.Binding{Callback: bd.Callback, BMS: bd.BMS, Release: bd.Release, Position: bd.Position, Family: ls.Family})
+			if !contains(g.Purge, bd.Callback) {
+				g.Purge = append(g.Purge, bd.Callback)
 			}
 		}
 		groups = append(groups, g)
 	}
-	text, diff = learn.MergeAll(kf, groups, 0)
+	text, diff := learn.MergeAll(kf, groups, 0)
 	text = withSounds(text, kf)
 	const h = "# --- Glass Forge: x\n"
 	for i := range diff {
@@ -422,9 +453,50 @@ func (s *server) ownKey() (base string, text string, diff []learn.DiffLine, err 
 			diff[i].Text = strings.TrimRight(withSounds(h+diff[i].Text+"\n", kf)[len(h):], "\n")
 		}
 	}
-	header := "# Glass Forge.key — built by Glass Forge from \"" + filepath.Base(base) + "\" (" + time.Now().Format("2006-01-02 15:04") + "). Your own key file is unchanged."
 	eol := learn.DetectEOL(kf)
-	return base, header + eol + text, diff, nil
+	now := time.Now().Format("2006-01-02 15:04")
+
+	if hasGlass {
+		// The learned switches come first: a key they use is never taken.
+		var data15 []byte
+		var twinPath string
+		if twinPath = keyassign.TwinPath(basePath); twinPath != "" {
+			if data15, err = os.ReadFile(twinPath); err != nil {
+				return b, err
+			}
+		}
+		plan := keyassign.Plan(keyassign.Input{Data16: []byte(text), Data15: data15, Cbs16: gc.F16, Cbs15: gc.F15})
+		edited, err := keyassign.Edit([]byte(text), plan.F16)
+		if err != nil {
+			return b, err
+		}
+		diff = append(diff, lineDiff(text, string(edited))...)
+		text = string(edited)
+		b.Glass = glassLines(plan.F16)
+		for _, sk := range plan.Skipped {
+			b.Skipped = append(b.Skipped, sk.Callback+": "+sk.Reason)
+		}
+		switch {
+		case twinPath != "" && len(gc.F15) > 0:
+			ted, err := keyassign.Edit(data15, plan.F15)
+			if err != nil {
+				return b, err
+			}
+			bom := ""
+			body := string(ted)
+			if strings.HasPrefix(body, "\ufeff") {
+				bom, body = "\ufeff", body[len("\ufeff"):]
+			}
+			teol := detectEOL(data15)
+			header := "# " + OwnTwin + " \u2014 built by Glass Forge from \"" + filepath.Base(twinPath) + "\" (" + now + "). Your own F-15C key file is unchanged."
+			b.Twin = &ownTwin{Base: filepath.Base(twinPath), Text: bom + header + teol + body, Diff: lineDiff(string(data15), string(ted)), Glass: glassLines(plan.F15)}
+		case len(gc.F15) > 0:
+			b.NoTwin = "You have no F-15C key file next to " + filepath.Base(base) + " (" + keyassign.TwinName(filepath.Base(base)) + "): Glass Forge does not make one. BMS uses your F-15C keys as they are, and the Eagle PAD commands of BMS Glass get no key until an F-15C key file exists."
+		}
+	}
+	header := "# Glass Forge.key \u2014 built by Glass Forge from \"" + filepath.Base(base) + "\" (" + now + "). Your own key file is unchanged."
+	b.Text, b.Diff = header+eol+text, diff
+	return b, nil
 }
 
 func contains(l []string, v string) bool {
@@ -437,14 +509,25 @@ func contains(l []string, v string) bool {
 }
 
 func (s *server) apiKeyPreview(w http.ResponseWriter, r *http.Request) {
-	base, _, diff, err := s.ownKey()
+	b, err := s.ownKey()
 	if err != nil {
+		base := ""
+		if b != nil {
+			base = b.Base
+		}
 		writeJSON(w, map[string]any{"error": err.Error(), "base": base})
 		return
 	}
-	target := filepath.Join(bmsdir.ConfigDir(s.set.BMSDir), OwnKey)
+	cfg := bmsdir.ConfigDir(s.set.BMSDir)
+	target := filepath.Join(cfg, OwnKey)
 	_, exists := os.Stat(target)
-	writeJSON(w, map[string]any{"base": base, "target": target, "exists": exists == nil, "diff": diff})
+	out := map[string]any{"base": b.Base, "target": target, "exists": exists == nil, "diff": b.Diff, "glass": b.Glass, "skipped": b.Skipped, "noTwin": b.NoTwin}
+	if t := b.Twin; t != nil {
+		tt := filepath.Join(cfg, OwnTwin)
+		_, ex := os.Stat(tt)
+		out["twin"] = map[string]any{"base": t.Base, "target": tt, "exists": ex == nil, "diff": t.Diff, "glass": t.Glass}
+	}
+	writeJSON(w, out)
 }
 
 func (s *server) apiKeyApply(w http.ResponseWriter, r *http.Request) {
@@ -452,22 +535,39 @@ func (s *server) apiKeyApply(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "POST", http.StatusMethodNotAllowed)
 		return
 	}
-	base, text, _, err := s.ownKey()
+	b, err := s.ownKey()
 	if err != nil {
 		httpErr(w, err)
 		return
 	}
-	target := filepath.Join(bmsdir.ConfigDir(s.set.BMSDir), OwnKey)
-	if _, err := keyfile.Parse(strings.NewReader(text)); err != nil {
+	cfg := bmsdir.ConfigDir(s.set.BMSDir)
+	target := filepath.Join(cfg, OwnKey)
+	if _, err := keyfile.Parse(strings.NewReader(b.Text)); err != nil {
 		httpErr(w, fmt.Errorf("the new key file does not parse: %w", err))
 		return
 	}
-	e, err := s.learn.journal.Write(target, []byte(text), "Glass Forge.key built from "+base)
+	if b.Twin != nil {
+		if _, err := keyfile.Parse(strings.NewReader(b.Twin.Text)); err != nil {
+			httpErr(w, fmt.Errorf("the new F-15C key file does not parse: %w", err))
+			return
+		}
+	}
+	e, err := s.learn.journal.Write(target, []byte(b.Text), "Glass Forge.key built from "+b.Base)
 	if err != nil {
 		httpErr(w, err)
 		return
 	}
-	writeJSON(w, map[string]any{"target": target, "entry": e})
+	out := map[string]any{"target": target, "entry": e}
+	if b.Twin != nil {
+		tt := filepath.Join(cfg, OwnTwin)
+		te, err := s.learn.journal.Write(tt, []byte(b.Twin.Text), OwnTwin+" built from "+b.Twin.Base)
+		if err != nil {
+			httpErr(w, fmt.Errorf("Glass Forge.key was written, but %s was not: %w", OwnTwin, err))
+			return
+		}
+		out["twin"], out["twinTarget"] = te, tt
+	}
+	writeJSON(w, out)
 }
 
 func (s *server) apiBackups(w http.ResponseWriter, r *http.Request) {
