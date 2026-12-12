@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -305,5 +306,21 @@ func TestAlpha14LearnedAircraft(t *testing.T) {
 	s2.Update(func(p *Profile) bool { return p.ForgetLearned(park, "") })
 	if l := s2.Get().Learned; len(l) != 2 {
 		t.Fatalf("forget all: %+v", l)
+	}
+}
+
+// A switch learned under an id that a layout no longer gives keeps its work
+// under the new id; one learned under both keeps the new one.
+func TestRenamedFamilies(t *testing.T) {
+	old := `{"schema":` + strconv.Itoa(Schema) + `,"learned":[
+ {"family":"CB: AFCanopyLock + AFCanopyUnlock","aircraft":"F-16","bindings":[{"position":"LOCK","callback":"AFCanopyLock","bms":10}]},
+ {"family":"CB: AFCanopyLock + AFCanopyUnlock","aircraft":"F-15C","bindings":[{"position":"LOCK","callback":"AFCanopyLock","bms":11}]},
+ {"family":"LEFT WALL: SPIDER","aircraft":"F-15C","bindings":[{"position":"LOCK","callback":"AFCanopyLock","bms":12}]}]}`
+	p, _, err := decode([]byte(old))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(p.Learned) != 2 || p.Learned[0].Family != "LEFT WALL: SPIDER" || p.Learned[0].Bindings[0].BMS != 10 || p.Learned[1].Bindings[0].BMS != 12 {
+		t.Fatalf("%+v", p.Learned)
 	}
 }

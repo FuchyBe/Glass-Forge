@@ -440,7 +440,35 @@ func decode(b []byte) (Profile, int, error) {
 	if p.Ignored == nil {
 		p.Ignored = []Ignored{}
 	}
+	p.renameFamilies()
 	return p, from, nil
+}
+
+// renamedFamilies: ids of learned switches that a layout used to give and
+// no longer does (not a format change: the same data under the new id).
+var renamedFamilies = map[string]string{
+	// the F-16 canopy spider was a "callbacks" entry, now its own family
+	"CB: AFCanopyLock + AFCanopyUnlock": "LEFT WALL: SPIDER",
+}
+
+// renameFamilies gives the learned switches their current id; an old entry
+// is dropped when the switch was also learned under the new id.
+func (p *Profile) renameFamilies() {
+	var out []LearnedSwitch
+	for _, l := range p.Learned {
+		if to, ok := renamedFamilies[l.Family]; ok {
+			dup := false
+			for _, o := range p.Learned {
+				dup = dup || o.Family == to && o.Plane() == l.Plane()
+			}
+			if dup {
+				continue
+			}
+			l.Family = to
+		}
+		out = append(out, l)
+	}
+	p.Learned = out
 }
 
 // Dir is the profile folder.

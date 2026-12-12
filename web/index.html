@@ -473,7 +473,8 @@ async function poll() {
 async function load(key) {
   $('run').disabled = true;
   try {
-    const q = key ? '?key=' + encodeURIComponent(key) : '';
+    const lay = ckLayout || localStorageGet('gf.layout') || '';
+    const q = '?' + (key ? 'key=' + encodeURIComponent(key) + '&' : '') + (lay ? 'layout=' + encodeURIComponent(lay) : '');
     last = await (await fetch('/api/report' + q)).json();
     show(last);
   } catch (e) {

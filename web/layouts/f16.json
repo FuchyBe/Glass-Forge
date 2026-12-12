@@ -299,7 +299,7 @@
    {"panel": "throttle", "family": "TQS: ANT ELEV Knob", "rect": [578, 3123, 22, 35]},
    {"panel": "throttle", "family": "TQS: RDR CURSOR", "rect": [503, 3232, 30, 46]},
    {"panel": "canopy_man", "family": "LEFT WALL: CANOPY", "positions": ["AFCanopyInc", "AFCanopyStop", "AFCanopyDec"], "rect": [40, 4300, 95, 98]},
-   {"panel": "canopy_man", "callbacks": ["AFCanopyLock", "AFCanopyUnlock"], "name": "CANOPY LOCK (spider)", "use": "explicit", "labels": {"AFCanopyLock": "LOCK", "AFCanopyUnlock": "UNLOCK"}, "rect": [145, 4230, 182, 126]},
+   {"panel": "canopy_man", "family": "LEFT WALL: SPIDER", "name": "CANOPY LOCK (spider)", "use": "explicit", "labels": {"AFCanopyLock": "LOCK", "AFCanopyUnlock": "UNLOCK"}, "rect": [145, 4230, 182, 126]},
    {"panel": "seat_aces", "family": "SEAT: Safety Lever", "positions": ["SimSeatOn", "SimSeatOff"], "use": "explicit", "labels": {"SimSeatOn": "ARMED", "SimSeatOff": "SAFE"}, "name": "EJECTION SAFETY LEVER", "rect": [206, 416, 30, 54]},
    {"panel": "seat_aces", "family": "SEAT: EJECT Handle", "positions": ["SimEject"], "name": "EJECTION HANDLE", "rect": [148, 410, 36, 66]},
    {"panel": "seat_aces", "callbacks": ["SimSeatUp", "SimSeatDown"], "name": "SEAT ADJ", "rect": [326, 474, 28, 38]},

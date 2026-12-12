@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"glassforge/internal/app"
+	"glassforge/internal/bmsdir"
 	"glassforge/internal/learn"
 	"glassforge/internal/profile"
 	"glassforge/internal/safewrite"
@@ -364,7 +365,7 @@ func TestLayoutsAuditFixes(t *testing.T) {
 	add(b50, "CB: SimXBandAuxComDigit + SimYBandAuxComDigit", "latching:SimXBandAuxComDigit,SimYBandAuxComDigit")
 	add(b50, "CB: SimCycleCenterAuxComDigit + SimDecCenterAuxComDigit", "buttons:SimCycleCenterAuxComDigit,SimDecCenterAuxComDigit")
 	add(all16, "LEFT WALL: CANOPY", "latching:AFCanopyInc,AFCanopyStop,AFCanopyDec")
-	add(all16, "CB: AFCanopyLock + AFCanopyUnlock", "latching:AFCanopyLock,AFCanopyUnlock")
+	add(all16, "LEFT WALL: SPIDER", "latching:AFCanopyLock,AFCanopyUnlock")
 	f15 := []string{"F-15C_Pit"}
 	add(f15, "SEAT: EJECT Handle", "momentary:SimEject")
 	add(f15, "ENG: L ENGINE MASTER Switch", "latching:SimF15EngineMasterSwitchLeftOnGuardClosed,SimF15EngineMasterSwitchLeftOff")
@@ -469,5 +470,225 @@ func TestLegacyLearnedSwitch(t *testing.T) {
 	}
 	if !strings.Contains(b.Text, "SimParkingBrakeUp 572 -1 -2 0 0x0") || b.Twin != nil {
 		t.Errorf("export: twin %v, diff %v", b.Twin != nil, b.Diff)
+	}
+}
+
+// copyConfig copies the files of a folder (not the sub folders) into another.
+func copyConfig(t *testing.T, from, to string) {
+	t.Helper()
+	ents, err := os.ReadDir(from)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(to, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range ents {
+		if e.IsDir() {
+			continue
+		}
+		b, err := os.ReadFile(filepath.Join(from, e.Name()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(to, e.Name()), b, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// N1: ENGINE MASTER ON borrows the Closed callback of the guard family. The
+// builder's own DX line of that callback (his guard micro-switch) must stay
+// when the switch is learned, and the other way round.
+func TestSharedCallbackKeepsBaseLine(t *testing.T) {
+	s, call := cockpitServer(t, "")
+	shared := s.sharedCallbacks(s.last, "F-15C")
+	for _, cb := range []string{"SimF15EngineMasterSwitchLeftOnGuardClosed", "SimF15EngineMasterSwitchRightOnGuardClosed"} {
+		if !shared[cb] {
+			t.Fatalf("%s should be shared: %v", cb, shared)
+		}
+	}
+	if shared["SimF15EngineMasterSwitchLeftOff"] {
+		t.Error("Off is not shared")
+	}
+	// the builder's key files, with a DX line for the guard
+	root := t.TempDir()
+	cfg := bmsdir.ConfigDir(s.set.BMSDir)
+	newCfg := filepath.Join(root, "User", "Config")
+	copyConfig(t, cfg, newCfg)
+	twin := filepath.Join(newCfg, "BMS - Auto-F15ABCD.key")
+	data, err := os.ReadFile(twin)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const mine = "SimF15EngineMasterSwitchLeftOnGuardClosed 300 -1 -2 0 0x0 0"
+	if err := os.WriteFile(twin, append(data, []byte("\r\n"+mine+"\r\n")...), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, fam := range []string{"ENG: L ENGINE MASTER Switch", "ENG: L ENGINE MASTER Guard"} {
+		s.prof.Update(func(p *profile.Profile) bool { p.Learned = nil; return true })
+		if rw := call("/api/learn", map[string]string{"action": "start", "family": fam, "layout": "F-15C_Pit"}); rw.Code != 200 {
+			t.Fatalf("%s: %d %s", fam, rw.Code, rw.Body)
+		}
+		learnButtons(t, s, 301, 302)
+		if rw := call("/api/learn", map[string]string{"action": "save"}); rw.Code != 200 {
+			t.Fatalf("save: %d %s", rw.Code, rw.Body)
+		}
+		orig := s.set.BMSDir
+		s.set.BMSDir = root
+		b, err := s.ownKey()
+		s.set.BMSDir = orig
+		if err != nil {
+			t.Fatal(err)
+		}
+		if b.Twin == nil {
+			t.Fatalf("%s: no twin", fam)
+		}
+		for _, d := range b.Twin.Diff {
+			if d.Op == "-" && strings.Contains(d.Text, "OnGuardClosed 300") {
+				t.Errorf("%s: base line purged: %+v", fam, d)
+			}
+		}
+		if !strings.Contains(b.Twin.Text, mine) {
+			t.Errorf("%s: the builder's line is gone", fam)
+		}
+		if !strings.Contains(b.Twin.Text, "SimF15EngineMasterSwitchLeftOnGuardClosed 301 -1 -2 0 0x0") &&
+			!strings.Contains(b.Twin.Text, "SimF15EngineMasterSwitchLeftOnGuardClosed 302 -1 -2 0 0x0") {
+			t.Errorf("%s: the learned line is missing\n%v", fam, b.Twin.Diff)
+		}
+	}
+}
+
+// bmsWithKey: a BMS folder made of the test one (Data, Docs, Tools linked)
+// whose "BMS - Auto.key" is changed by edit.
+func bmsWithKey(t *testing.T, edit func(string) string) string {
+	t.Helper()
+	const src = "../../testdata/bms"
+	abs, err := filepath.Abs(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := t.TempDir()
+	for _, d := range []string{"Data", "Docs", "Tools"} {
+		if err := os.Symlink(filepath.Join(abs, d), filepath.Join(root, d)); err != nil {
+			t.Skip("no symlinks: ", err)
+		}
+	}
+	cfg := filepath.Join(root, "User", "Config")
+	copyConfig(t, filepath.Join(abs, "User", "Config"), cfg)
+	p := filepath.Join(cfg, "BMS - Auto.key")
+	b, err := os.ReadFile(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, []byte(edit(string(b))), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return root
+}
+
+func findingsOf(t *testing.T, call func(string, any) *httptest.ResponseRecorder, path string) map[string]string {
+	t.Helper()
+	rw := call(path, nil)
+	if rw.Code != 200 {
+		t.Fatalf("%d %s", rw.Code, rw.Body)
+	}
+	var r struct {
+		Report struct {
+			Findings []struct{ Code, Title, Family string }
+		}
+	}
+	if err := json.Unmarshal(rw.Body.Bytes(), &r); err != nil {
+		t.Fatal(err)
+	}
+	out := map[string]string{}
+	for _, f := range r.Report.Findings {
+		if f.Family != "" {
+			out[f.Family] += f.Code + ";"
+		}
+	}
+	return out
+}
+
+// N2 and N3: a finding that the sheet makes moot is neither on the cockpit
+// page nor in Troubleshoot (asked with the sheet), but stays for the sheets
+// it applies to.
+func TestFindingsFollowTheSheet(t *testing.T) {
+	s, call := cockpitServer(t, "")
+	root := bmsWithKey(t, func(k string) string {
+		var out []string
+		for _, l := range strings.Split(k, "\n") {
+			if strings.HasPrefix(l, "SimLeftAPDown 599 -1 -2") {
+				continue // ROLL: no STRG SEL, as on a B30
+			}
+			out = append(out, l)
+		}
+		return strings.Join(out, "\n") + "\r\nSimEWSChaffPower 600 -1 -2 0 0x0 0\r\n"
+	})
+	s.set.BMSDir = root
+	rw := call("/api/report", nil)
+	if rw.Code != 200 {
+		t.Fatalf("%d %s", rw.Code, rw.Body)
+	}
+	all := findingsOf(t, call, "/api/report")
+	if !strings.Contains(all["MISC: ROLL Switch"], "switch-incomplete") || !strings.Contains(all["CMDS: CH Switch"], "switch-toggle") {
+		t.Fatalf("the test key does not make the findings: %v", all)
+	}
+	for _, c := range []struct {
+		layout      string
+		roll, chaff string // finding wanted, or "no"
+	}{
+		{"f16c_b30", "no", "switch-toggle"}, // B30: ROLL has 2 positions; CH is not "toggle" there
+		{"f16a_mlu_be", "no", "no"},         // BE: ROLL 2 positions, CH toggle
+		{"f16c_b50", "switch-incomplete", "switch-toggle"},
+	} {
+		got := findingsOf(t, call, "/api/report?layout="+c.layout)
+		for fam, want := range map[string]string{"MISC: ROLL Switch": c.roll, "CMDS: CH Switch": c.chaff} {
+			has := got[fam] != ""
+			if (want == "no") == has || (has && !strings.Contains(got[fam], want)) {
+				t.Errorf("%s %s: findings %q, want %s", c.layout, fam, got[fam], want)
+			}
+		}
+		// the cockpit page agrees
+		cp := getCockpit(t, call, c.layout)
+		if st := cp.States["MISC: ROLL Switch"]; c.roll == "no" && (st.Status == "partial" || st.Finding != "") {
+			t.Errorf("%s: ROLL %+v", c.layout, st)
+		} else if c.roll != "no" && st.Status != "partial" {
+			t.Errorf("%s: ROLL %+v", c.layout, st)
+		}
+	}
+	// the result kept for the other sheets is whole
+	if f := findingsOf(t, call, "/api/report"); !strings.Contains(f["MISC: ROLL Switch"], "switch-incomplete") {
+		t.Errorf("findings lost: %v", f)
+	}
+}
+
+// N4: the canopy spider is the family LEFT WALL: SPIDER (LOCK / UNLOCK), not a
+// "callbacks" entry; its Toggle line is purged when it is learned, and a
+// profile that learned it under the old id keeps it.
+func TestSpiderIsAFamily(t *testing.T) {
+	s, call := cockpitServer(t, "")
+	c := getCockpit(t, call, "f16a_mlu_be")
+	n := 0
+	for _, x := range c.Switches {
+		if strings.Contains(x.Name, "spider") {
+			n++
+			if x.Family != "LEFT WALL: SPIDER" || len(x.Callbacks) != 0 {
+				t.Errorf("%+v", x)
+			}
+		}
+		if strings.HasPrefix(x.Family, "CB: AFCanopy") {
+			t.Errorf("old entry %+v", x)
+		}
+	}
+	if n != 1 {
+		t.Fatalf("%d spider switches", n)
+	}
+	st := c.States["LEFT WALL: SPIDER"]
+	if st.Kind != "latching" || cbList(st) != "latching:AFCanopyLock,AFCanopyUnlock" || st.Positions[0].Label != "LOCK" || st.Positions[1].Label != "UNLOCK" {
+		t.Fatalf("%+v", st)
+	}
+	if p := s.purgeOf(s.last, profile.LearnedSwitch{Family: "LEFT WALL: SPIDER", Aircraft: "F-16"}); !contains(p, "AFCanopyLockToggle") {
+		t.Errorf("purge %v", p)
 	}
 }

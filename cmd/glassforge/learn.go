@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log"
@@ -20,6 +21,7 @@ import (
 	"glassforge/internal/live"
 	"glassforge/internal/profile"
 	"glassforge/internal/safewrite"
+	"glassforge/web"
 )
 
 // OwnKey is the key file Glass Forge writes. The user's own key file is
@@ -396,6 +398,10 @@ func (s *server) ownKey() (*ownBuild, error) {
 	}
 	// F-15C switches go into the F-15C twin, the others into Glass Forge.key
 	var groups, groups15 []learn.Learned
+	shared := map[string]map[string]bool{
+		catalog.F16:  s.sharedCallbacks(res, catalog.F16),
+		catalog.F15C: s.sharedCallbacks(res, catalog.F15C),
+	}
 	for _, ls := range p.Learned {
 		g := learn.Learned{Family: ls.Family}
 		for _, cb := range s.purgeOf(res, ls) {
@@ -407,6 +413,13 @@ func (s *server) ownKey() (*ownBuild, error) {
 			g.Bindings = append(g.Bindings, learn.Binding{Callback: bd.Callback, BMS: bd.BMS, Release: bd.Release, Position: bd.Position, Family: ls.Family})
 			if !contains(g.Purge, bd.Callback) {
 				g.Purge = append(g.Purge, bd.Callback)
+			}
+		}
+		// a callback that two switches of the sheet hold (ENGINE MASTER ON =
+		// the Closed of the guard) keeps the lines of the builder's key file
+		for _, cb := range g.Purge {
+			if shared[ls.Plane()][cb] {
+				g.Keep = append(g.Keep, cb)
 			}
 		}
 		if ls.Plane() == catalog.F15C {
@@ -520,6 +533,55 @@ func (s *server) purgeOf(res *app.Result, ls profile.LearnedSwitch) []string {
 	if f := res.Catalog.Lookup(ls.Plane(), ls.Family); f != nil {
 		for _, p := range f.Positions {
 			out = append(out, p.Callback)
+		}
+	}
+	return out
+}
+
+// sharedCallbacks: the callbacks that belong to the positions of two or more
+// different switches of the layouts of an aircraft (own family plus the
+// positions the layout borrows). Learning one of those switches must not
+// remove the builder's lines of the other.
+func (s *server) sharedCallbacks(res *app.Result, aircraft string) map[string]bool {
+	out := map[string]bool{}
+	if res == nil || res.Catalog == nil {
+		return out
+	}
+	file := "layouts/f16.json"
+	if aircraft == catalog.F15C {
+		file = "layouts/f15c.json"
+	}
+	raw, err := web.Files.ReadFile(file)
+	if err != nil {
+		return out
+	}
+	var lf layoutFile
+	if json.Unmarshal(raw, &lf) != nil {
+		return out
+	}
+	ids := []string{lf.Base}
+	for id := range lf.Variants {
+		ids = append(ids, id)
+	}
+	owners := map[string]map[string]bool{} // callback -> switch ids
+	for _, id := range ids {
+		_, switches := lf.resolve(id)
+		for _, x := range switches {
+			e := effective(res.Catalog, aircraft, x)
+			if e == nil {
+				continue
+			}
+			for _, p := range e.Family.Positions {
+				if owners[p.Callback] == nil {
+					owners[p.Callback] = map[string]bool{}
+				}
+				owners[p.Callback][e.ID] = true
+			}
+		}
+	}
+	for cb, o := range owners {
+		if len(o) > 1 {
+			out[cb] = true
 		}
 	}
 	return out

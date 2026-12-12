@@ -175,6 +175,9 @@ func (s *server) apiCockpit(w http.ResponseWriter, r *http.Request) {
 			switch {
 			case st.Learned:
 				st.Status = "learned"
+			case st.Finding == "switch-incomplete" && mapped >= need:
+				st.Finding = "" // the missing position is not on this sheet
+				st.Status = "mapped"
 			case st.Finding == "switch-toggle":
 				st.Status = "toggle"
 			case mapped == 0:
@@ -421,6 +424,43 @@ func (lf *layoutFile) resolve(id string) ([]lpanel, []lswitch) {
 		switches = append(ns, v.Switches...)
 	}
 	return panels, switches
+}
+
+// layoutMoot tells whether a finding of the checked key file does not apply
+// to the sheet of the layout: the sheet asks for the toggle command
+// ("use": "toggle"), or every position of the sheet is mapped and the one
+// the finding names is not on the sheet (ROLL has 2 positions on a B30).
+func layoutMoot(cat *catalog.Catalog, ctx *layoutCtx, key *keyfile.File, f check.Finding) bool {
+	if f.Family == "" || cat == nil || key == nil {
+		return false
+	}
+	for _, x := range ctx.Switches {
+		if x.ID() != f.Family {
+			continue
+		}
+		switch f.Code {
+		case "switch-toggle":
+			return x.Use == catalog.UseToggle
+		case "switch-incomplete":
+			e := effective(cat, ctx.Aircraft, x)
+			if e == nil {
+				return false
+			}
+			has := map[string]bool{}
+			for _, l := range key.Lines {
+				if l.Kind == keyfile.DX || (l.Kind == keyfile.Key && l.Bound && l.ComboScan == 0) {
+					has[l.Callback] = true
+				}
+			}
+			for i, p := range e.Plan.Positions {
+				if optional := e.Plan.Kind == catalog.MomentKey && i > 0; !optional && !has[p.Callback] {
+					return false
+				}
+			}
+			return true
+		}
+	}
+	return false
 }
 
 // hitMap tells the page which switch a button moves: BMS number -> family
