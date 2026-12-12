@@ -271,3 +271,144 @@ Reel / Canopy / Jett / Oxy dans les 1 645 callbacks connus.
    Toggle, bascule → Step, rotacteur → explicites. TWA POWER, ECM 1-5, CMDS MLU
    et PRGM MLU en ont besoin. Proposition : un champ facultatif `"use"`
    (`toggle` | `steps` | `explicit`) ou `"positions"` par switch.
+
+---
+
+## Contrôle après corrections (alpha.15)
+
+Contrôle refait le 12/12/2026 sur la branche `etape-10` après les commits
+`a06a1cc` (appli) et `207efdf` (planches, panneau siège). Aucun code ni
+aucune planche n'a été modifié.
+
+### Méthode
+
+- L'appli a été compilée et lancée en simulation
+  (`/tmp/gfa -sim -no-browser -port 8795 -bms testdata/bms`). Les positions
+  ont été lues par `/api/cockpit` pour les 8 planches F-16 et la planche
+  F-15C, dans trois cas : `BMS - Auto.key` vérifié (le F-15C lit alors son
+  jumeau `BMS - Auto-F15ABCD.key`), le jumeau F-15 vérifié, et
+  `BMS - Pitbuilder.key` vérifié.
+- Une séance d'apprentissage (`/api/learn`, start puis cancel) a été ouverte
+  pour **chaque switch de chaque planche**, soit 1 974 séances. Les positions
+  et le mode ont été comparés à ceux de la page.
+- L'ancienne version (`035bfa7`) a été compilée et interrogée de la même
+  façon, pour comparer chaque switch, avant et après.
+- Chaque callback des planches a été cherché dans les 3 .key, le
+  `Complete Callback List`, le `New Key File Functions` et les 4
+  `3dButtons.dat`.
+- Les rects modifiés ont été superposés aux images : GPS/DL/MAP, PITCH/ROLL,
+  EXT MASTER, AUX CHANNEL, paroi gauche verrière, TEWS, ENGINE et LDG LIGHT
+  du F-15C, et le dessin du siège.
+- Deux cas ont été reproduits sur une copie de `testdata/bms` dans `/tmp`,
+  avec un .key retouché et un profil d'essai : la purge du garde ENGINE
+  MASTER et le ROLL B30.
+- `go test` (`cmd/glassforge`, `catalog`, `profile`, `learn`) passe.
+
+### Bilan
+
+| | F-16 | F-15C | Total |
+| --- | --- | --- | --- |
+| Erreurs certaines de l'audit (lignes des tableaux) | 16 | 8 | 24 |
+| Corrigées | 16 | 8 | **24** |
+| Non corrigées | 0 | 0 | **0** |
+| Problèmes nouveaux (dus aux corrections) | 3 | 1 | **4** |
+| Doutes nouveaux (à vérifier) | 1 | 3 | 4 |
+
+Invariants vérifiés sur les 9 planches, avec les 3 .key :
+
+- **0 « unknown »**. Avant : 45 sur le F-15C avec `BMS - Auto.key`.
+- Aucun switch deux fois dans une planche résolue, et aucun switch sur un
+  panneau absent.
+- **Aucun callback inconnu** : les 710 callbacks des planches existent dans
+  les fichiers BMS. Les 12 callbacks F-15C qui ne sont que dans le 3dButtons
+  (`SimGMeterReset`, `SimF15BingoBug*`, `SimF15ExtCtrl*`, `SimF15FCRNctr*`,
+  `SimF15BitCcResetPress`) l'étaient déjà avant.
+- **Page = apprentissage** : les 1 974 séances ont les mêmes positions, dans
+  le même ordre et dans le même mode que la page.
+- Les positions ne dépendent plus du .key vérifié : elles sont identiques
+  avec `BMS - Auto.key`, le jumeau F-15 et Pitbuilder. Avec Pitbuilder, qui
+  n'a pas de jumeau, le F-15C est lu dans Pitbuilder et ses switches sont
+  « none ». C'est normal.
+- **Un seul callback se trouve dans deux switches** :
+  `SimF15EngineMasterSwitchLeft/RightOnGuardClosed`, partagé par ENGINE
+  MASTER Switch (ON) et ENGINE MASTER Guard (Closed). Voir N1.
+
+### Erreurs certaines F-16
+
+| Interrupteur | Ce que l'appli donne maintenant | Verdict |
+| --- | --- | --- |
+| MISC: PITCH Switch | latching ALT HOLD `SimRightAPUp` / A/P OFF `SimRightAPMid` / ATT HOLD `SimRightAPDown`, sur les 8 planches | corrigé |
+| MISC: ROLL Switch | BE, MLU, B30, B30 GR, B40o : latching HDG SEL / ATT HOLD (`SimLeftAPMid`). B50, B50o, B40 : toujours 3 positions HDG SEL / ATT HOLD / STRG SEL, conformes aux images | corrigé, mais nouveau problème N2 |
+| STICK: TRIM Left / Right | momentaire, `AFAileronTrimLeft` / `Right` seul (plus de `SimF15Trim*`) | corrigé |
+| TEST: MAL & IND LTS Button | momentaire Hold `SimMalIndLights` + Release `SimMalIndLightsOFF`, identique dans la page et l'apprentissage | corrigé |
+| TQS: ANT ELEV Knob | 3 boutons Tilt Up / Center / Tilt Down, identiques dans la page et l'apprentissage | corrigé |
+| EXT: MASTER | famille `EXT: MASTER Switch/Knob`, latching NORM / OFF, sur les 8 planches (rect contrôlé sur BE et B40o) | corrigé |
+| TWA: POWER Button | `use: toggle` : momentaire `SimRwrPower` (BE, B50, B50o, B40, B30, B30 GR, B40o ; MLU n'a pas de TWA) | corrigé |
+| ECM: Mode 1 à 5 | `use: toggle` : momentaire `SimEcmModeNToggle` (MLU, B50, B50o, B40, B40o) | corrigé |
+| CMDS: CH / FL / O1 / O2 (BE, MLU) | `use: toggle` : momentaire `SimEWS*Power`. B50 et B30 GR restent en latching Power ON / OFF | corrigé (dans la page), mais nouveau problème N3 |
+| CMDS: PRGM Knob (BE, MLU) | `use: steps` : 2 boutons `SimEWSProgInc` / `Dec`. B50 et B30 GR gardent 1-2-3-4 | corrigé |
+| AVIONICS: GPS / DL (+ MAP) | B50o, B40, B30, B30 GR, B40o : GPS, DL et MAP dessinés sur leurs interrupteurs, sans chevauchement (image contrôlée). MAP latching ON / OFF | corrigé |
+| MPO: MANUAL PITCH Switch | momentaire Hold `SimMPO` | corrigé |
+| LIGHT: CONSOLES / INST PNL / DED / Flood | 2 boutons Step Up / Step Down, sans Cycle | corrigé |
+| `callbacks` SimPickle | visible et apprenable, momentaire « WEAPON RELEASE (Pickle) » | corrigé |
+| `callbacks` AFDragChute | visible et apprenable (BE, MLU, B30 GR) | corrigé |
+| `callbacks` SEAT ADJ | déplacé sur le panneau « EJECTION SEAT (ACES II) », 2 boutons `SimSeatUp` / `SimSeatDown` | corrigé |
+
+### Erreurs certaines F-15C
+
+| Interrupteur | Ce que l'appli donne maintenant | Verdict |
+| --- | --- | --- |
+| 45 familles « unknown » avec `BMS - Auto.key` | 0 « unknown ». La planche lit le jumeau F-15, et `MCCP: MASTER CAUTION` = `ExtinguishMasterCaution` | corrigé |
+| AUDIO2: ILS Knob en double | retiré. Il ne reste que `ILS: VOL Knob` (`SimILSUp` / `Down`) | corrigé |
+| TEWS: Left EWWS Switch | `positions` + `labels` : TONE = `SimF15TEWSEwwsTone` (en haut), DEFEAT = `SimF15TEWSEwwsDefeat`. Conforme à l'image | corrigé (reste D3) |
+| SEAT: EJECT Handle | panneau siège : momentaire Hold For Eject `SimEject` seul | corrigé |
+| ENG: L / R ENGINE MASTER Switch | latching ON = `…OnGuardClosed` / OFF = `…Off`, libellés ON / OFF | corrigé, mais nouveau problème N1 |
+| famille « NCI: » (touche 3) | entrée `callbacks` `SimF15NciNumpad3`, momentaire « 3 Btn » | corrigé |
+| 24 entrées `callbacks` | visibles, et une séance d'apprentissage s'ouvre pour chacune | corrigé |
+| MISC: LDG LIGHT Switch | latching LANDING / OFF / TAXI (`SimLandingLightUp/Mid/Down`), dans l'ordre de l'image (LDG en haut, O à droite, TAXI en bas) | corrigé (reste D2) |
+
+### Problèmes nouveaux
+
+| # | Où | Problème | Preuve | Correction proposée | Gravité |
+| --- | --- | --- | --- | --- | --- |
+| N1 | F-15C, ENG: L / R ENGINE MASTER Switch (f15c.json l. 185, 187) et Guard | ON (`…OnGuardClosed`) est aussi le Closed de la famille Guard. Le problème ne vient pas de l'affichage : `hitMap` donne le callback au Guard, listé en premier. Il vient de l'export. `ownKey` (`learn.go:409`) et `MergeAll` (`merge.go:68`) purgent du .key de base **toutes** les lignes d'un callback appris. Si on apprend le Switch, `Glass Forge-F15ABCD.key` perd la ligne du microswitch de garde que le builder avait dans son .key, et l'inverse si on apprend le Guard. La suppression n'apparaît que dans l'aperçu Apply. | Reproduit : .key avec `…LeftOnGuardClosed 300`, Switch appris sur le bouton 301. L'aperçu du jumeau donne `- …OnGuardClosed 300` et `+ …OnGuardClosed 301`. | Appli : ne pas purger les lignes de base d'un callback emprunté à une autre famille par `positions` (ou d'un callback qu'un autre switch de la planche possède). BMS accepte plusieurs lignes DX par callback. Garder ON = `OnGuardClosed` : c'est le bon choix pour un interrupteur sans contact de garde, le cas le plus courant. | moyenne |
+| N2 | F-16 BE, MLU, B30, B30 GR, B40o : MISC: ROLL Switch | Le contrôle de Troubleshoot travaille sur la famille du .key, pas sur la planche. Un ROLL mappé exactement comme prévu (HDG SEL + ATT HOLD) donne « ROLL Switch — STRG SEL has no command ». La page reprend ce finding, et le switch passe en **partial** (`cockpit.go:182`), alors que toutes ses positions sont mappées. | Reproduit sur `f16c_b30` (copie du .key sans `SimLeftAPDown`) : status `partial`, finding `switch-incomplete`. | Page : ne pas reprendre un `switch-incomplete` dont les positions manquantes ne sont pas dans le plan de la planche. Troubleshoot : ne pas signaler une position absente de la planche choisie, ou l'expliquer. | moyenne |
+| N3 | F-16 BE, MLU : CMDS: CH / FL / O1 / O2 (`use: toggle`) | La page efface le finding `switch-toggle`, mais Troubleshoot affiche encore « CH Switch — toggle command on a button… Use the explicit positions instead: Power ON / Power OFF ». Ce conseil contredit la planche. | Reproduit (`SimEWSChaffPower` sur un bouton) : finding dans `/api/report`, status `mapped` dans la page. | Troubleshoot : ne pas émettre `switch-toggle` quand la planche du cockpit choisi demande `use: toggle` pour cette famille, ou remplacer le conseil. | basse |
+| N4 | F-16, paroi gauche : « CANOPY LOCK (spider) » (f16.json l. 302) | C'est une entrée `callbacks` (`CB: AFCanopyLock + AFCanopyUnlock`), alors que la famille `LEFT WALL: SPIDER` existe dans `BMS - Auto.key`. Deux effets : les findings de la famille ne s'affichent pas sur ce switch, et un apprentissage depuis Troubleshoot crée un second identifiant pour le même contrôle. Appris depuis la page, il ne purge pas une ancienne ligne `AFCanopyLockToggle`. | `purgeOf` d'un `CB:` = ses seuls callbacks. | `{"family": "LEFT WALL: SPIDER", "use": "explicit", "labels": {…}}` : mêmes positions LOCK / UNLOCK, et le Toggle est purgé. Le README réserve `callbacks` aux commandes sans famille. | basse |
+
+Les entrées `callbacks` AUX CHANNEL (B50, B50o, B40) appartiennent aussi à la
+famille `AUX: CHANNEL`. Ici, c'est voulu : la famille regroupe 4 contrôles
+physiques, et seul `callbacks` permet de la découper. L'ordre des molettes
+est juste : de bas en haut, gauche / centre / droite / bande, « 106X » sur
+l'image.
+
+### Doutes nouveaux (à vérifier)
+
+| # | Où | Doute | Proposition |
+| --- | --- | --- | --- |
+| D1 | F-16 `canopy_man` : découpage `LEFT WALL: CANOPY` [40, 4300, 95, 98] / spider [145, 4230, 182, 126] | L'image ne montre que la commande manuelle à manivelle (UNLATCH OPEN / CLOSE LATCH). Le rect CANOPY (Open / Stop / Close, verrière électrique) est posé sur la douille hexagonale, qui n'est pas un interrupteur. Le rect spider est sur le bras de la manivelle. Dans le 3D BAC, spider = `AFCanopyLockToggle` (p) et verrière = `AFCanopyInc/Dec`, deux contrôles distincts. Les commandes ne sont pas en cause, seulement l'endroit qu'on surligne. | Vérifier dans le 3D BAC où sont les deux contrôles. Sinon, garder un seul rect par contrôle avec un `name` explicite. |
+| D2 | F-15C MISC: LDG LIGHT | Les positions empruntent les callbacks F-16 `SimLandingLightUp/Mid/Down`, absents du .key F-15 et du 3D F-15C (qui utilise `SimLandingLightInc/Dec`). Appris, ils sont écrits dans `Glass Forge-F15ABCD.key`. | Vérifier en vol que le F-15C y répond. Sinon, `use: steps`. |
+| D3 | F-15C TEWS: Left EWWS | `labels` ne vaut que pour la page et l'apprentissage. Troubleshoot garde les libellés inversés du .key : « TONE has no command » désigne en fait `…Defeat`. | Faire passer les `labels` de la planche dans les findings, ou les corriger dans une table de l'appli. |
+| D4 | Panneau « EJECTION SEAT (ACES II) » sur le F-15C | Les 3 rects tombent sur leurs dessins : poignée, levier, SEAT ADJ. Mais le dessin est celui du siège F-16 : poignée centrale, et cadre « LEFT WALL » aux symboles bleus non cliquables. Le F-15C a deux poignées latérales (2 points `SimEject` dans son 3D) et pas cette paroi. Le texte « INERTIA REEL » est collé au rect SEAT ADJ, on peut les confondre. | Cosmétique : variante F-15C du dessin (sans le cadre LEFT WALL), et décaler « INERTIA REEL » vers le petit levier gris. |
+
+### ENGINE MASTER F-15C : le partage de `…OnGuardClosed` gêne-t-il un builder ?
+
+BMS décrit un seul contrôle à 3 états : OFF, ON garde ouverte, ON garde
+fermée. Les deux familles Switch et Guard en sont deux vues. Le 3D F-15C ne
+clique d'ailleurs que `…Increase` / `…Decrease`. Le partage d'un callback
+est donc inévitable, quel que soit le choix (ON = `OnGuardOpen` partagerait
+le Open du Guard).
+
+- **Interrupteur seul**, sans contact de garde (le plus courant) : ON
+  `OnGuardClosed` / OFF `Off` fonctionne. BMS montre la garde fermée quand
+  l'interrupteur est sur ON, comme dans l'avion. **Aucun problème.**
+- **Interrupteur + microswitch de garde, appris tous les deux dans Glass
+  Forge** : les deux lignes sont écrites. Au démarrage, quand on passe
+  l'interrupteur sur ON garde ouverte, BMS affiche un instant la garde
+  fermée, jusqu'à ce qu'on la ferme. C'est un défaut d'affichage, sans
+  conséquence.
+- **Un des deux vient du .key du builder, l'autre est appris dans Glass
+  Forge** : l'export supprime la ligne du premier (N1). Le moteur répond
+  toujours, mais le microswitch de garde n'envoie plus Closed, et rien ne le
+  signale hors de l'aperçu. **C'est le seul vrai problème**, et il se
+  corrige dans l'appli (N1), pas dans la planche.
