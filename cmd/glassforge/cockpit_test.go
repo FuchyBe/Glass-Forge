@@ -1,0 +1,318 @@
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"glassforge/internal/app"
+	"glassforge/internal/learn"
+	"glassforge/internal/profile"
+	"glassforge/internal/safewrite"
+)
+
+// cockpitServer: the real BMS files of testdata/bms (local only, read only:
+// nothing is written there), "BMS - Auto.key" checked (the default).
+func cockpitServer(t *testing.T, key string) (*server, func(path string, body any) *httptest.ResponseRecorder) {
+	t.Helper()
+	const bms = "../../testdata/bms"
+	if _, err := os.Stat(filepath.Join(bms, "User", "Config", "BMS - Auto-F15ABCD.key")); err != nil {
+		t.Skip("testdata/bms not available")
+	}
+	s := newServer(t.TempDir(), "")
+	s.set.BMSDir = bms
+	var err error
+	if s.prof, err = profile.Open(t.TempDir(), "test"); err != nil {
+		t.Fatal(err)
+	}
+	s.in = newInputs(s.prof, true)
+	j, err := safewrite.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.learn = newLearner(s, j)
+	s.last = app.Analyze(bms, key)
+	if s.last.Error != "" {
+		t.Fatal(s.last.Error)
+	}
+	h := s.routes()
+	return s, func(path string, body any) *httptest.ResponseRecorder {
+		m, b := http.MethodGet, []byte(nil)
+		if body != nil {
+			m, b = http.MethodPost, mustJSON(body)
+		}
+		rw := httptest.NewRecorder()
+		h.ServeHTTP(rw, httptest.NewRequest(m, path, bytes.NewReader(b)))
+		return rw
+	}
+}
+
+type cockpitResp struct {
+	Aircraft string
+	KeyFile  string
+	Switches []lswitch
+	States   map[string]switchState
+}
+
+func getCockpit(t *testing.T, call func(string, any) *httptest.ResponseRecorder, layout string) cockpitResp {
+	t.Helper()
+	rw := call("/api/cockpit?layout="+layout, nil)
+	if rw.Code != 200 {
+		t.Fatalf("%d %s", rw.Code, rw.Body)
+	}
+	var c cockpitResp
+	if err := json.Unmarshal(rw.Body.Bytes(), &c); err != nil {
+		t.Fatal(err)
+	}
+	return c
+}
+
+func cbList(st switchState) string {
+	var s []string
+	for _, p := range st.Positions {
+		s = append(s, p.Callback)
+	}
+	return st.Kind + ":" + strings.Join(s, ",")
+}
+
+// With "BMS - Auto.key" checked (or the F-15C file), every switch of the
+// F-15C layout is known; its states come from the F-15C twin.
+func TestCockpitF15CNoUnknown(t *testing.T) {
+	for _, key := range []string{"", "BMS - Auto-F15ABCD.key", "BMS - Pitbuilder.key"} {
+		_, call := cockpitServer(t, key)
+		c := getCockpit(t, call, "F-15C_Pit")
+		if c.Aircraft != "F-15C" || len(c.States) < 150 {
+			t.Fatalf("%q: %s, %d states", key, c.Aircraft, len(c.States))
+		}
+		var unknown []string
+		for id, st := range c.States {
+			if st.Status == "unknown" {
+				unknown = append(unknown, id)
+			}
+		}
+		if len(unknown) > 0 {
+			t.Errorf("%q: %d unknown: %v", key, len(unknown), unknown)
+		}
+		if key == "" && !strings.EqualFold(c.KeyFile, "BMS - Auto-F15ABCD.key") {
+			t.Errorf("F-15C states read from %q", c.KeyFile)
+		}
+		if st := c.States["MCCP: MASTER CAUTION Button"]; cbList(st) != "momentary:ExtinguishMasterCaution" {
+			t.Errorf("%q: master caution %+v", key, st)
+		}
+	}
+}
+
+// The F-16 layout: no F-15C callback in its families, and the autopilot
+// switches keep ALT HOLD / ATT HOLD; display = learning.
+func TestCockpitF16Families(t *testing.T) {
+	s, call := cockpitServer(t, "")
+	c := getCockpit(t, call, "f16a_mlu_be")
+	if c.Aircraft != "F-16" || !strings.EqualFold(c.KeyFile, "BMS - Auto.key") {
+		t.Fatalf("%s %s", c.Aircraft, c.KeyFile)
+	}
+	for id, st := range c.States {
+		if st.Status == "unknown" {
+			t.Errorf("unknown: %s", id)
+		}
+		for _, p := range st.Positions {
+			if strings.HasPrefix(p.Callback, "SimF15") {
+				t.Errorf("%s: F-15C callback %s", id, p.Callback)
+			}
+		}
+	}
+	for id, want := range map[string]string{
+		"MISC: PITCH Switch":         "latching:SimRightAPUp,SimRightAPMid,SimRightAPDown",
+		"MISC: ROLL Switch":          "latching:SimLeftAPUp,SimLeftAPMid,SimLeftAPDown",
+		"STICK: TRIM Left":           "momentary:AFAileronTrimLeft",
+		"TEST: MAL & IND LTS Button": "momentary:SimMalIndLights,SimMalIndLightsOFF",
+		"TQS: ANT ELEV Knob":         "buttons:SimRadarElevationUp,SimRadarElevationCenter,SimRadarElevationDown",
+		"HMCS: HMSC Knob":            "buttons:SimHmsSymWheelUp,SimHmsSymWheelDn",
+	} {
+		st := c.States[id]
+		if got := cbList(st); got != want {
+			t.Errorf("%s: %s, want %s", id, got, want)
+			continue
+		}
+		// the learning session asks for the same positions, in the same order
+		rw := call("/api/learn", map[string]string{"action": "start", "family": id, "layout": "f16a_mlu_be"})
+		if rw.Code != 200 {
+			t.Fatalf("%s: %d %s", id, rw.Code, rw.Body)
+		}
+		var v struct{ Session learnView }
+		json.Unmarshal(rw.Body.Bytes(), &v)
+		var got []string
+		for _, p := range v.Session.Positions {
+			got = append(got, p.Callback)
+		}
+		if strings.Join(got, ",") != want[strings.Index(want, ":")+1:] {
+			t.Errorf("%s: learned %v, shown %s", id, got, want)
+		}
+		call("/api/learn", map[string]string{"action": "cancel"})
+	}
+	_ = s
+}
+
+// Layout entries with "callbacks" are switches like the others: in the
+// cockpit API, learnable, and exported.
+func TestCockpitCallbacksEntries(t *testing.T) {
+	s, call := cockpitServer(t, "")
+	c := getCockpit(t, call, "f16a_mlu_be")
+	id := "CB: SimSeatUp + SimSeatDown"
+	found := false
+	for _, x := range c.Switches {
+		found = found || x.Family == id
+	}
+	st, ok := c.States[id]
+	if !found || !ok || st.Status == "unknown" || cbList(st) != "buttons:SimSeatUp,SimSeatDown" || st.Label == "" {
+		t.Fatalf("SEAT ADJ: in switches %v, state %+v", found, st)
+	}
+	if st := c.States["CB: SimPickle"]; cbList(st) != "momentary:SimPickle" {
+		t.Errorf("ALT REL: %+v", st)
+	}
+	c15 := getCockpit(t, call, "F-15C_Pit")
+	if st := c15.States["CB: SimF15NciNumpad1"]; st.Status == "unknown" || cbList(st) != "momentary:SimF15NciNumpad1" {
+		t.Errorf("NCI 1: %+v", st)
+	}
+
+	// learn SEAT ADJ (two buttons) and export it
+	rw := call("/api/learn", map[string]string{"action": "start", "family": id, "layout": "f16a_mlu_be"})
+	if rw.Code != 200 {
+		t.Fatalf("%d %s", rw.Code, rw.Body)
+	}
+	learnButtons(t, s, 700, 701)
+	if rw := call("/api/learn", map[string]string{"action": "save"}); rw.Code != 200 {
+		t.Fatalf("save: %d %s", rw.Code, rw.Body)
+	}
+	p := s.prof.Get()
+	if len(p.Learned) != 1 || p.Learned[0].Family != id || p.Learned[0].Aircraft != "F-16" {
+		t.Fatalf("%+v", p.Learned)
+	}
+	b, err := s.ownKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(b.Text, "SimSeatUp 700 -1 -2 0 0x0") || !strings.Contains(b.Text, "SimSeatDown 701 -1 -2 0 0x0") || !strings.Contains(b.Text, "# --- Glass Forge: "+id) {
+		t.Errorf("export:\n%v", b.Diff)
+	}
+	if c := getCockpit(t, call, "f16a_mlu_be"); c.States[id].Status != "learned" {
+		t.Errorf("not learned: %+v", c.States[id])
+	}
+}
+
+// An F-15C switch goes into the F-15C twin, never into Glass Forge.key.
+func TestF15CLearnedGoesToTwin(t *testing.T) {
+	s, call := cockpitServer(t, "")
+	id := "MCCP: MASTER CAUTION Button"
+	if rw := call("/api/learn", map[string]string{"action": "start", "family": id, "layout": "F-15C_Pit"}); rw.Code != 200 {
+		t.Fatalf("%d %s", rw.Code, rw.Body)
+	}
+	learnButtons(t, s, 702)
+	if rw := call("/api/learn", map[string]string{"action": "save"}); rw.Code != 200 {
+		t.Fatalf("save: %d %s", rw.Code, rw.Body)
+	}
+	if l := s.prof.Get().Learned; len(l) != 1 || l[0].Aircraft != "F-15C" {
+		t.Fatalf("%+v", l)
+	}
+	b, err := s.ownKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(b.Text, "ExtinguishMasterCaution 702") || b.Twin == nil || !strings.Contains(b.Twin.Text, "ExtinguishMasterCaution 702 -1 -2 0 0x0") {
+		t.Fatalf("twin %v\nF-16 diff %v", b.Twin != nil, b.Diff)
+	}
+	// the F-16 cockpit does not show it as learned
+	if c := getCockpit(t, call, "f16a_mlu_be"); c.States["EYE: MASTER CAUTION Button"].Status == "learned" {
+		t.Error("F-15C switch shown learned on the F-16")
+	}
+}
+
+// A layout's "use" and "positions" decide what is shown and learned.
+func TestLayoutUse(t *testing.T) {
+	s, _ := cockpitServer(t, "")
+	cat := s.last.Catalog
+	for _, c := range []struct {
+		x    lswitch
+		want string
+	}{
+		{lswitch{Family: "TWA: POWER Button", Use: "toggle"}, "momentary:SimRwrPower"},
+		{lswitch{Family: "ECM: Mode 1", Use: "toggle"}, "momentary:SimEcmMode1Toggle"},
+		{lswitch{Family: "CMDS: CH Switch", Use: "toggle"}, "momentary:SimEWSChaffPower"},
+		{lswitch{Family: "CMDS: PRGM Knob", Use: "steps"}, "buttons:SimEWSProgInc,SimEWSProgDec"},
+		{lswitch{Family: "CMDS: PRGM Knob"}, "latching:SimEWSProgOne,SimEWSProgTwo,SimEWSProgThree,SimEWSProgFour"},
+		{lswitch{Family: "AUDIO1: COMM 1 Knob", Use: "explicit"}, "latching:SimComm1PowerOn,SimComm1PowerOff"},
+		{lswitch{Family: "SEAT: EJECT Handle", Positions: []string{"SimEject"}}, "momentary:SimEject"},
+		{lswitch{Family: "MPO: MANUAL PITCH Switch"}, "momentary:SimMPO"},
+		{lswitch{Family: "EXT: MASTER Switch/Knob", Positions: []string{"SimExtlMasterNorm", "SimExtlMasterOff"}}, "latching:SimExtlMasterNorm,SimExtlMasterOff"},
+		{lswitch{Callbacks: []string{"SimF15FCRNctrOn", "SimF15FCRNctrOff"}, Use: "explicit"}, "latching:SimF15FCRNctrOn,SimF15FCRNctrOff"},
+	} {
+		e := effective(cat, "F-16", c.x)
+		got := ""
+		if e != nil {
+			got = cbList(switchState{Kind: e.Plan.Kind, Positions: posStates(e)})
+		}
+		if got != c.want {
+			t.Errorf("%+v: %s, want %s", c.x, got, c.want)
+		}
+	}
+	// the F-15C engine master: ON from the guard family
+	e := effective(cat, "F-15C", lswitch{Family: "ENG: L ENGINE MASTER Switch", Positions: []string{"SimF15EngineMasterSwitchLeftOnGuardClosed", "SimF15EngineMasterSwitchLeftOff"}})
+	if e == nil || e.Plan.Kind != "latching" || e.Plan.Positions[0].Label != "Closed" || len(e.Family.Positions) != 4 {
+		t.Errorf("%+v", e)
+	}
+}
+
+// learnButtons presses and releases each button in turn, one per position.
+func learnButtons(t *testing.T, s *server, bms ...int) {
+	t.Helper()
+	s.learn.mu.Lock()
+	defer s.learn.mu.Unlock()
+	at := time.Now()
+	for _, b := range bms {
+		s.learn.sess.Feed(b, true, at)
+		at = at.Add(200 * time.Millisecond)
+		s.learn.sess.Feed(b, false, at)
+		at = at.Add(800 * time.Millisecond)
+	}
+	if s.learn.sess.Phase() != learn.Done {
+		t.Fatalf("not done: %v %v", s.learn.sess.Phase(), s.learn.sess.Err())
+	}
+}
+
+func posStates(e *effSwitch) []positionState {
+	var out []positionState
+	for _, p := range e.Plan.Positions {
+		out = append(out, positionState{Label: p.Label, Callback: p.Callback})
+	}
+	return out
+}
+
+// A switch learned by an earlier version (no aircraft) is still shown and
+// written into Glass Forge.key.
+func TestLegacyLearnedSwitch(t *testing.T) {
+	s, call := cockpitServer(t, "")
+	s.prof.Update(func(p *profile.Profile) bool {
+		p.SetLearned(profile.LearnedSwitch{Family: "GEAR: PARKING BRAKE Switch", Bindings: []profile.LearnedInput{
+			{Position: "ON", Callback: "SimParkingBrakeUp", BMS: 572},
+			{Position: "ANTI SKID", Callback: "SimParkingBrakeMid", BMS: 572, Release: true},
+		}})
+		return true
+	})
+	c := getCockpit(t, call, "f16a_mlu_be")
+	st := c.States["GEAR: PARKING BRAKE Switch"]
+	if st.Status != "learned" || len(st.Positions) != 3 || len(st.Positions[0].Buttons) != 1 || st.Positions[0].Buttons[0] != 572 {
+		t.Fatalf("%+v", st)
+	}
+	b, err := s.ownKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(b.Text, "SimParkingBrakeUp 572 -1 -2 0 0x0") || b.Twin != nil {
+		t.Errorf("export: twin %v, diff %v", b.Twin != nil, b.Diff)
+	}
+}

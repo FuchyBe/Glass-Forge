@@ -32,6 +32,7 @@ type learner struct {
 	srv     *server
 	sess    *learn.Session
 	family  string
+	sw      *effSwitch       // the switch learned: its aircraft, family and plan
 	inputOf map[int]live.Hit // BMS number -> the event that captured it
 	journal *safewrite.Journal
 	kb      *kbLearn // learning from keystrokes (keyboard-type boards)
@@ -67,99 +68,55 @@ func (s *server) lastResult() *app.Result {
 	return s.last
 }
 
-// family finds a switch family in the catalog of the last report.
-func (s *server) family(name string) (*catalog.Family, error) {
+// switchFor finds what a learning session learns: the switch family of the
+// layout (with its "use" / "positions"), else a family of the catalog for
+// the layout's aircraft (a finding of the Troubleshoot tab).
+func (s *server) switchFor(layoutID, family string) (*effSwitch, error) {
 	res := s.lastResult()
 	if res == nil || res.Catalog == nil {
 		return nil, errors.New("run the checks first")
 	}
-	for _, f := range res.Catalog.Families {
-		if f.Name == name {
-			return f, nil
+	ctx, err := s.loadLayout(layoutID)
+	if err != nil {
+		return nil, err
+	}
+	for _, x := range ctx.Switches {
+		if x.ID() == family {
+			if e := effective(res.Catalog, ctx.Aircraft, x); e != nil {
+				return e, nil
+			}
 		}
 	}
-	return nil, fmt.Errorf("unknown switch %q", name)
+	x := lswitch{Family: family, Callbacks: callbacksOfID(family)}
+	if e := effective(res.Catalog, ctx.Aircraft, x); e != nil {
+		return e, nil
+	}
+	return nil, fmt.Errorf("unknown switch %q", family)
 }
 
-// volumeSteps: a knob that has both Power On/Off and Volume Incr./Decr.
-// commands (AUDIO1 COMM 1 and COMM 2) is learned like MSL and THREAT, as
-// two buttons, Volume Incr. and Volume Decr. (Fabian, 06/12/2026): builders
-// wire an encoder there.
-func volumeSteps(f *catalog.Family) []catalog.Position {
-	var inc, dec *catalog.Position
-	for i := range f.Positions {
-		lb := strings.ToLower(f.Positions[i].Label)
-		switch {
-		case strings.Contains(lb, "volume incr") && inc == nil:
-			inc = &f.Positions[i]
-		case strings.Contains(lb, "volume decr") && dec == nil:
-			dec = &f.Positions[i]
-		}
+// configOf is the learning session of a plan: the positions the cockpit
+// page shows, in the same order (one function for both).
+func configOf(family string, p catalog.Plan) learn.Config {
+	cfg := learn.Config{Family: family, Mode: learn.Latching}
+	if p.Kind == catalog.MomentKey {
+		cfg.Mode = learn.Momentary
 	}
-	if inc == nil || dec == nil {
-		return nil
-	}
-	return []catalog.Position{*inc, *dec}
-}
-
-// switchPositions: the positions shown and learned for a family.
-func switchPositions(f *catalog.Family) []catalog.Position {
-	if v := volumeSteps(f); v != nil {
-		return v
-	}
-	if pos := f.Explicit(); len(pos) > 0 {
-		return pos
-	}
-	return f.Positions
-}
-
-func sessionConfig(f *catalog.Family) learn.Config {
-	if v := volumeSteps(f); v != nil {
-		return learn.Config{Family: f.Name, Mode: learn.Latching, Positions: []learn.Position{{Label: v[0].Label, Callback: v[0].Callback}, {Label: v[1].Label, Callback: v[1].Callback}}}
-	}
-	cfg := learn.Config{Family: f.Name, Mode: learn.Latching}
-	for _, p := range f.Explicit() {
-		cfg.Positions = append(cfg.Positions, learn.Position{Label: p.Label, Callback: p.Callback})
-	}
-	if len(cfg.Positions) > 1 {
-		return cfg
-	}
-	// No latching positions: push buttons and rockers. Every command that is
-	// not a release becomes its own press: a rocker (Level Up / Level Down,
-	// Increase / Decrease) is learned as two buttons, one per side.
-	var press, rel []learn.Position
-	for _, p := range f.Positions {
-		lb := strings.ToLower(p.Label)
-		pos := learn.Position{Label: p.Label, Callback: p.Callback}
-		if strings.Contains(lb, "release") {
-			rel = append(rel, pos)
-		} else if !containsPos(press, p.Callback) {
-			press = append(press, pos)
-		}
-	}
-	if len(press) > 1 {
-		return learn.Config{Family: f.Name, Mode: learn.Latching, Positions: press}
-	}
-	cfg = learn.Config{Family: f.Name, Mode: learn.Momentary}
-	if len(press) == 1 {
-		cfg.Positions = press
-	} else if len(f.Positions) > 0 {
-		cfg.Positions = []learn.Position{{Label: f.Positions[0].Label, Callback: f.Positions[0].Callback}}
-	}
-	if len(rel) > 0 && len(cfg.Positions) == 1 && rel[0].Callback != cfg.Positions[0].Callback {
-		cfg.Positions = append(cfg.Positions, rel[0])
+	for _, x := range p.Positions {
+		cfg.Positions = append(cfg.Positions, learn.Position{Label: x.Label, Callback: x.Callback})
 	}
 	return cfg
 }
 
-func containsPos(l []learn.Position, cb string) bool {
-	for _, p := range l {
-		if p.Callback == cb {
-			return true
-		}
-	}
-	return false
+// modeName is the learning mode shown to the user.
+func modeName(p catalog.Plan) string {
+	return map[string]string{catalog.Latching: "latching", catalog.Buttons: "one button per position", catalog.MomentKey: "momentary"}[p.Kind]
 }
+
+// switchPositions: the positions shown for a family with no layout hint.
+func switchPositions(f *catalog.Family) []catalog.Position { return f.Plan("", nil, nil).Positions }
+
+// sessionConfig: the learning session of a family with no layout hint.
+func sessionConfig(f *catalog.Family) learn.Config { return configOf(f.Name, f.Plan("", nil, nil)) }
 
 type learnView struct {
 	Active    bool              `json:"active"`
@@ -202,15 +159,12 @@ func (l *learner) viewLocked() learnView {
 	v.Warnings = cfg.Warnings()
 	v.Result = cfg.Result()
 	v.AtFirst = cfg.AtFirstSet()
-	f, _ := l.srv.family(l.family)
-	if f != nil {
-		c := sessionConfig(f)
+	f := l.familyLocked()
+	if l.sw != nil {
+		c := configOf(l.family, l.sw.Plan)
 		v.Positions = c.Positions
-		v.Mode = map[learn.Mode]string{learn.Latching: "latching", learn.Momentary: "momentary"}[c.Mode]
-		if c.Mode == learn.Latching && (len(f.Explicit()) <= 1 || volumeSteps(f) != nil) {
-			v.Mode = "one button per position"
-		}
-		v.CanAtFirst = c.Mode == learn.Latching && idx == 0 && len(v.Result) == 0 && v.Error == "" && !v.AtFirst
+		v.Mode = modeName(l.sw.Plan)
+		v.CanAtFirst = l.sw.Plan.Kind == catalog.Latching && idx == 0 && len(v.Result) == 0 && v.Error == "" && !v.AtFirst
 	}
 	// a button already used by another command fires both
 	if res := l.srv.lastResult(); res != nil && res.Key != nil && f != nil {
@@ -218,8 +172,9 @@ func (l *learner) viewLocked() learnView {
 		for _, p := range f.Positions {
 			own[p.Callback] = true
 		}
+		key, _ := res.KeyFor(l.sw.Aircraft)
 		for _, b := range v.Result {
-			for _, kl := range res.Key.DXLines() {
+			for _, kl := range key.DXLines() {
 				if kl.Kind == keyfile.DX && kl.Button == b.BMS && kl.Release == b.Release && !own[kl.Callback] {
 					v.Warnings = append(v.Warnings, fmt.Sprintf("BMS %d is also mapped to %s (line %d): both commands will fire. Pick another button or remove that line.", b.BMS, kl.Callback, kl.No))
 				}
@@ -246,8 +201,10 @@ func (l *learner) viewLocked() learnView {
 func (s *server) apiLearn(w http.ResponseWriter, r *http.Request) {
 	l := s.learn
 	var body struct {
-		Action string `json:"action"` // start, next, back, reset, cancel, save
-		Family string `json:"family"`
+		Action   string `json:"action"` // start, next, back, reset, cancel, save, forget
+		Family   string `json:"family"`
+		Layout   string `json:"layout"`   // start: the layout shown (its aircraft, "use" and "positions")
+		Aircraft string `json:"aircraft"` // forget: "" = every aircraft
 	}
 	if r.Method == http.MethodPost {
 		if err := readJSON(w, r, &body); err != nil {
@@ -257,20 +214,20 @@ func (s *server) apiLearn(w http.ResponseWriter, r *http.Request) {
 	}
 	switch body.Action {
 	case "start":
-		f, err := s.family(body.Family)
+		sw, err := s.switchFor(body.Layout, body.Family)
 		if err != nil {
 			httpErr(w, err)
 			return
 		}
-		sess, err := learn.NewSession(sessionConfig(f))
+		sess, err := learn.NewSession(configOf(sw.ID, sw.Plan))
 		if err != nil {
 			httpErr(w, err)
 			return
 		}
 		l.mu.Lock()
-		l.sess, l.family, l.inputOf, l.kb = sess, f.Name, map[int]live.Hit{}, nil
+		l.sess, l.family, l.sw, l.inputOf, l.kb = sess, sw.ID, sw, map[int]live.Hit{}, nil
 		l.mu.Unlock()
-		log.Printf("learn: start %s", f.Name)
+		log.Printf("learn: start %s (%s, %s)", sw.ID, sw.Aircraft, sw.Plan.Kind)
 	case "next", "back", "reset", "atfirst":
 		l.mu.Lock()
 		switch {
@@ -295,7 +252,7 @@ func (s *server) apiLearn(w http.ResponseWriter, r *http.Request) {
 		l.mu.Lock()
 		if l.kb != nil {
 			keys, err := l.kbSaveLocked()
-			fam := l.family
+			fam, plane := l.family, l.sw.Aircraft
 			if err == nil {
 				l.sess, l.kb = nil, nil
 			}
@@ -307,7 +264,7 @@ func (s *server) apiLearn(w http.ResponseWriter, r *http.Request) {
 			s.prof.Update(func(p *profile.Profile) bool {
 				var kept []profile.KeyLearned
 				for _, k := range p.KeyLearned {
-					if k.Family != fam {
+					if k.Family != fam || k.Plane() != profile.PlaneOf(plane) {
 						kept = append(kept, k)
 					}
 				}
@@ -322,7 +279,7 @@ func (s *server) apiLearn(w http.ResponseWriter, r *http.Request) {
 			httpErr(w, errors.New("the switch is not learned yet"))
 			return
 		}
-		ls := profile.LearnedSwitch{Family: l.family, At: time.Now().UTC()}
+		ls := profile.LearnedSwitch{Family: l.family, Aircraft: l.sw.Aircraft, At: time.Now().UTC()}
 		for _, b := range l.sess.Result() {
 			in := profile.LearnedInput{Position: b.Position, Callback: b.Callback, BMS: b.BMS, Release: b.Release, Button: -1}
 			if h, ok := l.inputOf[b.BMS]; ok {
@@ -340,7 +297,7 @@ func (s *server) apiLearn(w http.ResponseWriter, r *http.Request) {
 		res := s.lastResult()
 		err := s.prof.Update(func(p *profile.Profile) bool {
 			p.SetLearned(ls)
-			if p.BaseKey == "" && res != nil && res.Report != nil && !strings.EqualFold(res.Report.KeyFile, OwnKey) {
+			if p.BaseKey == "" && res != nil && res.Report != nil && !strings.EqualFold(res.Report.KeyFile, OwnKey) && !strings.EqualFold(res.Report.KeyFile, OwnTwin) {
 				p.BaseKey = res.Report.KeyFile
 			}
 			return true
@@ -352,10 +309,10 @@ func (s *server) apiLearn(w http.ResponseWriter, r *http.Request) {
 		log.Printf("learn: saved %s (%d lines)", ls.Family, len(ls.Bindings))
 	case "forget":
 		if err := s.prof.Update(func(p *profile.Profile) bool {
-			ch := p.ForgetLearned(body.Family)
+			ch := p.ForgetLearned(body.Family, body.Aircraft)
 			var kept []profile.KeyLearned
 			for _, k := range p.KeyLearned {
-				if k.Family != body.Family {
+				if k.Family != body.Family || body.Aircraft != "" && k.Plane() != profile.PlaneOf(body.Aircraft) {
 					kept = append(kept, k)
 				}
 			}
@@ -372,6 +329,14 @@ func (s *server) apiLearn(w http.ResponseWriter, r *http.Request) {
 	v := l.viewLocked()
 	l.mu.Unlock()
 	writeJSON(w, map[string]any{"session": v, "learned": s.prof.Get().Learned})
+}
+
+// familyLocked: the family being learned (nil when none).
+func (l *learner) familyLocked() *catalog.Family {
+	if l.sw == nil {
+		return nil
+	}
+	return l.sw.Family
 }
 
 // ---- Glass Forge.key ----
@@ -429,12 +394,13 @@ func (s *server) ownKey() (*ownBuild, error) {
 	if err != nil {
 		return b, err
 	}
-	var groups []learn.Learned
+	// F-15C switches go into the F-15C twin, the others into Glass Forge.key
+	var groups, groups15 []learn.Learned
 	for _, ls := range p.Learned {
 		g := learn.Learned{Family: ls.Family}
-		if f, err := s.family(ls.Family); err == nil {
-			for _, pos := range f.Positions {
-				g.Purge = append(g.Purge, pos.Callback)
+		for _, cb := range s.purgeOf(res, ls) {
+			if !contains(g.Purge, cb) {
+				g.Purge = append(g.Purge, cb)
 			}
 		}
 		for _, bd := range ls.Bindings {
@@ -443,29 +409,44 @@ func (s *server) ownKey() (*ownBuild, error) {
 				g.Purge = append(g.Purge, bd.Callback)
 			}
 		}
-		groups = append(groups, g)
-	}
-	text, diff := learn.MergeAll(kf, groups, 0)
-	text = withSounds(text, kf)
-	const h = "# --- Glass Forge: x\n"
-	for i := range diff {
-		if diff[i].Op == "+" {
-			diff[i].Text = strings.TrimRight(withSounds(h+diff[i].Text+"\n", kf)[len(h):], "\n")
+		if ls.Plane() == catalog.F15C {
+			groups15 = append(groups15, g)
+		} else {
+			groups = append(groups, g)
 		}
 	}
+	if catalog.AircraftOfKeyFile(base) == catalog.F15C {
+		// built from an F-15C file (profiles of earlier versions): everything goes there
+		groups, groups15 = append(groups, groups15...), nil
+	}
+	text, diff := mergeLearned(kf, groups)
 	eol := learn.DetectEOL(kf)
 	now := time.Now().Format("2006-01-02 15:04")
 
+	twinPath := keyassign.TwinPath(basePath)
+	var data15 []byte
+	if twinPath != "" {
+		if data15, err = os.ReadFile(twinPath); err != nil {
+			return b, err
+		}
+	}
+	text15, diff15 := string(data15), []learn.DiffLine(nil)
+	if twinPath != "" && len(groups15) > 0 {
+		kf15, err := keyfile.Parse(strings.NewReader(text15))
+		if err != nil {
+			return b, err
+		}
+		kf15.Path = twinPath
+		text15, diff15 = mergeLearned(kf15, groups15)
+	}
+	var glass15 []glassLine
 	if hasGlass {
 		// The learned switches come first: a key they use is never taken.
-		var data15 []byte
-		var twinPath string
-		if twinPath = keyassign.TwinPath(basePath); twinPath != "" {
-			if data15, err = os.ReadFile(twinPath); err != nil {
-				return b, err
-			}
+		var in15 []byte
+		if twinPath != "" {
+			in15 = []byte(text15)
 		}
-		plan := keyassign.Plan(keyassign.Input{Data16: []byte(text), Data15: data15, Cbs16: gc.F16, Cbs15: gc.F15})
+		plan := keyassign.Plan(keyassign.Input{Data16: []byte(text), Data15: in15, Cbs16: gc.F16, Cbs15: gc.F15})
 		edited, err := keyassign.Edit([]byte(text), plan.F16)
 		if err != nil {
 			return b, err
@@ -476,27 +457,72 @@ func (s *server) ownKey() (*ownBuild, error) {
 		for _, sk := range plan.Skipped {
 			b.Skipped = append(b.Skipped, sk.Callback+": "+sk.Reason)
 		}
-		switch {
-		case twinPath != "" && len(gc.F15) > 0:
-			ted, err := keyassign.Edit(data15, plan.F15)
+		if twinPath != "" && len(gc.F15) > 0 {
+			ted, err := keyassign.Edit([]byte(text15), plan.F15)
 			if err != nil {
 				return b, err
 			}
-			bom := ""
-			body := string(ted)
-			if strings.HasPrefix(body, "\ufeff") {
-				bom, body = "\ufeff", body[len("\ufeff"):]
-			}
-			teol := detectEOL(data15)
-			header := "# " + OwnTwin + " \u2014 built by Glass Forge from \"" + filepath.Base(twinPath) + "\" (" + now + "). Your own F-15C key file is unchanged."
-			b.Twin = &ownTwin{Base: filepath.Base(twinPath), Text: bom + header + teol + body, Diff: lineDiff(string(data15), string(ted)), Glass: glassLines(plan.F15)}
-		case len(gc.F15) > 0:
-			b.NoTwin = "You have no F-15C key file next to " + filepath.Base(base) + " (" + keyassign.TwinName(filepath.Base(base)) + "): Glass Forge does not make one. BMS uses your F-15C keys as they are, and the Eagle PAD commands of BMS Glass get no key until an F-15C key file exists."
+			diff15 = append(diff15, lineDiff(text15, string(ted))...)
+			text15 = string(ted)
+			glass15 = glassLines(plan.F15)
 		}
+	}
+	need15 := len(groups15) > 0 || hasGlass && len(gc.F15) > 0
+	switch {
+	case twinPath != "" && need15:
+		bom := ""
+		body := text15
+		if strings.HasPrefix(body, "\ufeff") {
+			bom, body = "\ufeff", body[len("\ufeff"):]
+		}
+		teol := detectEOL(data15)
+		header := "# " + OwnTwin + " \u2014 built by Glass Forge from \"" + filepath.Base(twinPath) + "\" (" + now + "). Your own F-15C key file is unchanged."
+		b.Twin = &ownTwin{Base: filepath.Base(twinPath), Text: bom + header + teol + body, Diff: diff15, Glass: glass15}
+	case need15:
+		what := "the Eagle PAD commands of BMS Glass get no key"
+		if len(groups15) > 0 {
+			what = "the F-15C switches you learned are not written"
+			if hasGlass && len(gc.F15) > 0 {
+				what += ", and the Eagle PAD commands of BMS Glass get no key,"
+			}
+		}
+		b.NoTwin = "You have no F-15C key file next to " + filepath.Base(base) + " (" + keyassign.TwinName(filepath.Base(base)) + "): Glass Forge does not make one. BMS uses your F-15C keys as they are, and " + what + " until an F-15C key file exists."
 	}
 	header := "# Glass Forge.key \u2014 built by Glass Forge from \"" + filepath.Base(base) + "\" (" + now + "). Your own key file is unchanged."
 	b.Text, b.Diff = header+eol+text, diff
 	return b, nil
+}
+
+// mergeLearned writes learned switches into a copy of kf (MergeAll), with
+// the cockpit sounds of the user's file.
+func mergeLearned(kf *keyfile.File, groups []learn.Learned) (string, []learn.DiffLine) {
+	text, diff := learn.MergeAll(kf, groups, 0)
+	text = withSounds(text, kf)
+	const h = "# --- Glass Forge: x\n"
+	for i := range diff {
+		if diff[i].Op == "+" {
+			diff[i].Text = strings.TrimRight(withSounds(h+diff[i].Text+"\n", kf)[len(h):], "\n")
+		}
+	}
+	return text, diff
+}
+
+// purgeOf: the callbacks whose old lines a learned switch replaces, all
+// those of its family in the aircraft it was learned on.
+func (s *server) purgeOf(res *app.Result, ls profile.LearnedSwitch) []string {
+	if cbs := callbacksOfID(ls.Family); cbs != nil {
+		return cbs
+	}
+	if res == nil || res.Catalog == nil {
+		return nil
+	}
+	var out []string
+	if f := res.Catalog.Lookup(ls.Plane(), ls.Family); f != nil {
+		for _, p := range f.Positions {
+			out = append(out, p.Callback)
+		}
+	}
+	return out
 }
 
 func contains(l []string, v string) bool {

@@ -8,13 +8,7 @@ import (
 	"glassforge/internal/learn"
 )
 
-func fam(name string, pos ...string) *catalog.Family {
-	f := &catalog.Family{Name: name}
-	for i := 0; i < len(pos); i += 2 {
-		f.Positions = append(f.Positions, catalog.Position{Label: pos[i], Callback: pos[i+1], Kind: catalog.Relative})
-	}
-	return f
-}
+func fam(name string, pos ...string) *catalog.Family { return catalog.NewFamily(name, pos...) }
 
 // A rocker (FLIR Level Up / Level Down) is two buttons: both sides learned
 // (Fabian's report: only Level Up was asked).
@@ -59,5 +53,36 @@ func TestVolumeKnobSteps(t *testing.T) {
 	}
 	if p := switchPositions(f); len(p) != 2 || p[1].Callback != "SimStepComm1VolumeDown" {
 		t.Fatalf("cockpit: %+v", p)
+	}
+}
+
+// The cockpit page and the learning session give the same positions in
+// every case, including the families with a single explicit position
+// (audit of 12/12/2026).
+func TestDisplayEqualsLearning(t *testing.T) {
+	for _, f := range []*catalog.Family{
+		fam("MISC: PITCH Switch", "Cycle (also Combat AP)", "SimRightAPSwitch", "Step Up", "SimRightAPInc", "Step Down", "SimRightAPDec", "ALT HOLD", "SimRightAPUp", "A/P OFF", "SimRightAPMid", "ATT HOLD", "SimRightAPDown"),
+		fam("TEST: MAL & IND LTS Button", "Hold", "SimMalIndLights", "Release", "SimMalIndLightsOFF"),
+		fam("TQS: ANT ELEV Knob", "Tilt Up", "SimRadarElevationUp", "Center", "SimRadarElevationCenter", "Tilt Down", "SimRadarElevationDown"),
+		fam("AUX: M-4 CODE Switch", "ZERO", "SimIFFCodeSwitchZero", "HOLD", "SimIFFCodeSwitchHold"),
+		fam("SEAT: EJECT Handle", "Hold For Eject", "SimEject", "No Delay", "SimEjectNoDelay"),
+		fam("ENG: L ENGINE MASTER Switch", "Step Up", "SimF15EngineMasterSwitchLeftIncrease", "Step Down", "SimF15EngineMasterSwitchLeftDecrease", "OFF", "SimF15EngineMasterSwitchLeftOff"),
+		fam("LIGHT: CONSOLES Knob (Primary)", "Cycle", "SimPrimaryConsoleLight", "Step Up", "SimPrimaryConsoleLightCW", "Step Down", "SimPrimaryConsoleLightCCW"),
+		fam("HMCS: HMSC Knob", "Brightness Incr", "SimHmsSymWheelUp", "Brightness Decr", "SimHmsSymWheelDn", "ON", "SimHmsOn", "OFF", "SimHmsOff"),
+	} {
+		shown := switchPositions(f)
+		cfg := sessionConfig(f)
+		if len(shown) != len(cfg.Positions) || len(shown) == 0 {
+			t.Errorf("%s: shown %+v, learned %+v", f.Name, shown, cfg.Positions)
+			continue
+		}
+		for i := range shown {
+			if shown[i].Callback != cfg.Positions[i].Callback || shown[i].Label != cfg.Positions[i].Label {
+				t.Errorf("%s: position %d shown %+v, learned %+v", f.Name, i, shown[i], cfg.Positions[i])
+			}
+		}
+		if _, err := learn.NewSession(cfg); err != nil {
+			t.Errorf("%s: %v", f.Name, err)
+		}
 	}
 }

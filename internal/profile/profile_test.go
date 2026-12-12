@@ -260,3 +260,50 @@ func TestAlpha13OpensAndKeepsGlassCmds(t *testing.T) {
 		t.Error("glassCmds missing")
 	}
 }
+
+// An alpha.14 profile opens unchanged; its learned switches have no
+// aircraft (F-16 file, shown on every cockpit), and a switch learned on the
+// F-15C now keeps its aircraft without replacing the F-16 one.
+func TestAlpha14LearnedAircraft(t *testing.T) {
+	d := t.TempDir()
+	b, err := os.ReadFile("testdata/profile-0.1.0-alpha.14.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	os.WriteFile(filepath.Join(d, "profile.json"), b, 0o644)
+	s, err := Open(d, "0.1.0-alpha.15")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := s.Get()
+	if p.Schema != 1 || len(p.Learned) != 2 || p.GlassCmds == nil || len(p.KeyLearned) != 1 || p.Learned[0].Aircraft != "" || p.Learned[0].Plane() != "F-16" {
+		t.Fatalf("alpha.14 work lost: %+v", p)
+	}
+	if !Shows(p.Learned[0].Aircraft, "F-15C") || !Shows(p.Learned[0].Aircraft, "F-16") || Shows("F-15C", "F-16") {
+		t.Error("Shows")
+	}
+	park := p.Learned[0].Family
+	s.Update(func(p *Profile) bool {
+		p.SetLearned(LearnedSwitch{Family: park, Aircraft: "F-16", Bindings: []LearnedInput{{Position: "ON", Callback: "SimParkingBrakeUp", BMS: 5}}})
+		p.SetLearned(LearnedSwitch{Family: "MCCP: MASTER CAUTION Button", Aircraft: "F-15C", Bindings: []LearnedInput{{Position: "Push", Callback: "ExtinguishMasterCaution", BMS: 6}}})
+		p.SetLearned(LearnedSwitch{Family: park, Aircraft: "F-15C", Bindings: []LearnedInput{{Position: "ON", Callback: "SimParkingBrakeUp", BMS: 7}}})
+		return true
+	})
+	s2, _ := Open(d, "0.1.0-alpha.15")
+	p = s2.Get()
+	if len(p.Learned) != 4 || p.Learned[0].Aircraft != "F-16" || p.Learned[0].Bindings[0].BMS != 5 || p.Learned[2].Aircraft != "F-15C" || p.Learned[3].Bindings[0].BMS != 7 {
+		t.Fatalf("%+v", p.Learned)
+	}
+	out, _ := os.ReadFile(filepath.Join(d, "profile.json"))
+	if !strings.Contains(string(out), `"aircraft": "F-15C"`) || !strings.Contains(string(out), `"futureField"`) || !strings.Contains(string(out), `"glassCmds"`) {
+		t.Errorf("not kept:\n%s", out)
+	}
+	s2.Update(func(p *Profile) bool { return p.ForgetLearned(park, "F-15C") })
+	if l := s2.Get().Learned; len(l) != 3 || l[0].Family != park || l[0].Aircraft != "F-16" {
+		t.Fatalf("forget F-15C: %+v", l)
+	}
+	s2.Update(func(p *Profile) bool { return p.ForgetLearned(park, "") })
+	if l := s2.Get().Learned; len(l) != 2 {
+		t.Fatalf("forget all: %+v", l)
+	}
+}

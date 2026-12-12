@@ -703,6 +703,8 @@ function applyVariant() { // the server resolves the variant of the layout
   ck.P = ck.panels || []; ck.S = (ck.switches || []).filter(x => x.family);
 }
 const stOf = s => (ck.states || {})[s.family] || {status: 'unknown', positions: []};
+// name shown for a switch: the layout's name, else the family without its panel
+const swName = f => { const st = ck && (ck.states || {})[f]; return (st && st.label) || f.replace(/^[^:]*:\s*/, ''); };
 function panelStats(p) {
   const sw = ck.S.filter(s => s.panel === p.id);
   const done = sw.filter(s => ['mapped', 'learned'].includes(stOf(s).status)).length;
@@ -739,7 +741,7 @@ function drawStage() {
   let html = '';
   if (ckView === 'panel' && panel) {
     html = ck.S.filter(x => x.panel === panel.id && x.rect).map((x, i) => { const stt = stOf(x);
-      return '<div class="z ' + stt.status + (ckSel === x.family ? ' sel' : '') + '" data-f="' + esc(x.family) + '" title="' + esc(x.family) + '" style="' + pos(x.rect) + '"></div>'; }).join('');
+      return '<div class="z ' + stt.status + (ckSel === x.family ? ' sel' : '') + '" data-f="' + esc(x.family) + '" title="' + esc(swName(x.family)) + '" style="' + pos(x.rect) + '"></div>'; }).join('');
   } else {
     html = ck.P.filter(p => panelStats(p).n > 0 && (ckView !== 'mine' || panelStats(p).any)).map(p => { const stt = panelStats(p);
       return '<div class="z panel ' + stt.cls + '" data-p="' + esc(p.id) + '" title="' + esc(p.name) + '" style="' + pos(p.rect) + '"><span class="t">' + esc(p.name) + '</span><span class="cnt">' + stt.done + '/' + stt.n + '</span></div>'; }).join('');
@@ -764,13 +766,14 @@ async function drawRight() {
   let h = '';
   if (ckSel) {
     const st = (ck.states || {})[ckSel] || {positions: [], status: 'unknown'};
-    h += '<div class="label">Selected switch</div><h2 style="margin:0">' + esc(ckSel.replace(/^[^:]*:\s*/, '')) + '</h2><div class="kv">' + esc(ckSel.split(':')[0]) + ' · ' + ({learned: 'learned on your cockpit', mapped: 'mapped in ' + ck.keyFile, partial: 'a position has no command', toggle: 'toggle command on a latching switch', none: 'not mapped', unknown: 'not in the BMS command list of this key file'})[st.status] + '</div>';
+    h += '<div class="label">Selected switch</div><h2 style="margin:0">' + esc(swName(ckSel)) + '</h2><div class="kv">' + esc(ckSel.startsWith('CB: ') ? 'cockpit commands (3dButtons.dat)' : ckSel.split(':')[0]) + ' · ' + ({learned: 'learned on your cockpit', mapped: 'mapped in ' + ck.keyFile, partial: 'a position has no command', toggle: 'toggle command on a latching switch', none: 'not mapped', unknown: 'not in the BMS command list of this key file'})[st.status] + '</div>';
+    if (st.note) h += '<div class="kv" style="color:var(--warn)">Layout: ' + esc(st.note) + '</div>';
     h += st.positions.map(p => posLine(p)).join('');
     if (st.status !== 'unknown') h += '<button class="primary" id="learnbtn">' + (st.learned ? 'Learn again' : 'Learn this switch') + '</button><div class="kv">Click, then move the switch on your cockpit through each position: Glass Forge finds the buttons and writes the lines into its own Glass Forge.key.</div>';
   } else if (ckView === 'panel' && panel) {
     const st = panelStats(panel);
     h += '<div class="label">Panel</div><h2 style="margin:0">' + esc(panel.name) + '</h2><div class="kv">' + st.n + ' switches · ' + st.done + ' mapped or learned. Click a switch on the picture.</div>';
-    h += ck.S.filter(x => x.panel === panel.id).map(x => { const s2 = stOf(x); return '<button class="small" data-f="' + esc(x.family) + '" style="text-align:left;display:flex;justify-content:space-between;gap:8px"><span>' + esc(x.family.replace(/^[^:]*:\s*/, '')) + '</span><span class="lg ' + s2.status + '" style="margin:0"></span></button>'; }).join('');
+    h += ck.S.filter(x => x.panel === panel.id).map(x => { const s2 = stOf(x); return '<button class="small" data-f="' + esc(x.family) + '" style="text-align:left;display:flex;justify-content:space-between;gap:8px"><span>' + esc(swName(x.family)) + '</span><span class="lg ' + s2.status + '" style="margin:0"></span></button>'; }).join('');
   } else {
     h += '<div class="label">Your cockpit</div><div class="kv">Pick a panel on the picture or in the list. Panels are coloured by the state of their switches in ' + esc(ck.keyFile || 'your key file') + '.</div>';
   }
@@ -822,7 +825,7 @@ async function ownKeyBox() {
   const n = (l.learned || []).length;
   let h = '<div class="label" style="margin-top:14px">Glass Forge.key</div>';
   if (!n) h += '<div class="kv">Learned switches go into Glass Forge.key, a copy of your key file. Your own key file is never changed.</div>';
-  else h += '<div class="kv">' + n + ' switch(es) learned:</div>' + l.learned.map(x => '<div class="row" style="justify-content:space-between"><span class="kv">' + esc(x.family) + '</span><button class="link" data-forget="' + esc(x.family) + '">forget</button></div>').join('');
+  else h += '<div class="kv">' + n + ' switch(es) learned:</div>' + l.learned.map(x => '<div class="row" style="justify-content:space-between"><span class="kv">' + esc(x.family + (x.aircraft ? ' (' + x.aircraft + ')' : '')) + '</span><button class="link" data-forget="' + esc(x.family) + '" data-ac="' + esc(x.aircraft || '') + '">forget</button></div>').join('');
   h += glassBox(g);
   if (n || g.cmds) h += '<button class="small" id="kprev" style="margin-top:8px">Preview Glass Forge.key</button><div id="kbox"></div>';
   return h;
@@ -833,7 +836,7 @@ function glassLinesHtml(title, lines) {
   return '<div class="kv" style="margin-top:8px"><b>' + esc(title) + '</b> (' + lines.length + ')</div><div class="diff">' + lines.map(x => '<div class="a">' + esc(x.key + ' \u2014 ' + x.callback) + (x.action === 'replace' ? ' <span class="kv">(line without a key in your file)</span>' : '') + (x.copied ? ' <span class="kv">(same key as the other aircraft)</span>' : '') + '</div>').join('') + '</div>';
 }
 function bindOwnKey() {
-  document.querySelectorAll('[data-forget]').forEach(b => b.onclick = async () => { await learnCmd('forget', b.dataset.forget); });
+  document.querySelectorAll('[data-forget]').forEach(b => b.onclick = async () => { await learnCmd('forget', b.dataset.forget, b.dataset.ac); });
   if ($('gread')) $('gread').onclick = async () => {
     $('gread').disabled = true; $('gstat').textContent = 'Asking BMS Glass\u2026';
     const r = await post('/api/glasscmds/read');
@@ -859,8 +862,8 @@ function bindOwnKey() {
     };
   };
 }
-async function learnCmd(action, family) {
-  const r = await post('/api/learn', {action, family});
+async function learnCmd(action, family, aircraft) {
+  const r = await post('/api/learn', {action, family, layout: ckLayout || '', aircraft: aircraft || ''});
   if (!r.ok) { alert(await apiErr(r)); return; }
   const j = await r.json(); lstate = j.session;
   if (action === 'save' || action === 'forget' || action === 'cancel') { ck = await (await fetch('/api/cockpit?layout=' + encodeURIComponent(ckLayout))).json(); applyVariant(); drawPanels(); drawStage(); }
@@ -871,7 +874,7 @@ function drawLearn() {
   L.captured = L.captured || {}; L.positions = L.positions || [];
   const done = L.phase === 'done';
   const cur = L.positions[L.current];
-  let h = '<div class="label">Learning</div><h2 style="margin:0">' + esc(L.family.replace(/^[^:]*:\s*/, '')) + '</h2><div class="kv">' + esc(L.positions.length + ' position(s) · ' + L.mode) + '</div>';
+  let h = '<div class="label">Learning</div><h2 style="margin:0">' + esc(swName(L.family)) + '</h2><div class="kv">' + esc(L.positions.length + ' position(s) · ' + L.mode) + '</div>';
   if (L.keyboard) h += '<div class="msg">' + (done ? 'Every position sent a key. Save to keep them in your profile (nothing is written: your key file already maps these keys).' : 'Keystrokes: move the switch to <b>' + esc(cur ? cur.label : '') + '</b>. Glass Forge reads the key your board sends (PoKeys, IOCards/SIOC, keyboard encoder).') + '</div>';
   else h += '<div class="msg">' + (done ? 'All positions found. Save to keep them in your profile.' : L.phase === 'failed' ? esc(L.error) + ' — click Back and move the switch again.' :
     (L.mode === 'momentary' ? 'Press the button on your cockpit.' : L.mode === 'one button per position' ? 'Press <b>' + esc(cur ? cur.label : '') + '</b> on your cockpit (each side of a rocker is its own button).' : 'Move the switch to <b>' + esc(cur ? cur.label : '') + '</b>.' + (L.phase === 'release-seen' ? ' No button was pressed: if the switch is in ' + esc(cur ? cur.label : '') + ' now, click Next (that position will be the release of the others).' : ' If this position presses no button, click Next.'))) + '</div>';
@@ -914,7 +917,7 @@ function cockpitHit(h) {
     const el = sel && $('ovl').querySelector(sel);
     if (el) { el.classList.add('hot'); setTimeout(() => el.classList.remove('hot'), 350); }
   });
-  $('ctoast').textContent = fams.map(([fam, pos]) => fam.replace(/^[^:]*:\s*/, '') + ' — ' + pos).join(' · ') + '  (BMS ' + h.bms + ')';
+  $('ctoast').textContent = fams.map(([fam, pos]) => swName(fam) + ' — ' + pos).join(' · ') + '  (BMS ' + h.bms + ')';
   $('ctoast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('ctoast').classList.remove('on'), 1200);
 }
 let learnPoll = setInterval(async () => {

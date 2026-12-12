@@ -148,12 +148,11 @@ func (l *learner) feedKey(h live.Hit) {
 }
 
 func (l *learner) positionsLocked() []string {
-	f, _ := l.srv.family(l.family)
-	if f == nil {
+	if l.sw == nil {
 		return nil
 	}
 	var out []string
-	for _, p := range sessionConfig(f).Positions {
+	for _, p := range l.sw.Plan.Positions {
 		out = append(out, p.Label)
 	}
 	return out
@@ -161,11 +160,10 @@ func (l *learner) positionsLocked() []string {
 
 // kbViewLocked fills the view of a keyboard learning session.
 func (l *learner) kbViewLocked(v *learnView) {
-	f, _ := l.srv.family(l.family)
-	if f == nil {
+	if l.sw == nil {
 		return
 	}
-	c := sessionConfig(f)
+	c := configOf(l.family, l.sw.Plan)
 	v.Mode = "keyboard"
 	v.Keyboard = true
 	v.Positions = c.Positions
@@ -206,11 +204,10 @@ func (l *learner) kbViewLocked(v *learnView) {
 // kbSaveLocked keeps the learned keys in the profile (nothing is written to
 // a key file: the user's key file already maps them).
 func (l *learner) kbSaveLocked() ([]profile.KeyLearned, error) {
-	f, _ := l.srv.family(l.family)
-	if f == nil {
+	if l.sw == nil {
 		return nil, errors.New("unknown switch")
 	}
-	c := sessionConfig(f)
+	c := configOf(l.family, l.sw.Plan)
 	if l.kb.cur < len(c.Positions) {
 		return nil, errors.New("the switch is not learned yet")
 	}
@@ -218,7 +215,7 @@ func (l *learner) kbSaveLocked() ([]profile.KeyLearned, error) {
 	now := time.Now().UTC()
 	for i, p := range c.Positions {
 		k := l.kb.keys[i]
-		out = append(out, profile.KeyLearned{Family: f.Name, Position: p.Label, Callback: p.Callback, Scan: int(k.Scan), Mods: k.Mods, Device: l.kb.dev[i], At: now})
+		out = append(out, profile.KeyLearned{Family: l.family, Aircraft: l.sw.Aircraft, Position: p.Label, Callback: p.Callback, Scan: int(k.Scan), Mods: k.Mods, Device: l.kb.dev[i], At: now})
 	}
 	return out, nil
 }

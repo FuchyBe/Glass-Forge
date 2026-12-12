@@ -4,6 +4,7 @@ package app
 
 import (
 	"path/filepath"
+	"strings"
 
 	"glassforge/internal/bmscfg"
 	"glassforge/internal/bmsdir"
@@ -27,8 +28,13 @@ type Result struct {
 	Catalog *catalog.Catalog `json:"-"`
 	Key     *keyfile.File    `json:"-"`
 	KeyPath string           `json:"-"`
-	BPD     int              `json:"-"`
-	Shift   int              `json:"-"`
+	// Pair: the other key file of the pair BMS uses, the F-15C twin
+	// ("<name>-F15ABCD.key") of an F-16 key file or the F-16 file of a
+	// twin; nil when there is none.
+	Pair     *keyfile.File `json:"-"`
+	PairPath string        `json:"-"`
+	BPD      int           `json:"-"`
+	Shift    int           `json:"-"`
 }
 
 // Analyze loads base and checks keyName (a base name in User\Config; "" =
@@ -65,8 +71,18 @@ func AnalyzeGlass(base, keyName string, glass16, glass15 []string) *Result {
 
 	cat := catalog.New()
 	cat.AddKeyFile(kf) // families of the checked file first
+	pairPath := keyassign.TwinPath(keyPath)
+	if keyassign.IsTwin(keyPath) {
+		pairPath = baseOfTwin(keyPath, files)
+	}
+	if pairPath != "" {
+		if o, err := keyfile.ReadFile(pairPath); err == nil {
+			cat.AddKeyFile(o) // then its pair: each aircraft reads its own file first
+			res.Pair, res.PairPath = o, pairPath
+		}
+	}
 	for _, f := range files {
-		if f == keyPath {
+		if f == keyPath || f == pairPath {
 			continue
 		}
 		if o, err := keyfile.ReadFile(f); err == nil {
@@ -80,9 +96,7 @@ func AnalyzeGlass(base, keyName string, glass16, glass15 []string) *Result {
 	res.Cockpits = len(ck)
 	for _, c := range ck {
 		if ctrls, err := catalog.Read3DButtons(c.Buttons3D); err == nil {
-			for _, ct := range ctrls {
-				cat.AddCallbacks(ct.Callbacks)
-			}
+			cat.Add3D(catalog.AircraftOfCockpit(c.Name), ctrls)
 		}
 	}
 	res.Callbacks = len(cat.Known)
@@ -94,10 +108,8 @@ func AnalyzeGlass(base, keyName string, glass16, glass15 []string) *Result {
 	var gi *check.GlassInput
 	if len(glass16) > 0 || len(glass15) > 0 {
 		gi = &check.GlassInput{F16: glass16, F15: glass15}
-		if tp := keyassign.TwinPath(keyPath); tp != "" {
-			if t, err := keyfile.ReadFile(tp); err == nil {
-				gi.Twin = t
-			}
+		if res.Pair != nil && !keyassign.IsTwin(keyPath) {
+			gi.Twin = res.Pair
 		}
 	}
 	res.Report = check.Run(check.Input{
@@ -109,4 +121,24 @@ func AnalyzeGlass(base, keyName string, glass16, glass15 []string) *Result {
 		Catalog:        cat,
 	})
 	return res
+}
+
+// KeyFor returns the key file a cockpit of aircraft uses: the checked file
+// when it is that aircraft's, else its pair when there is one, else the
+// checked file.
+func (r *Result) KeyFor(aircraft string) (*keyfile.File, string) {
+	if r.Key == nil || catalog.AircraftOfKeyFile(r.KeyPath) == aircraft || r.Pair == nil || catalog.AircraftOfKeyFile(r.PairPath) != aircraft {
+		return r.Key, r.KeyPath
+	}
+	return r.Pair, r.PairPath
+}
+
+// baseOfTwin finds the F-16 key file of a "-F15ABCD" file among files.
+func baseOfTwin(twin string, files []string) string {
+	for _, f := range files {
+		if !keyassign.IsTwin(f) && strings.EqualFold(keyassign.TwinPath(f), twin) {
+			return f
+		}
+	}
+	return ""
 }
