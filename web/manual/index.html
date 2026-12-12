@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-<title>Glass Forge 0.1.0-alpha.14 - User manual</title>
+<title>Glass Forge 0.1.0-alpha.15 - User manual</title>
 <style>
 :root{--navy:#12202e;--ink:#1d2730;--dim:#5b6770;--line:#d5dce2;--soft:#f3f6f8;--blue:#2e7dd1;--amber:#c97f0a;--red:#cc3b3b;--green:#1c8a58}
 @page{size:A4;margin:16mm 15mm 18mm}
@@ -85,7 +85,7 @@ table.tests td:last-child{width:60px}
 <div class="cover">
   <h1 style="display:flex;align-items:center;gap:14px"><img src="img/icon.svg" alt="" width="54" height="54" style="border-radius:12px">GLASS FORGE</h1>
   <p style="font-style:italic;color:#8a96a0;margin:4px 0 10px">One Forge to map them all, one Forge to find them, one Forge to light them all and in the cockpit bind them.</p>
-  <p>User manual - version 0.1.0-alpha.14</p>
+  <p>User manual - version 0.1.0-alpha.15</p>
   <p>See your F-16 or F-15C cockpit, learn your switches on the real boards, place your RTT displays, troubleshoot your Falcon BMS key file.</p>
   <span class="tag">BMS Glass family - Fuchs-Be - free, Windows</span>
   <p class="support">Help, bugs, ideas: <a href="https://discord.gg/DM8kzF3gJE">Join the Discord (support, bugs, ideas)</a> &middot; Glass Forge is free for life: <a href="https://ko-fi.com/fabianfuchs">Support the project (Ko-fi)</a></p>
@@ -432,6 +432,16 @@ table.tests td:last-child{width:60px}
 <figcaption><b>Figure 9.</b> From your key file to BMS. Glass Forge.key is a copy with your learned switches; BMS uses it only when you pick it.</figcaption>
 </figure>
 <div class="tip"><b>Undo.</b> <b>Settings &rsaquo; Files changed by Glass Forge</b> lists every file Glass Forge wrote, with <b>Restore</b> (or <b>Remove</b> when the file did not exist before) and <b>Undo everything Glass Forge did</b>. See section 11.</div>
+
+<h3>Ejection seat panel and command corrections (alpha.15)</h3>
+<p>A full check of every switch of the F-16 boards (all blocks) and of the F-15C board against the BMS commands found and fixed several errors. What changes for you:</p>
+<ul>
+  <li><b>New panel EJECTION SEAT (ACES II)</b>, on the F-16 and the F-15C (both fly the ACES II seat). It shows a drawing of the seat instead of a part of the cockpit picture: <b>ejection safety lever</b> (ARMED / SAFE, <code>SimSeatOn</code> / <code>SimSeatOff</code>), <b>ejection handle</b> (one button, hold to eject, <code>SimEject</code>), <b>seat adjust switch</b> (UP / DOWN, <code>SimSeatUp</code> / <code>SimSeatDown</code>). Seat parts BMS has no command for are not shown. The canopy switch and handle stay on the left wall of the cockpit picture.</li>
+  <li><b>F-15C</b>: all its switches are now known whatever key file is selected, and the switches you learn on the F-15C go into <b>Glass Forge-F15ABCD.key</b> (the F-15C twin), not into Glass Forge.key.</li>
+  <li><b>Switches now shown and learnable</b>: ALT REL, DRAG CHUTE, SEAT ADJ (now on the seat panel), the NCI keypad and EMERG JETT of the F-15C, and others described by the BMS 3D cockpit.</li>
+  <li><b>Learned differently</b> (closer to the real switch): autopilot PITCH and ROLL (ALT HOLD and ATT HOLD are positions, ROLL sends ATT HOLD on the BE, MLU and Block 30 boards), TWA POWER, ECM 1 to 5 and the CH / FL / O1 / O2 buttons of the EW panel (one push button), PRGM (up / down), EXT MASTER (NORM / OFF), volume and brightness knobs (2 buttons), DL and MAP (two separate switches).</li>
+</ul>
+<p><b>Re-learn</b> the switches of that list that you learned before alpha.15: their old lines stay in Glass Forge.key until you learn them again (Cockpit, pick the switch, Learn).</p>
 
 <h3>BMS Glass keys in Glass Forge.key (alpha.14)</h3>
 <p>Glass Forge is now the only app that writes key assignments. BMS Glass (CPD, Eagle PAD, RWR) sends to BMS the keys it <b>reads</b> in the key file BMS uses; when Glass Forge is installed on the PC, its <b>Assign</b> and <b>Harmonize</b> buttons are greyed out. So Glass Forge gives a keyboard key to every command BMS Glass sends:</p>
@@ -1009,7 +1019,7 @@ table.tests td:last-child{width:60px}
 <p>Have <code>Glass-Forge.exe</code> in a folder of your choice. BMS can stay closed.</p>
 <table class="tests">
 <tr><th>#</th><th>Test</th><th>Expected</th><th>OK / KO</th></tr>
-<tr><td>A1</td><td>Have <code>Glass-Forge.exe</code> in any folder (there is no installer). Double-click it. If Windows SmartScreen warns, click <b>More info</b>, then <b>Run anyway</b>.</td><td>Within 3 s the Glass Forge window opens (or your browser on <code>http://127.0.0.1:8722</code> if you chose the browser, or without WebView2). It shows the Glass Forge title and the tabs <b>Cockpit</b>, <b>Troubleshoot</b>, <b>Inputs</b> (and <b>Screens</b> if that module is on) in the top bar, and the version at the right of the top bar (for example <b>v0.1.0-alpha.14</b>). On a very first start the home screen <b>What do you want to do?</b> shows first: click <b>Continue</b>.</td><td></td></tr>
+<tr><td>A1</td><td>Have <code>Glass-Forge.exe</code> in any folder (there is no installer). Double-click it. If Windows SmartScreen warns, click <b>More info</b>, then <b>Run anyway</b>.</td><td>Within 3 s the Glass Forge window opens (or your browser on <code>http://127.0.0.1:8722</code> if you chose the browser, or without WebView2). It shows the Glass Forge title and the tabs <b>Cockpit</b>, <b>Troubleshoot</b>, <b>Inputs</b> (and <b>Screens</b> if that module is on) in the top bar, and the version at the right of the top bar (for example <b>v0.1.0-alpha.15</b>). On a very first start the home screen <b>What do you want to do?</b> shows first: click <b>Continue</b>.</td><td></td></tr>
 <tr><td>A2</td><td>1. With Glass Forge still running, double-click <code>Glass-Forge.exe</code> a second time.<br>2. Press <b>Ctrl+Shift+Esc</b> to open Task Manager; on the <b>Processes</b> tab (or <b>Details</b>) look for <b>Glass-Forge.exe</b>.</td><td>The window of the copy that already runs comes to the front (in browser mode: a new tab on the same address). Task Manager lists only one <b>Glass-Forge.exe</b>.</td><td></td></tr>
 <tr><td>A3</td><td>1. Click the <b>Troubleshoot</b> tab (top bar) and read the <b>BMS folder</b> field under the top bar.<br>2. In the top bar, open the <b>Key file</b> list.<br>3. In File Explorer, open <code>Falcon BMS 4.38\User\Config</code> (your BMS folder) and look at the <code>.key</code> files.</td><td>The <b>BMS folder</b> field holds your BMS folder without you typing anything. The <b>Key file</b> list shows every <code>.key</code> file of <code>User\Config</code>, the same names as in Explorer. (If the folder is not found, type it in the field, click <b>Use this folder</b>, and note it as KO.)</td><td></td></tr>
 <tr><td>A4</td><td>Stay on <b>Troubleshoot</b>, with your usual key file chosen in the <b>Key file</b> list (top bar). Look at the chips (<b>error(s)</b>, <b>to review</b>, <b>check(s) passed</b>) and read each amber card: title, explanation and, at the bottom left, the key file name and line numbers. Open that key file in a text editor, go to those lines and check them on your cockpit.</td><td>Each card describes something real at the lines it names. Note any false alarm, and any known problem of your key file that no card shows. (No amber card at all and nothing wrong in your key file is also a pass.)</td><td></td></tr>
@@ -1202,6 +1212,17 @@ table.tests td:last-child{width:60px}
 <tr><td>K9</td><td><b>Apply</b>, pick <b>Glass Forge</b> in BMS, fly the F-16 (and the F-15C if you have it); press OSBs and HSI keys of BMS Glass.</td><td>Every key of BMS Glass acts in BMS; your switches still work; your own key file is unchanged.</td><td></td></tr>
 <tr><td>K10</td><td>BMS Glass admin page (PC), section of the keys.</td><td>A note says Glass Forge manages the keys; Assign and Harmonize are greyed out.</td><td></td></tr>
 <tr><td>K11</td><td>Pick your own key file again in BMS, then Glass Forge &rsaquo; <b>Troubleshoot</b>, <b>Run checks again</b>.</td><td>A check lists the BMS Glass commands without a key and advises Glass Forge.key.</td><td></td></tr>
+</table>
+<h4>Alpha.15 — Ejection seat panel, command corrections</h4>
+<p>On your usual key file. Note which switches you had learned before.</p>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Expected</th><th>OK / KO</th></tr>
+<tr><td>E1</td><td>Cockpit, F-16 board, panel list: click <b>EJECTION SEAT (ACES II)</b>, then <b>Panel</b>.</td><td>The seat drawing with 3 switches: safety lever, ejection handle, seat adjust. Same panel on the F-15C board.</td><td></td></tr>
+<tr><td>E2</td><td>Learn the 3 seat switches on your cockpit (or a spare switch), Preview, Apply, pick Glass Forge in BMS; in the cockpit: arm the seat, move it up/down, pull and hold the handle (on the ground, end of a flight).</td><td>Lever ARMED / SAFE as in BMS, seat moves, ejection after the hold.</td><td></td></tr>
+<tr><td>E3</td><td>F-15C board with <code>BMS - Auto.key</code> selected.</td><td>No switch shown as unknown; the NCI keypad and EMERG JETT are shown and can be learned.</td><td></td></tr>
+<tr><td>E4</td><td>Learn a switch on the F-15C board, Preview Glass Forge.key.</td><td>Its line goes into <b>Glass Forge-F15ABCD.key</b>.</td><td></td></tr>
+<tr><td>E5</td><td>F-16: re-learn autopilot PITCH and ROLL, TWA POWER, one ECM button, PRGM, EXT MASTER, DL and MAP; fly.</td><td>Each works like the real switch (push buttons do not switch off when released; ROLL ATT HOLD holds the attitude).</td><td></td></tr>
+<tr><td>E6</td><td>COMM 1 volume, HMCS brightness, one light knob: learn them.</td><td>Two buttons each (up / down).</td><td></td></tr>
 </table>
 <p>Known limits: a switch already ON when Glass Forge starts appears only when it moves, except on WinWing boards, which report the position of their latched switches at start. When you learn a switch, always move it through all its positions: Glass Forge learns from the movements it sees.</p>
 

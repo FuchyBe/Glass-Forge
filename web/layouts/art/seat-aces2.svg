@@ -29,16 +29,16 @@
             <path d="M159 462 L163 451 M166 443 L170 432" stroke="#0e151b" stroke-width="9"/>
             <path d="M212 466 L230 420" stroke="#e6edf3" stroke-width="6"/>
             <path d="M332 480 h16 v26 h-16 z" fill="#4fc3f7" stroke="#4fc3f7"/>
-            <path d="M520 150 h90 v200 h-90 z" stroke="#4a5d6c" stroke-dasharray="5 6"/>
-            <path d="M556 186 h18 v30 h-18 z M565 186 v-12" stroke="#4fc3f7"/>
-            <path d="M550 290 h30 M565 290 v-22" stroke="#4fc3f7" stroke-width="5"/>
+            <path d="M528 448 h84 v184 h-84 z" stroke="#4a5d6c" stroke-dasharray="5 6"/>
+            <path d="M561 500 h18 v30 h-18 z M570 500 v-12" stroke="#4fc3f7"/>
+            <path d="M555 598 h30 M570 598 v-22" stroke="#4fc3f7" stroke-width="5"/>
           </g>
           <g fill="#9fb0bf" font-family="Inter, sans-serif" font-size="12">
             <text x="376" y="24">RECOVERY CHUTE</text>
-            <text x="512" y="420">EMERGENCY O2</text>
+            <text x="516" y="424">EMERGENCY O2</text>
             <text x="248" y="638">TRAJECTORY ROCKET</text>
-            <text x="300" y="424">INERTIA REEL</text>
-            <text x="522" y="142">LEFT WALL</text>
+            <text x="252" y="484" font-size="11">INERTIA REEL</text>
+            <text x="536" y="466" font-size="11">LEFT WALL</text>
             <text x="12" y="20" font-size="11">After the USAF ACES II illustration (public domain)</text>
           </g>
         </svg>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="../img/icon.svg" type="image/svg+xml">
-<title>Glass Forge 0.1.0-alpha.14 - Manuel utilisateur</title>
+<title>Glass Forge 0.1.0-alpha.15 - Manuel utilisateur</title>
 <style>
 :root{--navy:#12202e;--ink:#1d2730;--dim:#5b6770;--line:#d5dce2;--soft:#f3f6f8;--blue:#2e7dd1;--amber:#c97f0a;--red:#cc3b3b;--green:#1c8a58}
 @page{size:A4;margin:16mm 15mm 18mm}
@@ -86,7 +86,7 @@ table.tests td:last-child{width:60px}
 <div class="cover">
   <h1 style="display:flex;align-items:center;gap:14px"><img src="../img/icon.svg" alt="" width="54" height="54" style="border-radius:12px">GLASS FORGE</h1>
   <p style="font-style:italic;color:#8a96a0;margin:4px 0 10px">One Forge to map them all, one Forge to find them, one Forge to light them all and in the cockpit bind them.</p>
-  <p>Manuel utilisateur - version 0.1.0-alpha.14</p>
+  <p>Manuel utilisateur - version 0.1.0-alpha.15</p>
   <p>Voyez votre cockpit de F-16 ou de F-15C, apprenez vos interrupteurs sur les vraies cartes, placez vos écrans RTT, dépannez votre key file Falcon BMS.</p>
   <span class="tag">Famille BMS Glass - Fuchs-Be - gratuit, Windows</span>
   <p class="support">Aide, bugs, idées : <a href="https://discord.gg/DM8kzF3gJE">Rejoindre le Discord (aide, bugs, idées)</a> &middot; Glass Forge est gratuit à vie : <a href="https://ko-fi.com/fabianfuchs">Soutenir le projet (Ko-fi)</a></p>
@@ -433,6 +433,16 @@ table.tests td:last-child{width:60px}
 <figcaption><b>Figure 9.</b> De votre key file à BMS. Glass Forge.key est une copie avec vos interrupteurs appris ; BMS ne l'utilise que si vous le choisissez.</figcaption>
 </figure>
 <div class="tip"><b>Annuler.</b> <b>Settings &rsaquo; Files changed by Glass Forge</b> liste chaque fichier écrit par Glass Forge, avec <b>Restore</b> (ou <b>Remove</b> quand le fichier n'existait pas avant) et <b>Undo everything Glass Forge did</b>. Voir section 11.</div>
+
+<h3>Panneau siège éjectable et corrections des commandes (alpha.15)</h3>
+<p>Un contrôle complet de chaque interrupteur des planches F-16 (tous les blocks) et de la planche F-15C, comparé aux commandes de BMS, a trouvé et corrigé plusieurs erreurs. Ce qui change pour vous :</p>
+<ul>
+  <li><b>Nouveau panneau EJECTION SEAT (ACES II)</b>, sur le F-16 et le F-15C (tous deux ont le siège ACES II). Il montre un dessin du siège au lieu d'une partie de l'image du cockpit : <b>levier de sécurité</b> (ARMED / SAFE, <code>SimSeatOn</code> / <code>SimSeatOff</code>), <b>poignée d'éjection</b> (un bouton, à tenir pour s'éjecter, <code>SimEject</code>), <b>réglage de hauteur</b> (UP / DOWN, <code>SimSeatUp</code> / <code>SimSeatDown</code>). Les pièces du siège sans commande dans BMS ne sont pas montrées. L'interrupteur et la poignée de verrière restent sur la paroi gauche de l'image du cockpit.</li>
+  <li><b>F-15C</b> : tous ses interrupteurs sont maintenant connus, quel que soit le key file choisi, et les interrupteurs appris sur le F-15C vont dans <b>Glass Forge-F15ABCD.key</b> (le jumeau F-15C), plus dans Glass Forge.key.</li>
+  <li><b>Interrupteurs maintenant affichés et apprenables</b> : ALT REL, DRAG CHUTE, SEAT ADJ (désormais sur le panneau du siège), le pavé NCI et EMERG JETT du F-15C, et d'autres décrits par le cockpit 3D de BMS.</li>
+  <li><b>Appris autrement</b> (plus proche du vrai interrupteur) : PITCH et ROLL du pilote automatique (ALT HOLD et ATT HOLD sont des positions, ROLL envoie ATT HOLD sur les planches BE, MLU et Block 30), TWA POWER, ECM 1 à 5 et les boutons CH / FL / O1 / O2 du panneau EW (un bouton poussoir), PRGM (haut / bas), EXT MASTER (NORM / OFF), molettes de volume et de luminosité (2 boutons), DL et MAP (deux interrupteurs séparés).</li>
+</ul>
+<p><b>Réapprenez</b> les interrupteurs de cette liste que vous aviez appris avant l'alpha.15 : leurs anciennes lignes restent dans Glass Forge.key jusqu'à ce que vous les appreniez de nouveau (Cockpit, choisir l'interrupteur, Learn).</p>
 
 <h3>Les touches de BMS Glass dans Glass Forge.key (alpha.14)</h3>
 <p>Glass Forge est maintenant la seule appli qui écrit les attributions de touches. BMS Glass (CPD, Eagle PAD, RWR) envoie à BMS les touches qu'il <b>lit</b> dans le key file que BMS utilise ; quand Glass Forge est installé sur le PC, ses boutons <b>Attribuer</b> et <b>Harmoniser</b> sont grisés. Glass Forge donne donc une touche clavier à chaque commande que BMS Glass envoie :</p>
@@ -1010,7 +1020,7 @@ table.tests td:last-child{width:60px}
 <p>Ayez <code>Glass-Forge.exe</code> dans un dossier de votre choix. BMS peut rester fermé.</p>
 <table class="tests">
 <tr><th>#</th><th>Test</th><th>Résultat attendu</th><th>OK / KO</th></tr>
-<tr><td>A1</td><td>Placez <code>Glass-Forge.exe</code> dans un dossier quelconque (il n'y a pas d'installateur). Double-cliquez dessus. Si Windows SmartScreen vous avertit, cliquez sur <b>More info</b>, puis sur <b>Run anyway</b>.</td><td>En moins de 3 s, la fenêtre Glass Forge s'ouvre (ou votre navigateur sur <code>http://127.0.0.1:8722</code> si vous avez choisi le navigateur, ou sans WebView2). Elle affiche le titre Glass Forge et les onglets <b>Cockpit</b>, <b>Troubleshoot</b>, <b>Inputs</b> (et <b>Screens</b> si ce module est actif) dans la barre du haut, et la version à droite de la barre du haut (par exemple <b>v0.1.0-alpha.14</b>). Au tout premier démarrage, l'écran d'accueil <b>What do you want to do?</b> s'affiche d'abord : cliquez sur <b>Continue</b>.</td><td></td></tr>
+<tr><td>A1</td><td>Placez <code>Glass-Forge.exe</code> dans un dossier quelconque (il n'y a pas d'installateur). Double-cliquez dessus. Si Windows SmartScreen vous avertit, cliquez sur <b>More info</b>, puis sur <b>Run anyway</b>.</td><td>En moins de 3 s, la fenêtre Glass Forge s'ouvre (ou votre navigateur sur <code>http://127.0.0.1:8722</code> si vous avez choisi le navigateur, ou sans WebView2). Elle affiche le titre Glass Forge et les onglets <b>Cockpit</b>, <b>Troubleshoot</b>, <b>Inputs</b> (et <b>Screens</b> si ce module est actif) dans la barre du haut, et la version à droite de la barre du haut (par exemple <b>v0.1.0-alpha.15</b>). Au tout premier démarrage, l'écran d'accueil <b>What do you want to do?</b> s'affiche d'abord : cliquez sur <b>Continue</b>.</td><td></td></tr>
 <tr><td>A2</td><td>1. Glass Forge étant toujours lancé, double-cliquez une seconde fois sur <code>Glass-Forge.exe</code>.<br>2. Appuyez sur <b>Ctrl+Maj+Échap</b> pour ouvrir le Gestionnaire des tâches ; dans l'onglet <b>Processus</b> (ou <b>Détails</b>) cherchez <b>Glass-Forge.exe</b>.</td><td>La fenêtre de la copie déjà lancée revient au premier plan (en mode navigateur : un nouvel onglet sur la même adresse). Le Gestionnaire des tâches ne liste qu'un seul <b>Glass-Forge.exe</b>.</td><td></td></tr>
 <tr><td>A3</td><td>1. Cliquez sur l'onglet <b>Troubleshoot</b> (barre du haut) et lisez le champ <b>BMS folder</b> sous la barre du haut.<br>2. Dans la barre du haut, ouvrez la liste <b>Key file</b>.<br>3. Dans l'Explorateur de fichiers, ouvrez <code>Falcon BMS 4.38\User\Config</code> (votre dossier BMS) et regardez les fichiers <code>.key</code>.</td><td>Le champ <b>BMS folder</b> contient votre dossier BMS sans que vous ayez rien tapé. La liste <b>Key file</b> montre tous les fichiers <code>.key</code> de <code>User\Config</code>, avec les mêmes noms que dans l'Explorateur. (Si le dossier n'est pas trouvé, tapez-le dans le champ, cliquez sur <b>Use this folder</b>, et notez KO.)</td><td></td></tr>
 <tr><td>A4</td><td>Restez sur <b>Troubleshoot</b>, avec votre key file habituel choisi dans la liste <b>Key file</b> (barre du haut). Regardez les pastilles (<b>error(s)</b>, <b>to review</b>, <b>check(s) passed</b>) et lisez chaque carte ambre : titre, explication et, en bas à gauche, le nom du key file et les numéros de ligne. Ouvrez ce key file dans un éditeur de texte, allez à ces lignes et vérifiez-les sur votre cockpit.</td><td>Chaque carte décrit quelque chose de réel aux lignes qu'elle cite. Notez toute fausse alerte, et tout problème connu de votre key file qu'aucune carte ne montre. (Aucune carte ambre et rien d'anormal dans votre key file est aussi une réussite.)</td><td></td></tr>
@@ -1203,6 +1213,17 @@ table.tests td:last-child{width:60px}
 <tr><td>K9</td><td><b>Apply</b>, choisissez <b>Glass Forge</b> dans BMS, volez en F-16 (et en F-15C si vous l'avez) ; appuyez sur des OSB et des touches HSI de BMS Glass.</td><td>Chaque touche de BMS Glass agit dans BMS ; vos interrupteurs marchent toujours ; votre propre key file n'a pas changé.</td><td></td></tr>
 <tr><td>K10</td><td>Page admin de BMS Glass (PC), partie des touches.</td><td>Un message dit que Glass Forge gère les touches ; Attribuer et Harmoniser sont grisés.</td><td></td></tr>
 <tr><td>K11</td><td>Remettez votre propre key file dans BMS, puis Glass Forge &rsaquo; <b>Troubleshoot</b>, <b>Run checks again</b>.</td><td>Un contrôle liste les commandes de BMS Glass sans touche et conseille Glass Forge.key.</td><td></td></tr>
+</table>
+<h4>Alpha.15 — Panneau siège éjectable, corrections des commandes</h4>
+<p>Avec votre key file habituel. Notez les interrupteurs que vous aviez déjà appris.</p>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Attendu</th><th>OK / KO</th></tr>
+<tr><td>E1</td><td>Cockpit, planche F-16, liste des panneaux : cliquez <b>EJECTION SEAT (ACES II)</b>, puis <b>Panel</b>.</td><td>Le dessin du siège avec 3 interrupteurs : levier de sécurité, poignée d'éjection, réglage de hauteur. Même panneau sur la planche F-15C.</td><td></td></tr>
+<tr><td>E2</td><td>Apprenez les 3 interrupteurs du siège sur votre cockpit (ou un interrupteur libre), Preview, Apply, choisissez Glass Forge dans BMS ; dans le cockpit : armez le siège, montez/descendez-le, tirez et tenez la poignée (au sol, en fin de vol).</td><td>Levier ARMED / SAFE comme dans BMS, le siège bouge, éjection après l'appui maintenu.</td><td></td></tr>
+<tr><td>E3</td><td>Planche F-15C avec <code>BMS - Auto.key</code> choisi.</td><td>Aucun interrupteur inconnu ; le pavé NCI et EMERG JETT sont affichés et apprenables.</td><td></td></tr>
+<tr><td>E4</td><td>Apprenez un interrupteur sur la planche F-15C, Preview Glass Forge.key.</td><td>Sa ligne va dans <b>Glass Forge-F15ABCD.key</b>.</td><td></td></tr>
+<tr><td>E5</td><td>F-16 : réapprenez PITCH et ROLL du pilote automatique, TWA POWER, un bouton ECM, PRGM, EXT MASTER, DL et MAP ; volez.</td><td>Chacun marche comme le vrai interrupteur (les boutons poussoirs ne s'éteignent pas au relâchement ; ROLL ATT HOLD tient l'assiette).</td><td></td></tr>
+<tr><td>E6</td><td>Volume COMM 1, luminosité HMCS, une molette d'éclairage : apprenez-les.</td><td>Deux boutons chacun (haut / bas).</td><td></td></tr>
 </table>
 <p>Limites connues : un interrupteur déjà sur ON au démarrage de Glass Forge n'apparaît que lorsqu'il bouge, sauf sur les cartes WinWing, qui signalent au démarrage la position de leurs interrupteurs à position fixe. Quand vous apprenez un interrupteur, manœuvrez-le toujours dans toutes ses positions : Glass Forge apprend à partir des mouvements qu'il voit.</p>
 
