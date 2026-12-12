@@ -1,5 +1,10 @@
 [
   {
+    "version": "0.1.0-alpha.15",
+    "date": "2026-12-12",
+    "notes": "Full check of every cockpit command: F-16 and F-15C corrections, F-15C known with any key file, new EJECTION SEAT (ACES II) panel"
+  },
+  {
     "version": "0.1.0-alpha.14",
     "date": "2026-12-11",
     "notes": "Glass Forge writes the keys of BMS Glass: every CPD / Eagle PAD command gets a free keyboard key in Glass Forge.key and its F-15C twin; Troubleshoot lists the missing ones"
