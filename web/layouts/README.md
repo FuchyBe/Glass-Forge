@@ -21,13 +21,24 @@ if the image is shown smaller.
 ## Structure
 
 - `panels`: `id`, `name`, `group` (Glareshield, Main instrument panel, Left
-  aux console, Left console, Right aux console, Right console) and `rect`,
-  drawn around the physical panel. Blank plates, storage areas and
-  instruments with no switches are panels too.
+  aux console, Left console, Right aux console, Right console, Seat) and
+  `rect`, drawn around the physical panel. Blank plates, storage areas and
+  instruments with no switches are panels too. Optional `art`: a drawing of
+  this folder (`"art/seat-aces2.svg"`, served at `/layouts/art/…`) that the
+  page shows for the panel instead of a crop of the cockpit picture; the
+  `rect` of the panel is then the size of the drawing (`[0, 0, 620, 640]`)
+  and the `rect` of its switches are in the drawing's pixels. The panel is in
+  the panel list and in Panel view, not on the full cockpit picture.
+  `seat_aces`, "EJECTION SEAT (ACES II)", is one (the seat is not on the F-16
+  pictures, and the F-15C one is too small for its controls): safety lever
+  (`SimSeatOn` ARMED / `SimSeatOff` SAFE), ejection handle (`SimEject`, one
+  push held) and SEAT ADJ (`SimSeatUp` / `SimSeatDown`), the same on both
+  aircraft, and nowhere else. Its canopy controls stay on the left wall of
+  the F-16 picture (`canopy_man`).
 - `switches`: `panel`, then `family` (exact name of a family from the BMS
   key file, the id Glass Forge learns), or `callbacks` (from `3dButtons.dat`)
   when no family exists, and `rect` drawn tightly around the control.
-  Optional: `name`, `use`, `positions` (see below).
+  Optional: `name`, `use`, `positions`, `labels` (see below).
 - `base` is `f16a_mlu_be` (Belgian MLU). `variants` lists only the changes
   for the other layouts:
   - `extends`: apply that variant first (chains are allowed);
@@ -55,7 +66,7 @@ For a control whose commands have no family (no " - " in their key-file
 description, or only in `3dButtons.dat`):
 
 ```json
-{"panel": "seatadj", "callbacks": ["SimSeatUp", "SimSeatDown"], "name": "SEAT ADJ", "rect": [3970, 2856, 60, 54]}
+{"panel": "seat_aces", "callbacks": ["SimSeatUp", "SimSeatDown"], "name": "SEAT ADJ", "rect": [326, 474, 28, 38]}
 ```
 
 It is shown, learned and written into Glass Forge.key like a family. Its id
@@ -105,8 +116,17 @@ with `"use": "explicit"`), else one button per callback.
 
 ```json
 {"panel": "misc", "family": "MISC: ROLL Switch", "positions": ["SimLeftAPUp", "SimLeftAPMid"], "rect": [...]}
-{"panel": "seat", "family": "SEAT: EJECT Handle", "positions": ["SimEject"], "rect": [...]}
+{"panel": "seat_aces", "family": "SEAT: EJECT Handle", "positions": ["SimEject"], "rect": [...]}
 {"panel": "engine", "family": "ENG: L ENGINE MASTER Switch", "positions": ["SimF15EngineMasterSwitchLeftOnGuardClosed", "SimF15EngineMasterSwitchLeftOff"], "use": "explicit", "rect": [...]}
+```
+
+`labels` (optional) renames a position by callback, when the key file's own
+label is wrong or misleading for the control. It changes what the page shows
+and what the learning session asks, not the command:
+
+```json
+{"panel": "seat_aces", "family": "SEAT: Safety Lever", "positions": ["SimSeatOn", "SimSeatOff"],
+ "labels": {"SimSeatOn": "ARMED", "SimSeatOff": "SAFE"}, "rect": [...]}
 ```
 
 A `use` the family cannot follow (no Toggle, no Incr / Decr pair, fewer than

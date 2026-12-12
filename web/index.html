@@ -725,15 +725,18 @@ function setView(v) {
 }
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => setView(b.dataset.v));
 function drawStage() {
-  const W = ck.image.w, H = ck.image.h, st = $('stage'), img = $('limg');
+  const st = $('stage'), img = $('limg');
   const avail = st.parentElement.clientWidth - 32, maxH = window.innerHeight - 140;
-  let box = [0, 0, W, H];
   const panel = ck.P.find(p => p.id === ckPanel);
-  if (ckView === 'panel' && panel) { const r = panel.rect, m = 40; box = [Math.max(0, r[0] - m), Math.max(0, r[1] - m), Math.min(W, r[2] + 2 * m), Math.min(H, r[3] + 2 * m)]; }
+  // a panel with "art" (the seat) is a drawing of its own, not a crop of the cockpit picture
+  const art = ckView === 'panel' && panel && panel.art ? panel.art : '';
+  const W = art ? panel.rect[2] : ck.image.w, H = art ? panel.rect[3] : ck.image.h;
+  let box = [0, 0, W, H];
+  if (ckView === 'panel' && panel && !art) { const r = panel.rect, m = 40; box = [Math.max(0, r[0] - m), Math.max(0, r[1] - m), Math.min(W, r[2] + 2 * m), Math.min(H, r[3] + 2 * m)]; }
   const s = Math.min(avail / box[2], maxH / box[3]);
   st.style.width = Math.round(box[2] * s) + 'px'; st.style.height = Math.round(box[3] * s) + 'px';
   const scale = s * 1.6 > 0.5 ? 1 : s * 1.6 > 0.25 ? 2 : 4;
-  const src = '/api/layout?id=' + encodeURIComponent(ckLayout) + '&scale=' + scale;
+  const src = art ? '/layouts/' + art : '/api/layout?id=' + encodeURIComponent(ckLayout) + '&scale=' + scale;
   if (img.getAttribute('src') !== src) img.src = src;
   img.style.width = W * s + 'px'; img.style.height = H * s + 'px';
   img.style.transform = 'translate(' + (-box[0] * s) + 'px,' + (-box[1] * s) + 'px)';
@@ -743,7 +746,7 @@ function drawStage() {
     html = ck.S.filter(x => x.panel === panel.id && x.rect).map((x, i) => { const stt = stOf(x);
       return '<div class="z ' + stt.status + (ckSel === x.family ? ' sel' : '') + '" data-f="' + esc(x.family) + '" title="' + esc(swName(x.family)) + '" style="' + pos(x.rect) + '"></div>'; }).join('');
   } else {
-    html = ck.P.filter(p => panelStats(p).n > 0 && (ckView !== 'mine' || panelStats(p).any)).map(p => { const stt = panelStats(p);
+    html = ck.P.filter(p => !p.art && panelStats(p).n > 0 && (ckView !== 'mine' || panelStats(p).any)).map(p => { const stt = panelStats(p);
       return '<div class="z panel ' + stt.cls + '" data-p="' + esc(p.id) + '" title="' + esc(p.name) + '" style="' + pos(p.rect) + '"><span class="t">' + esc(p.name) + '</span><span class="cnt">' + stt.done + '/' + stt.n + '</span></div>'; }).join('');
   }
   $('ovl').innerHTML = html;

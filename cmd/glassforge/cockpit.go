@@ -228,7 +228,11 @@ type lpanel struct {
 	ID    string `json:"id"`
 	Name  string `json:"name"`
 	Group string `json:"group,omitempty"`
-	Rect  []int  `json:"rect"`
+	// Art: a drawing of the layouts folder shown in place of the cockpit
+	// picture ("art/seat-aces2.svg"); the rects of the panel and of its
+	// switches are then in the pixels of that drawing.
+	Art  string `json:"art,omitempty"`
+	Rect []int  `json:"rect"`
 }
 
 type lswitch struct {
@@ -243,7 +247,10 @@ type lswitch struct {
 	// Positions: the callbacks learned, in panel order (overrides the
 	// family's choice).
 	Positions []string `json:"positions,omitempty"`
-	Rect      []int    `json:"rect"`
+	// Labels: the name of a position by callback, when the key file's own
+	// label is wrong or misleading for this control.
+	Labels map[string]string `json:"labels,omitempty"`
+	Rect   []int             `json:"rect"`
 }
 
 // cbPrefix starts the family id of a layout entry that lists callbacks.
@@ -340,7 +347,22 @@ func effective(cat *catalog.Catalog, aircraft string, x lswitch) *effSwitch {
 			e.Family.Positions = append(e.Family.Positions, p)
 		}
 	}
+	if len(x.Labels) > 0 {
+		e.Plan.Positions = relabel(e.Plan.Positions, x.Labels)
+		e.Family.Positions = relabel(e.Family.Positions, x.Labels)
+	}
 	return e
+}
+
+// relabel: a copy of ps with the labels of the layout ("labels").
+func relabel(ps []catalog.Position, labels map[string]string) []catalog.Position {
+	out := append([]catalog.Position(nil), ps...)
+	for i := range out {
+		if l, ok := labels[out[i].Callback]; ok {
+			out[i].Label = l
+		}
+	}
+	return out
 }
 
 type lvary struct {

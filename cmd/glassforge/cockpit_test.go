@@ -56,6 +56,7 @@ func cockpitServer(t *testing.T, key string) (*server, func(path string, body an
 type cockpitResp struct {
 	Aircraft string
 	KeyFile  string
+	Panels   []lpanel
 	Switches []lswitch
 	States   map[string]switchState
 }
@@ -128,7 +129,7 @@ func TestCockpitF16Families(t *testing.T) {
 	}
 	for id, want := range map[string]string{
 		"MISC: PITCH Switch":         "latching:SimRightAPUp,SimRightAPMid,SimRightAPDown",
-		"MISC: ROLL Switch":          "latching:SimLeftAPUp,SimLeftAPMid,SimLeftAPDown",
+		"MISC: ROLL Switch":          "latching:SimLeftAPUp,SimLeftAPMid", // BE: HDG SEL / ATT HOLD
 		"STICK: TRIM Left":           "momentary:AFAileronTrimLeft",
 		"TEST: MAL & IND LTS Button": "momentary:SimMalIndLights,SimMalIndLightsOFF",
 		"TQS: ANT ELEV Knob":         "buttons:SimRadarElevationUp,SimRadarElevationCenter,SimRadarElevationDown",
@@ -264,6 +265,160 @@ func TestLayoutUse(t *testing.T) {
 	e := effective(cat, "F-15C", lswitch{Family: "ENG: L ENGINE MASTER Switch", Positions: []string{"SimF15EngineMasterSwitchLeftOnGuardClosed", "SimF15EngineMasterSwitchLeftOff"}})
 	if e == nil || e.Plan.Kind != "latching" || e.Plan.Positions[0].Label != "Closed" || len(e.Family.Positions) != 4 {
 		t.Errorf("%+v", e)
+	}
+}
+
+var allLayouts = []string{"f16a_mlu", "f16a_mlu_be", "f16c_b30", "f16c_b30_gr", "f16c_b40", "f16c_b40o", "f16c_b50", "f16c_b50o", "F-15C_Pit"}
+
+// The ACES II seat is a panel with its own drawing ("art") and three
+// switches on both aircraft; each of its commands is in that one place.
+func TestCockpitSeatPanel(t *testing.T) {
+	_, call := cockpitServer(t, "")
+	want := map[string]string{
+		"EJECTION SAFETY LEVER": "latching:SimSeatOn,SimSeatOff",
+		"EJECTION HANDLE":       "momentary:SimEject",
+		"SEAT ADJ":              "buttons:SimSeatUp,SimSeatDown",
+	}
+	for _, lay := range allLayouts {
+		c := getCockpit(t, call, lay)
+		var panel *lpanel
+		for i := range c.Panels {
+			if c.Panels[i].ID == "seat_aces" {
+				panel = &c.Panels[i]
+			}
+			if c.Panels[i].ID == "seatadj" || c.Panels[i].ID == "seat" {
+				t.Errorf("%s: old seat panel %q still there", lay, c.Panels[i].ID)
+			}
+		}
+		if panel == nil || panel.Name != "EJECTION SEAT (ACES II)" || panel.Art != "art/seat-aces2.svg" || len(panel.Rect) != 4 || panel.Rect[2] != 620 || panel.Rect[3] != 640 {
+			t.Fatalf("%s: seat panel %+v", lay, panel)
+		}
+		got, owner := map[string]string{}, map[string][]string{}
+		for _, x := range c.Switches {
+			st := c.States[x.Family]
+			if x.Panel == "seat_aces" {
+				if x.Rect[0] < 0 || x.Rect[1] < 0 || x.Rect[0]+x.Rect[2] > 620 || x.Rect[1]+x.Rect[3] > 640 {
+					t.Errorf("%s: %s outside the drawing: %v", lay, x.Family, x.Rect)
+				}
+				got[st.Label] = cbList(st)
+			}
+			for _, p := range st.Positions {
+				switch p.Callback {
+				case "SimSeatOn", "SimSeatOff", "SimSeatArm", "SimEject", "SimEjectNoDelay", "SimSeatUp", "SimSeatDown":
+					owner[p.Callback] = append(owner[p.Callback], x.Panel+"/"+x.Family)
+				}
+			}
+		}
+		if len(got) != 3 {
+			t.Errorf("%s: %d seat switches: %v", lay, len(got), got)
+		}
+		for name, w := range want {
+			if got[name] != w {
+				t.Errorf("%s: %s = %q, want %q", lay, name, got[name], w)
+			}
+		}
+		for cb, o := range owner {
+			if len(o) != 1 || !strings.HasPrefix(o[0], "seat_aces/") {
+				t.Errorf("%s: %s is in %v", lay, cb, o)
+			}
+		}
+	}
+	// the drawing is served with the app
+	rw := call("/layouts/art/seat-aces2.svg", nil)
+	if rw.Code != 200 || !strings.HasPrefix(rw.Header().Get("Content-Type"), "image/svg+xml") || !strings.Contains(rw.Body.String(), "<svg") {
+		t.Errorf("svg: %d %q", rw.Code, rw.Header().Get("Content-Type"))
+	}
+	if rw := call("/layouts/f16.json", nil); rw.Code != 404 {
+		t.Errorf("layout data served: %d", rw.Code)
+	}
+}
+
+// What the layouts of the audit of 12/12/2026 now show and learn, per
+// layout, and the invariants: nothing unknown, a switch once per layout.
+func TestLayoutsAuditFixes(t *testing.T) {
+	_, call := cockpitServer(t, "")
+	be := []string{"f16a_mlu", "f16a_mlu_be"}
+	b50 := []string{"f16c_b50", "f16c_b50o", "f16c_b40"}
+	b30 := []string{"f16c_b30", "f16c_b30_gr", "f16c_b40o"}
+	type chk struct {
+		layouts []string
+		id      string
+		want    string
+	}
+	var checks []chk
+	add := func(ls []string, id, want string) { checks = append(checks, chk{ls, id, want}) }
+	all16 := append(append(append([]string(nil), be...), b50...), b30...)
+	add(all16, "MISC: PITCH Switch", "latching:SimRightAPUp,SimRightAPMid,SimRightAPDown")
+	add(append(append([]string(nil), be...), b30...), "MISC: ROLL Switch", "latching:SimLeftAPUp,SimLeftAPMid")
+	add(b50, "MISC: ROLL Switch", "latching:SimLeftAPUp,SimLeftAPMid,SimLeftAPDown")
+	add(all16, "STICK: TRIM Left", "momentary:AFAileronTrimLeft")
+	add(all16, "EXT: MASTER Switch/Knob", "latching:SimExtlMasterNorm,SimExtlMasterOff")
+	add([]string{"f16a_mlu_be", "f16c_b50", "f16c_b30", "f16c_b30_gr"}, "TWA: POWER Button", "momentary:SimRwrPower")
+	add([]string{"f16a_mlu", "f16c_b50", "f16c_b40o"}, "ECM: Mode 3", "momentary:SimEcmMode3Toggle")
+	add(be, "CMDS: FL Switch", "momentary:SimEWSFlarePower")
+	add(be, "CMDS: PRGM Knob", "buttons:SimEWSProgInc,SimEWSProgDec")
+	add([]string{"f16c_b50"}, "CMDS: FL Switch", "latching:SimEWSFlareOn,SimEWSFlareOff")
+	add([]string{"f16c_b50o", "f16c_b40"}, "AVIONICS: MAP Switch", "latching:SimMAPOn,SimMAPOff")
+	add(b30, "AVIONICS: MAP Switch", "latching:SimMAPOn,SimMAPOff")
+	add(all16, "MAIN: HSI HDG Knob", "buttons:SimHsiHeadingInc,SimHsiHeadingDec")
+	add(b50, "CB: SimXBandAuxComDigit + SimYBandAuxComDigit", "latching:SimXBandAuxComDigit,SimYBandAuxComDigit")
+	add(b50, "CB: SimCycleCenterAuxComDigit + SimDecCenterAuxComDigit", "buttons:SimCycleCenterAuxComDigit,SimDecCenterAuxComDigit")
+	add(all16, "LEFT WALL: CANOPY", "latching:AFCanopyInc,AFCanopyStop,AFCanopyDec")
+	add(all16, "CB: AFCanopyLock + AFCanopyUnlock", "latching:AFCanopyLock,AFCanopyUnlock")
+	f15 := []string{"F-15C_Pit"}
+	add(f15, "SEAT: EJECT Handle", "momentary:SimEject")
+	add(f15, "ENG: L ENGINE MASTER Switch", "latching:SimF15EngineMasterSwitchLeftOnGuardClosed,SimF15EngineMasterSwitchLeftOff")
+	add(f15, "ENG: R ENGINE MASTER Switch", "latching:SimF15EngineMasterSwitchRightOnGuardClosed,SimF15EngineMasterSwitchRightOff")
+	add(f15, "CB: SimF15NciNumpad3", "momentary:SimF15NciNumpad3")
+	add(f15, "MISC: LDG LIGHT Switch", "latching:SimLandingLightUp,SimLandingLightMid,SimLandingLightDown")
+	add(f15, "MIP: HSI CRS Knob", "buttons:SimHsiCourseInc,SimHsiCourseDec")
+	add(f15, "TEWS: Left EWWS Switch", "latching:SimF15TEWSEwwsTone,SimF15TEWSEwwsDefeat")
+	for _, c := range checks {
+		for _, lay := range c.layouts {
+			if got := cbList(getCockpit(t, call, lay).States[c.id]); got != c.want {
+				t.Errorf("%s: %s = %s, want %s", lay, c.id, got, c.want)
+			}
+		}
+	}
+	// GPS, DL and MAP are three separate rects (DL used to sit on MAP)
+	for _, lay := range append([]string{"f16c_b50o", "f16c_b40"}, b30...) {
+		r := map[string][]int{}
+		for _, x := range getCockpit(t, call, lay).Switches {
+			r[x.Family] = x.Rect
+		}
+		for _, p := range [][2]string{{"AVIONICS: GPS Switch", "AVIONICS: DL Switch"}, {"AVIONICS: DL Switch", "AVIONICS: MAP Switch"}} {
+			a, b := r[p[0]], r[p[1]]
+			if a == nil || b == nil || a[1]+a[3] > b[1] {
+				t.Errorf("%s: %s %v and %s %v overlap", lay, p[0], a, p[1], b)
+			}
+		}
+	}
+	// labels: TEWS (the key file has them swapped) and the engine master ON
+	c15 := getCockpit(t, call, "F-15C_Pit")
+	if st := c15.States["TEWS: Left EWWS Switch"]; st.Positions[0].Label != "TONE" || st.Positions[1].Label != "DEFEAT" {
+		t.Errorf("TEWS: %+v", st.Positions)
+	}
+	if st := c15.States["ENG: L ENGINE MASTER Switch"]; st.Positions[0].Label != "ON" {
+		t.Errorf("engine master: %+v", st.Positions)
+	}
+	// the F-15C duplicate of the ILS volume is gone
+	if _, ok := c15.States["AUDIO2: ILS Knob"]; ok {
+		t.Error("AUDIO2: ILS Knob is still on the F-15C layout")
+	}
+	for _, lay := range allLayouts {
+		c := getCockpit(t, call, lay)
+		seen := map[string]bool{}
+		for _, x := range c.Switches {
+			if seen[x.Family] {
+				t.Errorf("%s: %s twice", lay, x.Family)
+			}
+			seen[x.Family] = true
+		}
+		for id, st := range c.States {
+			if st.Status == "unknown" {
+				t.Errorf("%s: unknown %s", lay, id)
+			}
+		}
 	}
 }
 

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 640" width="620" height="640">
+  <!-- ACES II ejection seat, side view, pilot facing left. Original schematic by Glass Forge (GPL-3.0),
+       after the public-domain ACES II illustration of the USAF manual. Canopy controls of the left wall in the dashed box. -->
+  <rect width="620" height="640" fill="#0e151b"/>
+          <g fill="none" stroke="#6b8091" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+            <g transform="rotate(9 400 470)">
+              <path d="M452 118 h22 v410 h-22 z" fill="#141d25"/>
+              <path d="M356 120 h96 v350 h-96 z" fill="#17222b"/>
+              <path d="M348 40 c10 -14 100 -14 116 0 l8 96 h-130 z" fill="#1b2731"/>
+              <path d="M362 56 c20 10 60 10 86 0 M360 80 c24 10 66 10 92 0 M358 104 c26 10 72 10 98 0" stroke="#4a5d6c"/>
+              <path d="M342 136 h130 v30 h-130 z" fill="#1b2731"/>
+              <path d="M370 200 h70 v190 h-70 z" stroke="#4a5d6c"/>
+              <path d="M476 250 h16 a8 8 0 0 1 8 8 v118 a8 8 0 0 1 -8 8 h-16 z" fill="#141d25"/>
+              <circle cx="490" cy="402" r="9"/>
+              <circle cx="462" cy="150" r="7"/>
+              <circle cx="462" cy="500" r="7"/>
+            </g>
+            <path d="M104 470 L364 452 L382 560 L330 604 L150 604 L120 556 Z" fill="#17222b"/>
+            <path d="M104 470 L120 556 M120 556 L182 498" stroke="#4a5d6c"/>
+            <ellipse cx="200" cy="560" rx="16" ry="24"/>
+            <ellipse cx="244" cy="560" rx="16" ry="24"/>
+            <ellipse cx="288" cy="560" rx="16" ry="24"/>
+            <ellipse cx="332" cy="556" rx="14" ry="22"/>
+            <path d="M196 500 h150" stroke="#4a5d6c"/>
+            <path d="M250 610 h80 a6 6 0 0 1 0 12 h-80 z" fill="#141d25"/>
+            <path d="M330 616 h18" />
+            <path d="M318 440 l8 12" /><circle cx="315" cy="436" r="7" fill="#6b8091" stroke="none"/>
+            <path d="M156 470 L176 416" stroke="#f0b429" stroke-width="9"/>
+            <path d="M159 462 L163 451 M166 443 L170 432" stroke="#0e151b" stroke-width="9"/>
+            <path d="M212 466 L230 420" stroke="#e6edf3" stroke-width="6"/>
+            <path d="M332 480 h16 v26 h-16 z" fill="#4fc3f7" stroke="#4fc3f7"/>
+            <path d="M520 150 h90 v200 h-90 z" stroke="#4a5d6c" stroke-dasharray="5 6"/>
+            <path d="M556 186 h18 v30 h-18 z M565 186 v-12" stroke="#4fc3f7"/>
+            <path d="M550 290 h30 M565 290 v-22" stroke="#4fc3f7" stroke-width="5"/>
+          </g>
+          <g fill="#9fb0bf" font-family="Inter, sans-serif" font-size="12">
+            <text x="376" y="24">RECOVERY CHUTE</text>
+            <text x="512" y="420">EMERGENCY O2</text>
+            <text x="248" y="638">TRAJECTORY ROCKET</text>
+            <text x="300" y="424">INERTIA REEL</text>
+            <text x="522" y="142">LEFT WALL</text>
+            <text x="12" y="20" font-size="11">After the USAF ACES II illustration (public domain)</text>
+          </g>
+        </svg>

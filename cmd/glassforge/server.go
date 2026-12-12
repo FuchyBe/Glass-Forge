@@ -139,6 +139,11 @@ func (s *server) routes() http.Handler {
 			files.ServeHTTP(w, r)
 			return
 		}
+		if strings.HasPrefix(r.URL.Path, "/layouts/art/") && strings.HasSuffix(r.URL.Path, ".svg") {
+			w.Header().Set("Content-Type", "image/svg+xml")
+			files.ServeHTTP(w, r) // drawings of the layouts (the seat), see web/layouts/README.md
+			return
+		}
 		if r.URL.Path == "/icon.svg" || r.URL.Path == "/favicon.ico" {
 			b, _ := web.Files.ReadFile("icon.svg")
 			w.Header().Set("Content-Type", "image/svg+xml")
