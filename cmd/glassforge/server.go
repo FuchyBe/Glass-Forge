@@ -139,6 +139,11 @@ func (s *server) routes() http.Handler {
 			files.ServeHTTP(w, r)
 			return
 		}
+		if strings.HasPrefix(r.URL.Path, "/layouts/art/") && strings.HasSuffix(r.URL.Path, ".svg") {
+			w.Header().Set("Content-Type", "image/svg+xml")
+			files.ServeHTTP(w, r) // drawings of the layouts (the seat), see web/layouts/README.md
+			return
+		}
 		if r.URL.Path == "/icon.svg" || r.URL.Path == "/favicon.ico" {
 			b, _ := web.Files.ReadFile("icon.svg")
 			w.Header().Set("Content-Type", "image/svg+xml")
@@ -306,7 +311,37 @@ func (s *server) apiReport(w http.ResponseWriter, r *http.Request) {
 	if res.Report != nil {
 		s.in.configure(dir, res.Report.KeyFile)
 	}
-	writeJSON(w, res)
+	writeJSON(w, s.forLayout(res, r.URL.Query().Get("layout")))
+}
+
+// forLayout: a copy of the result for the cockpit sheet the user works on:
+// the findings that the sheet makes moot are left out (see layoutMoot). The
+// result kept in s.last stays whole, for the other sheets.
+func (s *server) forLayout(res *app.Result, layoutID string) *app.Result {
+	if layoutID == "" || res == nil || res.Report == nil || res.Catalog == nil {
+		return res
+	}
+	ctx, err := s.loadLayout(layoutID)
+	if err != nil {
+		return res
+	}
+	key, _ := res.KeyFor(ctx.Aircraft)
+	if key != res.Key {
+		return res
+	}
+	var keep []check.Finding
+	for _, f := range res.Report.Findings {
+		if !layoutMoot(res.Catalog, ctx, key, f) {
+			keep = append(keep, f)
+		}
+	}
+	if len(keep) == len(res.Report.Findings) {
+		return res
+	}
+	rep, out := *res.Report, *res
+	rep.Findings = keep
+	out.Report = &rep
+	return &out
 }
 
 func (s *server) apiBMSDir(w http.ResponseWriter, r *http.Request) {

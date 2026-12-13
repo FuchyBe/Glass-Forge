@@ -481,3 +481,22 @@ func TestRotaryAlreadyInPosition(t *testing.T) {
 	s3.Feed(7, true, at(1000))
 	check(t, s3, want{"CbOFF", 7, true}, want{"CbON", 7, false})
 }
+
+// Keep: the base lines of a callback that another control shares stay.
+func TestMergeKeepsSharedCallback(t *testing.T) {
+	base, err := keyfile.Parse(strings.NewReader("CbShared 300 -1 -2 0 0x0 0\r\nCbOwn 301 -1 -2 0 0x0 0\r\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	l := Learned{Family: "X", Purge: []string{"CbShared", "CbOwn"}, Keep: []string{"CbShared"},
+		Bindings: []Binding{{Callback: "CbShared", BMS: 400}, {Callback: "CbOwn", BMS: 401}}}
+	out, diff := MergeAll(base, []Learned{l}, 0)
+	if !strings.Contains(out, "CbShared 300 ") || strings.Contains(out, "CbOwn 301 ") || !strings.Contains(out, "CbShared 400 ") {
+		t.Fatalf("%s\n%v", out, diff)
+	}
+	for _, d := range diff {
+		if d.Op == "-" && strings.Contains(d.Text, "CbShared") {
+			t.Errorf("purged: %+v", d)
+		}
+	}
+}

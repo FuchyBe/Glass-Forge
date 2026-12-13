@@ -28,6 +28,9 @@ Même famille que BMS Glass (`FuchyBe/BMS-CPD`) : Go + page web locale.
 
 - **Jamais automatique** : tout push sur `main` et toute publication restent
   soumis à l'accord explicite de Fabian. Le travail se fait sur des branches.
+  **`main` = la version publiée** (Fabian, 10/12 et 11/12/2026) : dès qu'une
+  version est publiée avec son accord, la branche publiée est fusionnée dans
+  `main` (PR puis fusion) sans redemander.
 - **Vérifier chaque beta avant l'envoi** : lancer l'appli et dérouler
   soi-même les procédures annoncées. Les erreurs coûtent du temps à Fabian.
 - Interface de l'appli en anglais (i18n FR/EN prévue). Échanges avec Fabian

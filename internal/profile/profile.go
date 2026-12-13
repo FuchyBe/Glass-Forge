@@ -71,7 +71,11 @@ type Board struct {
 // and for each line the board and button it came from, so the lines can be
 // renumbered when DeviceSorting.txt changes.
 type LearnedSwitch struct {
-	Family   string         `json:"family"`
+	Family string `json:"family"`
+	// Aircraft of the cockpit it was learned on ("F-16", "F-15C"): the
+	// F-15C switches go into the F-15C twin of Glass Forge.key. "" (profiles
+	// before 0.1.0-alpha.15): written into Glass Forge.key, like "F-16".
+	Aircraft string         `json:"aircraft,omitempty"`
 	At       time.Time      `json:"at"`
 	Bindings []LearnedInput `json:"bindings"`
 }
@@ -151,6 +155,7 @@ type KeySource struct {
 // (nothing is written: the user's key file already maps that key).
 type KeyLearned struct {
 	Family   string    `json:"family"`
+	Aircraft string    `json:"aircraft,omitempty"` // as LearnedSwitch.Aircraft
 	Position string    `json:"position"`
 	Callback string    `json:"callback"`
 	Scan     int       `json:"scan"`
@@ -268,7 +273,7 @@ func (p *Profile) SeeBoard(b Board, now time.Time) bool {
 // SetLearned stores (or replaces) a learned switch.
 func (p *Profile) SetLearned(l LearnedSwitch) {
 	for i := range p.Learned {
-		if p.Learned[i].Family == l.Family {
+		if p.Learned[i].Family == l.Family && p.Learned[i].Plane() == l.Plane() {
 			p.Learned[i] = l
 			return
 		}
@@ -276,16 +281,41 @@ func (p *Profile) SetLearned(l LearnedSwitch) {
 	p.Learned = append(p.Learned, l)
 }
 
-// ForgetLearned removes a learned switch; it reports whether it existed.
-func (p *Profile) ForgetLearned(family string) bool {
-	for i := range p.Learned {
-		if p.Learned[i].Family == family {
-			p.Learned = append(p.Learned[:i], p.Learned[i+1:]...)
-			return true
+// ForgetLearned removes a learned switch of aircraft ("" = of every
+// aircraft); it reports whether it existed.
+func (p *Profile) ForgetLearned(family, aircraft string) bool {
+	ch := false
+	var kept []LearnedSwitch
+	for _, l := range p.Learned {
+		if l.Family == family && (aircraft == "" || l.Plane() == PlaneOf(aircraft)) {
+			ch = true
+			continue
 		}
+		kept = append(kept, l)
 	}
-	return false
+	p.Learned = kept
+	return ch
 }
+
+// Plane is the aircraft whose key file holds the switch: "" is the F-16
+// file (Glass Forge.key).
+func (l LearnedSwitch) Plane() string { return PlaneOf(l.Aircraft) }
+
+// Plane: as LearnedSwitch.Plane.
+func (k KeyLearned) Plane() string { return PlaneOf(k.Aircraft) }
+
+// PlaneOf: "" -> "F-16".
+func PlaneOf(aircraft string) string {
+	if aircraft == "" {
+		return "F-16"
+	}
+	return aircraft
+}
+
+// Shows reports whether a switch learned for aircraft a is shown on a
+// cockpit of aircraft b: the same aircraft, or a profile from before the
+// aircraft was kept (shown on every cockpit, as then).
+func Shows(a, b string) bool { return a == "" || PlaneOf(a) == PlaneOf(b) }
 
 // SetBoardLabel names a board; it reports whether it changed.
 func (p *Profile) SetBoardLabel(id, label string) bool {
@@ -410,7 +440,35 @@ func decode(b []byte) (Profile, int, error) {
 	if p.Ignored == nil {
 		p.Ignored = []Ignored{}
 	}
+	p.renameFamilies()
 	return p, from, nil
+}
+
+// renamedFamilies: ids of learned switches that a layout used to give and
+// no longer does (not a format change: the same data under the new id).
+var renamedFamilies = map[string]string{
+	// the F-16 canopy spider was a "callbacks" entry, now its own family
+	"CB: AFCanopyLock + AFCanopyUnlock": "LEFT WALL: SPIDER",
+}
+
+// renameFamilies gives the learned switches their current id; an old entry
+// is dropped when the switch was also learned under the new id.
+func (p *Profile) renameFamilies() {
+	var out []LearnedSwitch
+	for _, l := range p.Learned {
+		if to, ok := renamedFamilies[l.Family]; ok {
+			dup := false
+			for _, o := range p.Learned {
+				dup = dup || o.Family == to && o.Plane() == l.Plane()
+			}
+			if dup {
+				continue
+			}
+			l.Family = to
+		}
+		out = append(out, l)
+	}
+	p.Learned = out
 }
 
 // Dir is the profile folder.

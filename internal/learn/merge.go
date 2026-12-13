@@ -23,6 +23,10 @@ type Learned struct {
 	Family   string
 	Purge    []string
 	Bindings []Binding
+	// Keep: callbacks that other controls share (a switch whose positions
+	// borrow the callback of another family): the lines of the base for them
+	// are never purged, the new lines are added next to them.
+	Keep []string
 }
 
 var now = time.Now
@@ -59,6 +63,7 @@ func Merge(base *keyfile.File, bindings []Binding, sound int) (string, []DiffLin
 func MergeAll(base *keyfile.File, groups []Learned, sound int) (string, []DiffLine) {
 	eol := DetectEOL(base)
 	purge := map[string]bool{}
+	keep0 := map[string]bool{}
 	fams := map[string]bool{}
 	for _, g := range groups {
 		for _, cb := range g.Purge {
@@ -67,7 +72,13 @@ func MergeAll(base *keyfile.File, groups []Learned, sound int) (string, []DiffLi
 		for _, b := range g.Bindings {
 			purge[b.Callback] = true
 		}
+		for _, cb := range g.Keep {
+			keep0[cb] = true
+		}
 		fams[g.Family] = true
+	}
+	for cb := range keep0 {
+		delete(purge, cb)
 	}
 
 	type kept struct {
