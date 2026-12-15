@@ -24,6 +24,10 @@ type Flight struct {
 	FuelInt, FuelExt float64
 	FuelTotal        float64 // totalizer (internal + external)
 
+	// SimTime is the BMS clock, seconds of the day (FlightData2.currentTime,
+	// 0 when the area is absent).
+	SimTime float64
+
 	// Attitude and air data.
 	Pitch, Roll float64 // degrees, + = nose up / right wing down
 	Heading     float64 // degrees magnetic as shown on the HSI
@@ -49,9 +53,11 @@ type Flight struct {
 	ToFrom          int     // 0 none, 1 TO, 2 FROM
 
 	// Flags of the HSI and ADI (true = flag shown): "OFF" (HSI), "CRS",
-	// "ILS", "INIT", "ADIOFF", "ADIAUX", "GS", "LOC", "OM", "MM".
+	// "ILS", "INIT", "ADIOFF", "ADIAUX", "BUPADIOff" (standby attitude
+	// indicator OFF), "GS", "LOC", "OM", "MM".
 	Flags map[string]bool
-	// Lights of the caution panel and the gear, true = lit.
+	// Lights, true = lit, keyed by the BMS name (see lightTable): the caution
+	// panel (FLCS FAULT, ENGINE FAULT…), the eyebrow warnings, the gear.
 	Lights map[string]bool
 
 	Power bool // main power on (battery or more)
@@ -70,27 +76,85 @@ const (
 	hsiADIGS        = 0x80
 	hsiADILOC       = 0x100
 	hsiHSIOff       = 0x200
+	hsiBUPADIOff    = 0x400
 	hsiOuterMarker  = 0x4000
 	hsiMiddleMarker = 0x8000
 	hsiFromTrue     = 0x10000
 )
 
-// LightBits (FlightData.h), the ones the gauges use.
+// lightBit is one lamp: the bit it is in (word 1 = LightBits, 2 =
+// LightBits2, 3 = LightBits3) and its name in Flight.Lights. Values from
+// FlightData.h (BMS 4.37/4.38), adapted from BMS Glass (FuchyBe/BMS-CPD)
+// internal/bms/layout.go.
+type lightBit struct {
+	name string
+	word int
+	bit  uint32
+}
+
+var lightTable = []lightBit{
+	// LightBits
+	{"MasterCaution", 1, 0x1},
+	{"TF", 1, 0x2}, // TF FAIL
+	{"OxyBrow", 1, 0x4},
+	{"EquipHot", 1, 0x8},
+	{"OnGround", 1, 0x10},
+	{"EngFire", 1, 0x20},
+	{"StoresConfig", 1, 0x40}, // CONFIG: STORES CONFIG caution
+	{"Hyd", 1, 0x80},          // HYD / OIL PRESS
+	{"FLCS", 1, 0x200},        // FLCS warning (eyebrow)
+	{"Canopy", 1, 0x400},
+	{"TLConfig", 1, 0x800}, // TO / LDG CONFIG
+	{"FltControlSys", 1, 0x40000},
+	{"EngineFault", 1, 0x100000},
+	{"Overheat", 1, 0x200000},
+	{"FuelLow", 1, 0x400000},
+	{"Avionics", 1, 0x800000}, // AVIONICS FAULT
+	{"RadarAlt", 1, 0x1000000},
+	{"IFF", 1, 0x2000000},
+	{"ECM", 1, 0x4000000},
+	{"Hook", 1, 0x8000000},
+	{"NWSFail", 1, 0x10000000},
+	{"CabinPress", 1, 0x20000000},
+	// LightBits2
+	{"FwdFuelLow", 2, 0x40000},
+	{"AftFuelLow", 2, 0x80000},
+	{"EPUOn", 2, 0x100000},
+	{"JFSOn", 2, 0x200000},
+	{"SEC", 2, 0x400000},
+	{"OxyLow", 2, 0x800000},
+	{"ProbeHeat", 2, 0x1000000},
+	{"SeatArm", 2, 0x2000000}, // SEAT NOT ARMED
+	{"BUC", 2, 0x4000000},
+	{"FuelOilHot", 2, 0x8000000},
+	{"AntiSkid", 2, 0x10000000},
+	{"GearHandle", 2, 0x40000000}, // red WHEELS light of the handle
+	{"Engine", 2, 0x80000000},     // ENGINE warning (eyebrow)
+	// LightBits3
+	{"ElecFault", 3, 0x400}, // ELEC SYS
+	{"DbuWarn", 3, 0x8000},  // DBU ON
+	{"NoseGearDown", 3, 0x10000},
+	{"LeftGearDown", 3, 0x20000},
+	{"RightGearDown", 3, 0x40000},
+	{"CADC", 3, 0x400000},
+	{"ATFNotEngaged", 3, 0x10000000},
+	{"InletIcing", 3, 0x20000000},
+}
+
+// LightNames lists the keys of Flight.Lights that decodeFlight sets.
+func LightNames() []string {
+	out := make([]string, len(lightTable))
+	for i, l := range lightTable {
+		out[i] = l.name
+	}
+	return out
+}
+
+// Not exported by BMS (no bit): the NUCLEAR and EEC cautions. They stay
+// false in Flight.Lights.
+
 const (
-	lbMasterCaution = 0x1
-	lbEngFire       = 0x20
-	lbEngineFault   = 0x100000
-	lbOverheat      = 0x200000
-	lbFuelLow       = 0x400000
-	lb2FwdFuelLow   = 0x40000
-	lb2AftFuelLow   = 0x80000
-	lb2EPUOn        = 0x100000
-	lb2JFSOn        = 0x200000
-	lb2FuelOilHot   = 0x8000000
-	lb3NoseGearDown = 0x10000
-	lb3LeftGearDown = 0x20000
-	lb3RightGearDwn = 0x40000
-	lb3PowerOff     = 0x200000
+	lb3PowerOff = 0x200000
 )
 
 // FlightData offsets used here only (the others are in layout.go).
@@ -138,6 +202,7 @@ const (
 	fd2AltBits       = 32
 	fd2HydA          = 60
 	fd2HydB          = 64
+	fd2CurrentTime   = 68
 	fd2FuelFlow2     = 80
 	altCalTypeHg     = 0x01
 )
@@ -197,31 +262,28 @@ func decodeFlight(fd, fd2 []byte) (f Flight, ok bool) {
 		f.ToFrom = 2
 	}
 	f.Flags = map[string]bool{
-		"OFF":    hsi&hsiHSIOff != 0,
-		"CRS":    hsi&hsiCourseWarn != 0,
-		"ILS":    hsi&hsiIlsWarning != 0,
-		"INIT":   hsi&hsiInit != 0,
-		"ADIOFF": hsi&hsiADIOff != 0,
-		"ADIAUX": hsi&hsiADIAux != 0,
-		"GS":     hsi&hsiADIGS != 0,
-		"LOC":    hsi&hsiADILOC != 0,
-		"OM":     hsi&hsiOuterMarker != 0,
-		"MM":     hsi&hsiMiddleMarker != 0,
+		"OFF":       hsi&hsiHSIOff != 0,
+		"CRS":       hsi&hsiCourseWarn != 0,
+		"ILS":       hsi&hsiIlsWarning != 0,
+		"INIT":      hsi&hsiInit != 0,
+		"ADIOFF":    hsi&hsiADIOff != 0,
+		"ADIAUX":    hsi&hsiADIAux != 0,
+		"BUPADIOff": hsi&hsiBUPADIOff != 0,
+		"GS":        hsi&hsiADIGS != 0,
+		"LOC":       hsi&hsiADILOC != 0,
+		"OM":        hsi&hsiOuterMarker != 0,
+		"MM":        hsi&hsiMiddleMarker != 0,
 	}
-	f.Lights = map[string]bool{
-		"MasterCaution": lb&lbMasterCaution != 0,
-		"EngFire":       lb&lbEngFire != 0,
-		"EngineFault":   lb&lbEngineFault != 0,
-		"Overheat":      lb&lbOverheat != 0,
-		"FuelLow":       lb&lbFuelLow != 0,
-		"FwdFuelLow":    lb2&lb2FwdFuelLow != 0,
-		"AftFuelLow":    lb2&lb2AftFuelLow != 0,
-		"EPUOn":         lb2&lb2EPUOn != 0,
-		"JFSOn":         lb2&lb2JFSOn != 0,
-		"FuelOilHot":    lb2&lb2FuelOilHot != 0,
-		"NoseGearDown":  lb3&lb3NoseGearDown != 0,
-		"LeftGearDown":  lb3&lb3LeftGearDown != 0,
-		"RightGearDown": lb3&lb3RightGearDwn != 0,
+	f.Lights = make(map[string]bool, len(lightTable))
+	for _, l := range lightTable {
+		w := lb
+		switch l.word {
+		case 2:
+			w = lb2
+		case 3:
+			w = lb3
+		}
+		f.Lights[l.name] = w&l.bit != 0
 	}
 	f.Power = lb3&lb3PowerOff == 0 || (len(fd) >= fdMainPower+4 && i32(fd, fdMainPower) > 0)
 
@@ -233,6 +295,10 @@ func decodeFlight(fd, fd2 []byte) (f Flight, ok bool) {
 		f.FuelFlow2 = f32(fd2, fd2FuelFlow2)
 		f.HydA = f32(fd2, fd2HydA)
 		f.HydB = f32(fd2, fd2HydB)
+		// seconds of the day (BMS Glass decodeState: kept in 0..86399)
+		if sec := int64(u32(fd2, fd2CurrentTime)); sec >= 0 && sec < 86400*2 {
+			f.SimTime = float64(sec % 86400)
+		}
 		f.BaroAlt = -f32(fd2, fd2AAUZ)
 		cal := float64(i32(fd2, fd2AltCalReading))
 		if u32(fd2, fd2AltBits)&altCalTypeHg != 0 {

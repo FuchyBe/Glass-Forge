@@ -1,5 +1,10 @@
 [
   {
+    "version": "0.1.0-alpha.16",
+    "date": "2026-12-15",
+    "notes": "8 more F-16 instruments (SAI, EPU, HYD, clock, compass, CAUTION, warning and gear lights) and the Layout page: every window on your monitors, drag and drop"
+  },
+  {
     "version": "0.1.0-alpha.15",
     "date": "2026-12-12",
     "notes": "Full check of every cockpit command: F-16 and F-15C corrections, F-15C known with any key file, new EJECTION SEAT (ACES II) panel"

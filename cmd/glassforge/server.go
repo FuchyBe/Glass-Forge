@@ -196,6 +196,7 @@ func (s *server) routes() http.Handler {
 	h("/api/modules", s.apiModules)
 	h("/api/show", s.apiShow)
 	h("/api/instruments", s.apiInstruments)
+	h("/api/layoutwins", s.apiLayoutWins)
 	h("/api/rwr.png", s.apiInstPNG)
 	h("/api/inst.png", s.apiInstPNG)
 	h("/api/rttnet", s.apiRTTNet)

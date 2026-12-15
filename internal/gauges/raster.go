@@ -77,6 +77,17 @@ func (c *canvas) push() { c.stack = append(c.stack, c.m) }
 func (c *canvas) pop() {
 	c.m = c.stack[len(c.stack)-1]
 	c.stack = c.stack[:len(c.stack)-1]
+	c.sc = math.Hypot(c.m.a, c.m.b)
+}
+
+// scale enlarges (k > 1) or shrinks the following drawing around the
+// current origin; it also scales stroke widths.
+func (c *canvas) scale(k float64) {
+	c.m.a *= k
+	c.m.b *= k
+	c.m.c *= k
+	c.m.d *= k
+	c.sc *= k
 }
 
 func (c *canvas) translate(tx, ty float64) {
