@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-<title>Glass Forge 0.1.0-alpha.16 - User manual</title>
+<title>Glass Forge 0.1.0-alpha.17 - User manual</title>
 <style>
 :root{--navy:#12202e;--ink:#1d2730;--dim:#5b6770;--line:#d5dce2;--soft:#f3f6f8;--blue:#2e7dd1;--amber:#c97f0a;--red:#cc3b3b;--green:#1c8a58}
 @page{size:A4;margin:16mm 15mm 18mm}
@@ -85,7 +85,7 @@ table.tests td:last-child{width:60px}
 <div class="cover">
   <h1 style="display:flex;align-items:center;gap:14px"><img src="img/icon.svg" alt="" width="54" height="54" style="border-radius:12px">GLASS FORGE</h1>
   <p style="font-style:italic;color:#8a96a0;margin:4px 0 10px">One Forge to map them all, one Forge to find them, one Forge to light them all and in the cockpit bind them.</p>
-  <p>User manual - version 0.1.0-alpha.16</p>
+  <p>User manual - version 0.1.0-alpha.17</p>
   <p>See your F-16 or F-15C cockpit, learn your switches on the real boards, place your RTT displays, troubleshoot your Falcon BMS key file.</p>
   <span class="tag">BMS Glass family - Fuchs-Be - free, Windows</span>
   <p class="support">Help, bugs, ideas: <a href="https://discord.gg/DM8kzF3gJE">Join the Discord (support, bugs, ideas)</a> &middot; Glass Forge is free for life: <a href="https://ko-fi.com/fabianfuchs">Support the project (Ko-fi)</a></p>
@@ -511,7 +511,7 @@ table.tests td:last-child{width:60px}
 
 <h3>The Instruments page (alpha.10, alpha.12)</h3>
 <p>Turn on <b>Instruments</b> on the home screen (<span class="btn">Modules</span> at the top), then open the <b>Instruments</b> tab. Glass Forge reads Falcon BMS's shared memory (read only, like BMS Glass or Helios) and draws the F-16 instruments itself, <b>each in its own window</b>: you put the ADI window on the small screen behind the ADI cut-out of your panel, the engine gauges behind theirs, and so on. No Helios profile is needed.</p>
-<p>Instruments of alpha.12: <b>ADI</b>, <b>HSI</b>, <b>airspeed</b> (with Mach), <b>altimeter</b> (with the baro setting), <b>VVI</b> and <b>AOA</b> tapes, <b>RPM</b>, <b>FTIT</b>, <b>NOZ POS</b>, <b>OIL</b>, <b>FUEL QTY</b> (AL and FR needles, totalizer), <b>FUEL FLOW</b>, and the <b>RWR</b> (alpha.10). Since alpha.16 also: <b>SAI</b> (standby attitude), <b>EPU FUEL</b>, <b>HYD PRESS</b> A and B, <b>clock</b> (sim time), standby <b>compass</b>, the <b>CAUTION</b> light panel, the <b>warning</b> lights of the glareshield (MASTER CAUTION, ENG FIRE…) and the <b>landing gear</b> lights. Vector style: black faces, white markings, flags in red. The NUCLEAR and EEC cautions never light: BMS does not export them.</p>
+<p>Instruments of alpha.12: <b>ADI</b>, <b>HSI</b>, <b>airspeed</b> (with Mach), <b>altimeter</b> (with the baro setting), <b>VVI</b> and <b>AOA</b> tapes, <b>RPM</b>, <b>FTIT</b>, <b>NOZ POS</b>, <b>OIL</b>, <b>FUEL QTY</b> (AL and FR needles, totalizer), <b>FUEL FLOW</b>, and the <b>RWR</b> (alpha.10). Since alpha.16 also: <b>SAI</b> (standby attitude), <b>EPU FUEL</b>, <b>HYD PRESS</b> A and B, <b>clock</b> (sim time), standby <b>compass</b>, the <b>CAUTION</b> light panel, the <b>warning</b> lights of the glareshield (MASTER CAUTION, ENG FIRE…) and the <b>landing gear</b> lights, and since alpha.17 the <b>AOA indexer</b> and the <b>AR/NWS indexer</b>. Vector style: black faces, white markings, flags in red. The NUCLEAR and EEC cautions never light: BMS does not export them.</p>
 <ul>
   <li>The status line says whether BMS is found: &ldquo;Waiting for Falcon BMS&rdquo; (gauges at rest), &ldquo;BMS is running: aircraft power off&rdquo;, or &ldquo;BMS is flying: the instruments are live&rdquo;.</li>
   <li>The <b>grid</b> on the left shows every instrument live, with <b>shown</b> under the ones whose window is open. <b>Click an instrument</b> to select it: the panel on the right shows it larger with its window settings.</li>
@@ -548,6 +548,18 @@ table.tests td:last-child{width:60px}
 
 <h3>BMS Glass in a Glass Forge window (alpha.13)</h3>
 <p>BMS Glass stays a separate app (CPD of the F-16, Eagle PAD of the F-15C). If you use it, Glass Forge can show its page in a window placed like an instrument, on the main PC or on a display PC: Instruments page, section <b>BMS Glass (CPD / PAD)</b>. Type the address of BMS Glass (<code>http://localhost:8740/</code> on the PC running it, or the address of that PC from another one, e.g. <code>192.168.1.20</code>), tick <b>Show the BMS Glass window</b>, pick the monitor, <span class="btn">Fill it</span> or type the place, <b>Apply</b>. The window never takes the focus: touch it like the tablet, BMS keeps the keyboard. CPD or PAD, language and every setting stay in BMS Glass. From another PC, BMS Glass asks once to pair the window (same code as for a tablet).</p>
+
+<h3>LED outputs: the cockpit lights on real LEDs (alpha.17)</h3>
+<p>Glass Forge can light the real lamps of your cockpit from BMS: caution panel, glareshield and eyebrow lights, AOA and AR/NWS indexers, gear lights, RWR / CMDS / ECM lamps, the lamps of lighted buttons. It drives a cheap <b>Arduino</b> (Uno, Nano, Mega 2560 or Pro Micro 5 V) with its own small firmware. LEDs are wired straight to the Arduino pins, or by 64 on <b>MAX7219</b> chips (up to 4 chained).</p>
+<ol class="steps">
+  <li>Home screen (<span class="btn">Modules</span>): tick <b>LED outputs (cockpit lights)</b>. It is off by default.</li>
+  <li>Plug the Arduino with its USB cable, open the <b>Outputs</b> tab and click <span class="btn">Find boards</span>. Opening a serial port restarts most Arduinos: a free Arduino of another tool (MobiFlight, BMSAIT…) restarts once; a port another program uses is left alone. Afterwards Glass Forge opens by itself only the ports where it found its board.</li>
+  <li>A new Arduino says <b>No Glass Forge firmware on it</b>: choose its type and click <span class="btn">Flash Glass Forge firmware…</span> (this replaces the sketch on that Arduino; the firmware is checked after writing). The board then shows <b>connected</b>, with its own id: Glass Forge recognises it on any USB port.</li>
+  <li>Describe your wiring: the pins used (e.g. <code>2-13, A0-A3</code>), the pins wired active-low, and the MAX7219 settings (count, DIN / CLK / CS pins, brightness).</li>
+  <li>Map the lamps: the BMS lamps are listed by panel with a live dot. Click a lamp, then click its output (or <span class="btn">Next free</span>). <span class="btn">Test</span> lights one output for 1 s; <span class="btn">All on</span> / <span class="btn">All off</span> check the wiring; <b>Learn by blinking</b> blinks the outputs one by one and you click the lamp that lights. <b>Invert</b> lights an output when the lamp is off.</li>
+  <li><span class="btn p">Apply</span> saves the mapping (your profile). While the module is on, the LEDs follow BMS 20 times a second, blinking lamps included. If Glass Forge stops, the board turns every LED off after 2 s.</li>
+</ol>
+<p>Blink rates are approximate (BMS tells which lamps flash, not how fast). The NUCLEAR and EEC cautions are not exported by BMS. The firmware source is in the Glass Forge repository (<code>firmware/glassforge-led</code>, GPL-3.0).</p>
 
 <h2 id="inputs" class="pb"><span class="n">7</span>The Inputs page</h2>
 <p>Click <b>Inputs</b> in the top bar. Flip a switch or press a button on your cockpit: Glass Forge shows at once what BMS will see. Your boards keep working in BMS and Helios at the same time; Glass Forge only listens.</p>
@@ -1030,7 +1042,7 @@ table.tests td:last-child{width:60px}
 <p>Have <code>Glass-Forge.exe</code> in a folder of your choice. BMS can stay closed.</p>
 <table class="tests">
 <tr><th>#</th><th>Test</th><th>Expected</th><th>OK / KO</th></tr>
-<tr><td>A1</td><td>Have <code>Glass-Forge.exe</code> in any folder (there is no installer). Double-click it. If Windows SmartScreen warns, click <b>More info</b>, then <b>Run anyway</b>.</td><td>Within 3 s the Glass Forge window opens (or your browser on <code>http://127.0.0.1:8722</code> if you chose the browser, or without WebView2). It shows the Glass Forge title and the tabs <b>Cockpit</b>, <b>Troubleshoot</b>, <b>Inputs</b> (and <b>Screens</b> if that module is on) in the top bar, and the version at the right of the top bar (for example <b>v0.1.0-alpha.16</b>). On a very first start the home screen <b>What do you want to do?</b> shows first: click <b>Continue</b>.</td><td></td></tr>
+<tr><td>A1</td><td>Have <code>Glass-Forge.exe</code> in any folder (there is no installer). Double-click it. If Windows SmartScreen warns, click <b>More info</b>, then <b>Run anyway</b>.</td><td>Within 3 s the Glass Forge window opens (or your browser on <code>http://127.0.0.1:8722</code> if you chose the browser, or without WebView2). It shows the Glass Forge title and the tabs <b>Cockpit</b>, <b>Troubleshoot</b>, <b>Inputs</b> (and <b>Screens</b> if that module is on) in the top bar, and the version at the right of the top bar (for example <b>v0.1.0-alpha.17</b>). On a very first start the home screen <b>What do you want to do?</b> shows first: click <b>Continue</b>.</td><td></td></tr>
 <tr><td>A2</td><td>1. With Glass Forge still running, double-click <code>Glass-Forge.exe</code> a second time.<br>2. Press <b>Ctrl+Shift+Esc</b> to open Task Manager; on the <b>Processes</b> tab (or <b>Details</b>) look for <b>Glass-Forge.exe</b>.</td><td>The window of the copy that already runs comes to the front (in browser mode: a new tab on the same address). Task Manager lists only one <b>Glass-Forge.exe</b>.</td><td></td></tr>
 <tr><td>A3</td><td>1. Click the <b>Troubleshoot</b> tab (top bar) and read the <b>BMS folder</b> field under the top bar.<br>2. In the top bar, open the <b>Key file</b> list.<br>3. In File Explorer, open <code>Falcon BMS 4.38\User\Config</code> (your BMS folder) and look at the <code>.key</code> files.</td><td>The <b>BMS folder</b> field holds your BMS folder without you typing anything. The <b>Key file</b> list shows every <code>.key</code> file of <code>User\Config</code>, the same names as in Explorer. (If the folder is not found, type it in the field, click <b>Use this folder</b>, and note it as KO.)</td><td></td></tr>
 <tr><td>A4</td><td>Stay on <b>Troubleshoot</b>, with your usual key file chosen in the <b>Key file</b> list (top bar). Look at the chips (<b>error(s)</b>, <b>to review</b>, <b>check(s) passed</b>) and read each amber card: title, explanation and, at the bottom left, the key file name and line numbers. Open that key file in a text editor, go to those lines and check them on your cockpit.</td><td>Each card describes something real at the lines it names. Note any false alarm, and any known problem of your key file that no card shows. (No amber card at all and nothing wrong in your key file is also a pass.)</td><td></td></tr>
@@ -1247,6 +1259,18 @@ table.tests td:last-child{width:60px}
 <tr><td>L3</td><td>Drag an instrument from the list onto a monitor, drag it, resize it by a corner, nudge it with the arrow keys; <b>Apply</b>.</td><td>The real window opens and follows the place shown; it snaps to the edges.</td><td></td></tr>
 <tr><td>L4</td><td>Move an RTT display (amber), <b>Apply</b>.</td><td>The RTTClient.ini change is shown first; written only after <b>Apply: write RTTClient.ini</b>; Settings › Files changed by Glass Forge lists it.</td><td></td></tr>
 <tr><td>L5</td><td>Move two windows, then <b>Revert</b>.</td><td>They go back to their saved places; nothing written.</td><td></td></tr>
+</table>
+<h4>Alpha.17 — Indexers, LED outputs</h4>
+<p>O tests need an Arduino (Uno, Nano, Mega or Pro Micro 5 V) and a few LEDs with resistors (or the built-in LED on pin 13).</p>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Expected</th><th>OK / KO</th></tr>
+<tr><td>X1</td><td>Instruments: show <b>AOA indexer</b> and <b>AR/NWS indexer</b>; land, then open the refuelling door.</td><td>Same lamps as the BMS cockpit (green ∨ / amber ○ / red ∧; RDY, AR/NWS, DISC).</td><td></td></tr>
+<tr><td>O1</td><td>Modules: tick <b>LED outputs</b>; Outputs tab, plug the Arduino, <b>Find boards</b>.</td><td>The port is listed (No Glass Forge firmware on it, or in use if another program has it). Nothing happens to ports used by other programs.</td><td></td></tr>
+<tr><td>O2</td><td>Choose the board type, <b>Flash Glass Forge firmware…</b>.</td><td>Progress, then <b>connected</b> with firmware and id.</td><td></td></tr>
+<tr><td>O3</td><td>Wiring: type your pins (or <code>13</code> for the built-in LED); click a lamp (e.g. MASTER CAUTION), then its output; <b>Test</b>; <b>Apply</b>.</td><td>The LED lights 1 s on Test; after Apply it follows the lamp in BMS.</td><td></td></tr>
+<tr><td>O4</td><td>If you have a MAX7219 module: set count and pins, <b>All on</b>, <b>All off</b>, <b>Learn by blinking</b>.</td><td>All LEDs on then off; learn by blinking maps the lamp you click.</td><td></td></tr>
+<tr><td>O5</td><td>Fly: master caution, gear down/up, a launch on the RWR, EPU or JFS start.</td><td>The LEDs follow BMS; blinking lamps blink (note if the rate looks wrong).</td><td></td></tr>
+<tr><td>O6</td><td>Quit Glass Forge (icon near the clock › Quit), then unplug and replug the Arduino on another USB port and start Glass Forge.</td><td>LEDs off within 2 s after quitting; at start the board is found again by itself only if its port is one already used; on another port click Find boards: same board, same mapping.</td><td></td></tr>
 </table>
 <p>Known limits: a switch already ON when Glass Forge starts appears only when it moves, except on WinWing boards, which report the position of their latched switches at start. When you learn a switch, always move it through all its positions: Glass Forge learns from the movements it sees.</p>
 
