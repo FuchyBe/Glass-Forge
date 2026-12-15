@@ -42,7 +42,10 @@ type settings struct {
 	Lan   bool   `json:"lan,omitempty"`
 	LanID string `json:"lanId,omitempty"`
 	// Glass: the BMS Glass CPD / PAD page in a window of Glass Forge.
-	Glass      GlassWin `json:"glass"`
+	Glass GlassWin `json:"glass"`
+	// LedPorts: serial ports where a Glass Forge LED board answered; the
+	// only ports opened without a click on Find boards.
+	LedPorts   []string `json:"ledPorts,omitempty"`
 	KeyFile    string   `json:"keyFile,omitempty"`
 	ProfileDir string   `json:"profileDir,omitempty"` // "" = <data>\profile
 	DebugLog   bool     `json:"debugLog"`

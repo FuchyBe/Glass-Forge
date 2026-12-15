@@ -325,7 +325,7 @@ table.ht td.d{color:var(--warn)}table.ht td.same{color:var(--ok)}
 <main id="tab-out" hidden>
   <div class="oside">
     <section class="hcard">
-      <div class="row"><b>LED boards</b><span class="grow"></span><button class="small" id="oscan" title="Ask every serial port again. A port that does not answer is closed at once; a port another program uses is left alone.">Scan ports</button></div>
+      <div class="row"><b>LED boards</b><span class="grow"></span><button class="small" id="oscan" title="Ask every free serial port for a Glass Forge LED board. Opening a port restarts most Arduinos: a free Arduino of another tool (MobiFlight, BMSAIT…) restarts once. Ports another program uses are left alone.">Find boards</button></div>
       <p class="kv" style="margin:0">An Arduino (Uno, Nano, Mega 2560, Pro Micro) with the Glass Forge LED firmware lights your lamps from BMS. A new board shows as <i>no answer</i>: flash it once from here.</p>
       <div id="oports" style="display:flex;flex-direction:column;gap:8px"></div>
       <div class="kv" id="oflash"></div>
@@ -872,7 +872,7 @@ function outBoards() { // connected boards first, then the saved ones not connec
 }
 function outKindSelect(id) { return '<select id="' + id + '" class="small" style="padding:3px 6px;font-size:12px">' + (outs.kinds || []).map(k => '<option value="' + k.id + '">' + esc(k.name) + '</option>').join('') + '</select>'; }
 function drawOutPorts() {
-  const st = {board: 'ok', probing: '', 'in use': 'w', 'no answer': 'w', bluetooth: '', error: 'e', flashing: 'w', lost: 'e'};
+  const st = {board: 'ok', probing: '', 'in use': 'w', 'no answer': 'w', 'not asked': '', bluetooth: '', error: 'e', flashing: 'w', lost: 'e'};
   let h = '';
   if (!outs.module) h = '<div class="kv">Turn on <b>LED outputs</b> with <b>Modules</b> at the top: Glass Forge opens no serial port before.</div>';
   const fl = outs.flash || {};
@@ -890,6 +890,7 @@ function drawOutPorts() {
         line = 'No Glass Forge firmware on it (another sketch, or not an Arduino). Nothing else was sent.';
         act = outKindSelect('ok-' + p.name) + ' <button class="small" data-flash="' + esc(p.name) + '">Flash Glass Forge firmware…</button>'; break;
       case 'in use': line = 'In use by another program (MobiFlight, SimHub, Arduino IDE…): left alone.'; break;
+      case 'not asked': line = 'Not asked yet: Glass Forge opens only the ports where it found its board before (opening a port restarts most Arduinos). Click Find boards to ask it.'; break;
       case 'bluetooth': line = 'Bluetooth link: skipped.'; break;
       case 'probing': line = 'Asking…'; break;
       case 'flashing': line = 'Flashing…'; break;
@@ -904,13 +905,13 @@ function drawOutPorts() {
     if ((outs.ports || []).some(p => p.status === 'board' && p.hello && p.hello.serial === b.serial)) continue;
     h += '<div class="oport board' + (b.serial === outSel ? ' sel' : '') + '" data-serial="' + esc(b.serial) + '"><div class="row"><b>' + esc(b.name || 'LED board') + '</b><span class="grow"></span><span class="st">not connected</span></div><div class="kv">id ' + esc(b.serial) + ' · saved in your profile</div></div>';
   }
-  if (outs.module && !(outs.ports || []).length && !(outs.boards || []).length) h += '<div class="kv">' + (outs.scanning ? 'Looking for boards…' : 'No serial port on this PC. Plug the Arduino in with its USB cable, then Scan ports.') + '</div>';
+  if (outs.module && !(outs.ports || []).length && !(outs.boards || []).length) h += '<div class="kv">' + (outs.scanning ? 'Looking for boards…' : 'No serial port on this PC. Plug the Arduino in with its USB cable, then Find boards.') + '</div>';
   $('oports').innerHTML = h;
   $('oports').querySelectorAll('.oport.board').forEach(e => e.onclick = ev => { if (ev.target.closest('button,select')) return; outSel = e.dataset.serial; outLamp = null; outCell = null; outErr = ''; outMsg = ''; outStopLearn(); drawOutPorts(); drawOutEdit(); });
   $('oports').querySelectorAll('[data-flash]').forEach(bt => bt.onclick = () => outFlash(bt.dataset.flash, bt.dataset.kind || $('ok-' + bt.dataset.flash).value));
   $('oports').querySelectorAll('[data-newid]').forEach(bt => bt.onclick = async () => { const r = await post('/api/outputs/newid', {port: bt.dataset.newid}); if (!r.ok) alert(await apiErr(r)); outRefresh(); });
   $('oscan').disabled = !outs.module || outs.scanning || fl.active;
-  $('oscan').textContent = outs.scanning ? 'Scanning…' : 'Scan ports';
+  $('oscan').textContent = outs.scanning ? 'Looking…' : 'Find boards';
   const ph = {reset: 'Resetting the board', write: 'Writing', verify: 'Reading back', done: 'Done: the board restarts with the Glass Forge firmware', error: 'Failed'};
   $('oflash').innerHTML = fl.port ? 'Flash ' + esc(fl.port) + ': ' + esc(ph[fl.phase] || fl.phase) + (fl.total && fl.active ? ' ' + Math.round(100 * fl.done / fl.total) + ' %' : '') + (fl.error ? ' — <span style="color:var(--err)">' + esc(fl.error) + '</span>' : '') : '';
   $('obms').textContent = !outs.module ? '' : outs.bms ? (outs.power ? 'BMS is flying: the lamps are live' : 'BMS is running: aircraft power off') + (outs.sim ? ' (demo data)' : '') + '.' : 'Waiting for Falcon BMS: the LEDs stay dark until you are in the cockpit.';
@@ -1097,7 +1098,7 @@ function outLive() {
   }
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('tab-out').hidden && (outLamp || outCell !== null)) { outLamp = null; outCell = null; if (outSel) { drawOutLamps(); drawOutGrid(); outLive(); } } });
-$('oscan').onclick = async () => { const r = await post('/api/outputs/scan', {}); if (!r.ok) alert(await apiErr(r)); outRefresh(); };
+$('oscan').onclick = async () => { if (!confirm('Find boards asks every free serial port. A free Arduino of another tool (MobiFlight, BMSAIT…) restarts once when its port is opened. Continue?')) return; const r = await post('/api/outputs/scan', {}); if (!r.ok) alert(await apiErr(r)); outRefresh(); };
 // ---------- Layout ----------
 // Every window of this PC on the monitors: instruments and BMS Glass (settings
 // of Glass Forge, saved by Apply) and RTT displays (RTTClient.ini, through the

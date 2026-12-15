@@ -153,13 +153,27 @@ func TestDiscovery(t *testing.T) {
 	if f.Opens("COM3") != n3 || f.Opens("COM5") != n5 {
 		t.Errorf("reopened: COM3 %d->%d COM5 %d->%d", n3, f.Opens("COM3"), n5, f.Opens("COM5"))
 	}
-	// A board plugged in later is found by the partial scan.
+	// A port plugged in later is NOT opened by the automatic scan (it may be
+	// another tool's Arduino: opening resets it); Find boards (all) asks it,
+	// and from then on it is a known port.
 	late := NewFakeBoard(KindMega, 0xD4)
 	late.BootDelay = 10 * time.Millisecond
 	late.Attach(f, "COM12")
 	m.Scan(false)
+	if f.Opens("COM12") != 0 {
+		t.Errorf("automatic scan opened a new port")
+	}
+	for _, p := range m.Ports() {
+		if p.Name == "COM12" && p.Status != StatusIdle {
+			t.Errorf("COM12 status %q, want %q", p.Status, StatusIdle)
+		}
+	}
+	m.Scan(true)
 	if _, ok := m.Connected()["00000000000000D4"]; !ok {
-		t.Errorf("late board not found: %+v", m.Ports())
+		t.Errorf("late board not found by Find boards: %+v", m.Ports())
+	}
+	if !m.known["COM12"] {
+		t.Error("COM12 not remembered as a board port")
 	}
 	// Unplugged: lost, then gone from the list at the next scan.
 	a.Unplug()

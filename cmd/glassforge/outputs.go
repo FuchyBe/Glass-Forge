@@ -44,6 +44,10 @@ type outputs struct {
 	timing ledout.Timing
 	// boards returns the saved boards (the profile).
 	boards func() []profile.LedBoard
+	// knownPorts / addPort: the ports where a Glass Forge board answered
+	// before (settings "ledPorts"): the only ports opened automatically.
+	knownPorts func() []string
+	addPort    func(port string)
 
 	mu    sync.Mutex
 	on    bool
@@ -138,6 +142,15 @@ func (o *outputs) apply(moduleOn bool) {
 		}
 	}
 	o.mgr = ledout.NewManager(o.prov, o.timing)
+	var known []string
+	if o.knownPorts != nil {
+		known = o.knownPorts()
+	}
+	if o.sim {
+		known = append(known, "COM3") // the virtual board of the demo
+	}
+	o.mgr.SetKnown(known)
+	o.mgr.OnBoard = o.addPort
 	if o.sim {
 		o.src = bmsdata.Sim()
 	} else {
@@ -147,7 +160,7 @@ func (o *outputs) apply(moduleOn bool) {
 	go o.loop(o.mgr, o.src, o.stop, o.done)
 	go func(m *ledout.Manager) {
 		defer logx.Crash("outputs scan", false)
-		m.Scan(true)
+		m.Scan(false) // known board ports only: Find boards asks the others
 	}(o.mgr)
 	log.Printf("outputs: on")
 }
@@ -266,6 +279,22 @@ func (s *server) outputsOn() bool { return contains(s.prof.Get().Modules, "outpu
 func (s *server) applyOutputs() {
 	if s.outs.boards == nil {
 		s.outs.boards = func() []profile.LedBoard { return s.prof.Get().Outputs }
+		s.outs.knownPorts = func() []string {
+			s.mu.Lock()
+			defer s.mu.Unlock()
+			return append([]string(nil), s.set.LedPorts...)
+		}
+		s.outs.addPort = func(port string) {
+			s.mu.Lock()
+			defer s.mu.Unlock()
+			for _, p := range s.set.LedPorts {
+				if p == port {
+					return
+				}
+			}
+			s.set.LedPorts = append(s.set.LedPorts, port)
+			s.saveSettings()
+		}
 	}
 	s.outs.apply(s.outputsOn())
 }
@@ -506,12 +535,12 @@ func (s *server) apiOutputsFlash(w http.ResponseWriter, r *http.Request) {
 	}
 	known := false
 	for _, p := range m.Ports() {
-		if p.Name == q.Port && p.Status != ledout.StatusBusy && p.Status != ledout.StatusBluetooth {
+		if p.Name == q.Port && p.Status != ledout.StatusBusy && p.Status != ledout.StatusBluetooth && p.Status != ledout.StatusIdle {
 			known = true
 		}
 	}
 	if !known {
-		httpErr(w, fmt.Errorf("%s cannot be flashed (unknown, in use by another program, or Bluetooth)", q.Port))
+		httpErr(w, fmt.Errorf("%s cannot be flashed (unknown, not asked yet: click Find boards, in use by another program, or Bluetooth)", q.Port))
 		return
 	}
 	o := &s.outs

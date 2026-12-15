@@ -21,6 +21,10 @@ const (
 	StatusError     = "error"
 	StatusFlashing  = "flashing"
 	StatusLost      = "lost" // the board stopped answering (unplugged?)
+	// StatusIdle: a port never asked. Opening a serial port resets most
+	// Arduinos, so a port is asked only when a Glass Forge board was found
+	// on it before, or when the user clicks Find boards.
+	StatusIdle = "not asked"
 )
 
 // KeepAlive: a frame is sent at least this often even when nothing
@@ -59,6 +63,21 @@ type Manager struct {
 	boards   map[string]*board // by port name
 	scanning bool
 	closed   bool
+	// known: ports where a Glass Forge board answered before (kept in the
+	// settings); OnBoard is called when a board answers on a port.
+	known   map[string]bool
+	OnBoard func(port string)
+}
+
+// SetKnown sets the ports where a Glass Forge board answered before: the
+// only ports an automatic scan opens.
+func (m *Manager) SetKnown(ports []string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.known = map[string]bool{}
+	for _, p := range ports {
+		m.known[p] = true
+	}
 }
 
 // NewManager returns a manager; nothing is opened before Scan.
@@ -73,10 +92,11 @@ func (m *Manager) Scanning() bool {
 	return m.scanning
 }
 
-// Scan lists the ports and asks them for a board, in parallel. all=false
-// asks only the ports never seen before (a board just plugged in): a port
-// that did not answer is not opened again (it may be someone else's
-// Arduino: opening resets it) until the user asks for a full scan.
+// Scan lists the ports and asks them for a board, in parallel. all=true
+// (the user clicked Find boards) asks every free port. all=false (automatic)
+// asks only the ports where a Glass Forge board answered before and that
+// are not connected now: any other port may be someone else's Arduino
+// (MobiFlight, BMSAIT…) and opening it would reset it.
 // Connected boards and ports being flashed are left alone. It returns when
 // every port answered or gave up.
 func (m *Manager) Scan(all bool) {
@@ -113,9 +133,11 @@ func (m *Manager) Scan(all bool) {
 		switch {
 		case m.boards[in.Name] != nil && m.boards[in.Name].conn.Alive():
 		case ps.Status == StatusFlashing:
-		case all || !ps.Seen || ps.Status == StatusLost:
+		case all || m.known[in.Name]:
 			ps.Status, ps.Error = StatusProbing, ""
 			todo = append(todo, in)
+		case !ps.Seen:
+			ps.Status = StatusIdle
 		}
 		ps.Seen = true
 	}
@@ -153,6 +175,15 @@ func (m *Manager) Scan(all bool) {
 					go old.conn.Close()
 				}
 				m.boards[in.Name] = &board{conn: c}
+				if m.known == nil {
+					m.known = map[string]bool{}
+				}
+				if !m.known[in.Name] {
+					m.known[in.Name] = true
+					if m.OnBoard != nil {
+						go m.OnBoard(in.Name)
+					}
+				}
 				log.Printf("outputs: %s: %s board, firmware %s, id %s", in.Name, KindLabel(h.Board), h.Firmware, h.Serial)
 			case errors.Is(err, serialport.ErrBusy):
 				ps.Status, ps.Error, ps.Hello = StatusBusy, "", nil

@@ -30,7 +30,7 @@ func ledFake() (*serialport.Fake, *ledout.FakeBoard) {
 // Module off: no port is ever opened, nothing runs.
 func TestOutputsModuleOffOpensNothing(t *testing.T) {
 	f, _ := ledFake()
-	o := &outputs{prov: f, timing: fastLed, boards: func() []profile.LedBoard { return nil }}
+	o := &outputs{prov: f, timing: fastLed, knownPorts: func() []string { return []string{"COM3"} }, boards: func() []profile.LedBoard { return nil }}
 	o.apply(false)
 	time.Sleep(200 * time.Millisecond)
 	if f.Opens("COM3")+f.Opens("COM4") != 0 || o.manager() != nil || o.running() {
@@ -55,7 +55,7 @@ func TestOutputsLoopDrivesBoard(t *testing.T) {
 	f, fb := ledFake()
 	board := profile.LedBoard{Serial: "00000000000000A1", Kind: "uno", Direct: []profile.LedPin{{Pin: 2}, {Pin: 3}, {Pin: 4}},
 		Map: map[string]int{"NoseGearDown": 0, "LeftGearDown": 1, "RightGearDown": 2}}
-	o := &outputs{sim: true, prov: f, timing: fastLed, flashFn: func(string, string, avrflash.Progress) (string, error) { return "", nil },
+	o := &outputs{sim: true, prov: f, timing: fastLed, knownPorts: func() []string { return []string{"COM3"} }, flashFn: func(string, string, avrflash.Progress) (string, error) { return "", nil },
 		boards: func() []profile.LedBoard { return []profile.LedBoard{board} }}
 	o.apply(true)
 	defer o.shutdown()
@@ -120,6 +120,7 @@ func TestOutputsAPI(t *testing.T) {
 	s := &server{data: t.TempDir(), prof: st, quit: make(chan struct{})}
 	s.prof.Update(func(p *profile.Profile) bool { p.Modules = []string{"core", "outputs"}; return true })
 	s.outs = outputs{prov: f, timing: fastLed}
+	s.set.LedPorts = []string{"COM3"}
 	s.applyOutputs()
 	defer s.outs.shutdown()
 	h := s.routes()
@@ -141,7 +142,8 @@ func TestOutputsAPI(t *testing.T) {
 	}
 	waitTrue(t, func() bool {
 		_, m := call("GET", "/api/outputs", nil)
-		for _, p := range m["ports"].([]any) {
+		ps, _ := m["ports"].([]any) // null until the first scan has listed the ports
+		for _, p := range ps {
 			if p.(map[string]any)["status"] == "board" {
 				return true
 			}
