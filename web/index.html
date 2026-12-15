@@ -96,6 +96,7 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
 .tabs{display:flex;gap:4px}
 .tab{background:none;border:1px solid transparent;color:var(--dim)}
 .tab.on{background:#1a2129;border-color:#2d3842;color:#fff}
+@media(max-width:1600px){header{gap:8px;padding:12px 14px}.tab{padding:8px 11px}}
 [hidden]{display:none!important}
 #tab-cockpit{display:grid;grid-template-columns:260px minmax(0,1fr) 380px;gap:0;padding:0;align-items:start}
 @media(max-width:1200px){#tab-cockpit{grid-template-columns:220px minmax(0,1fr)}#tab-cockpit .cright{grid-column:1/-1}}
@@ -158,8 +159,25 @@ footer{padding:0 20px 20px;color:#6b7781;font-size:12px}
 .hit .none{color:var(--warn)}
 .flash{animation:fl .8s}
 @keyframes fl{from{background:#1d3a2a}to{background:#141b20}}
-#tab-screens{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:0;padding:0;align-items:start}
-@media(max-width:1100px){#tab-screens{grid-template-columns:minmax(0,1fr)}}
+#tab-screens,#tab-layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:0;padding:0;align-items:start}
+@media(max-width:1100px){#tab-screens,#tab-layout{grid-template-columns:minmax(0,1fr)}}
+#ldesk{position:relative;background:#0a0c0e;border-radius:8px;margin:0 auto;overflow:hidden;user-select:none}
+.lmon{position:absolute;border:1px solid #34404b;background:#151b21;border-radius:3px;color:#8a97a3;font:600 11px var(--mono);overflow:hidden;line-height:1.35;padding:3px 5px;pointer-events:none;z-index:0}
+.lmon.prim{border-color:#6f8496}
+.lmon i{display:block;font-style:normal;font-weight:400;color:#5d6973;font-size:10px}
+.lw{position:absolute;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 22%,#0d1013 60%);border-radius:2px;cursor:move;touch-action:none;outline:none}
+.lw.glass{background:color-mix(in srgb,var(--c) 28%,#0d1013 50%)}
+.lw img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;opacity:.92}
+.lw.sel{box-shadow:0 0 0 2px #fff}
+.lw.ov{border-style:dashed;box-shadow:0 0 0 2px #ff6b6b}.lw.ov.sel{box-shadow:0 0 0 2px #fff,0 0 0 4px #ff6b6b}
+.lw .nm,.lw .xy{position:absolute;left:3px;max-width:calc(100% - 6px);overflow:hidden;text-overflow:ellipsis;font:600 11px var(--mono);color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000;white-space:nowrap;pointer-events:none}
+.lw .nm{top:1px}.lw .xy{bottom:2px;font-weight:500;font-size:10px}
+.lguide{position:absolute;background:#ff4fd8;z-index:900;pointer-events:none}
+.loff{display:flex;flex-wrap:wrap;gap:6px}
+.loffi{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:7px;background:#141b20;border:1px solid var(--line);font-size:12px;cursor:grab;user-select:none;touch-action:none}
+.loffi:hover{border-color:#6b7f90}
+.lghost{position:fixed;z-index:9999;pointer-events:none;padding:4px 9px;border-radius:7px;background:#223;border:2px solid var(--c);color:#fff;font-size:12px;opacity:.9}
+.lleg{display:flex;gap:12px;align-items:center;font-size:12px;color:var(--dim)}
 .smain{padding:16px;min-width:0;display:flex;flex-direction:column;gap:10px}
 .sside{padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--panel);border-left:1px solid var(--line);min-height:calc(100vh - 60px)}
 #sdesk{position:relative;background:#0a0c0e;border-radius:8px;margin:0 auto;overflow:hidden;user-select:none}
@@ -198,7 +216,7 @@ table.ht td.d{color:var(--warn)}table.ht td.same{color:var(--ok)}
 <body>
 <header>
   <h1 title="One Forge to map them all, one Forge to find them, one Forge to light them all and in the cockpit bind them." style="display:flex;align-items:center;gap:10px"><img src="/icon.svg" alt="" width="28" height="28" style="border-radius:7px">GLASS FORGE</h1>
-  <nav class="tabs"><button class="tab on" data-tab="cockpit">Cockpit</button><button class="tab" data-tab="screens" data-mod="screens">Screens</button><button class="tab" data-tab="inst" data-mod="instruments">Instruments</button><button class="tab" data-tab="check">Troubleshoot</button><button class="tab" data-tab="inputs">Inputs</button></nav>
+  <nav class="tabs"><button class="tab on" data-tab="cockpit">Cockpit</button><button class="tab" data-tab="screens" data-mod="screens">Screens</button><button class="tab" data-tab="inst" data-mod="instruments">Instruments</button><button class="tab" data-tab="layout" data-mod="screens|instruments">Layout</button><button class="tab" data-tab="check">Troubleshoot</button><button class="tab" data-tab="inputs">Inputs</button></nav>
   <label class="label" for="key">Key file</label>
   <select id="key"></select>
   <button class="primary" id="run">Run checks again</button>
@@ -276,6 +294,24 @@ table.ht td.d{color:var(--warn)}table.ht td.same{color:var(--ok)}
       <div class="kv" id="ierr"></div>
     </div>
   </section>
+</main>
+<main id="tab-layout" hidden>
+  <div class="smain">
+    <div id="lmsg"></div>
+    <div class="row"><span class="kv" id="linfo"></span><span class="grow"></span><span class="lleg"><span><span class="sw" style="background:#9fb3c6"></span> instrument</span><span><span class="sw" style="background:#3ddc97"></span> BMS Glass</span><span><span class="sw" style="background:#f2b04a"></span> RTT display</span></span></div>
+    <div id="lstage"><div id="ldesk"></div></div>
+    <div class="kv">Every window of this PC on its monitor, to scale (Windows desktop pixels: the main monitor starts at 0,0). Drag a window to move it, drag a corner to resize it (Shift keeps its shape). It snaps to the edges of the monitors and of the other windows (hold Alt to switch snapping off). Click it, then the arrow keys move it by 1 px (Shift: 10 px). Drag a window that is off onto a monitor to place it.</div>
+  </div>
+  <aside class="sside">
+    <div class="row"><button class="primary" id="lapply">Apply</button><button class="small" id="lrevert" title="Drop the moves that are not applied">Revert</button><span class="kv" id="lcount"></span></div>
+    <div class="kv">Apply saves the instrument and BMS Glass windows (settings of this PC) and, if RTT displays moved, shows the change to RTTClient.ini first: nothing is written to BMS before you confirm it.</div>
+    <div id="lwarn" style="display:flex;flex-direction:column;gap:6px"></div>
+    <div id="lsel"></div>
+    <div class="label">Windows that are off</div>
+    <div class="kv">Drag one onto a monitor (or click it) to place it and turn it on.</div>
+    <div id="loff" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div id="ldiff" style="display:flex;flex-direction:column;gap:8px"></div>
+  </aside>
 </main>
 <main id="tab-screens" hidden>
   <div class="smain">
@@ -544,10 +580,13 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   $('tab-cockpit').hidden = t.dataset.tab !== 'cockpit';
   $('tab-screens').hidden = t.dataset.tab !== 'screens';
   $('tab-inst').hidden = t.dataset.tab !== 'inst';
+  $('tab-layout').hidden = t.dataset.tab !== 'layout';
   if (t.dataset.tab === 'cockpit') loadCockpit();
   if (t.dataset.tab === 'screens') { if (sc) drawDesk(); else loadScreens(); }
   if (t.dataset.tab === 'inputs') loadInputs();
   if (t.dataset.tab === 'inst') loadInst();
+  if (t.dataset.tab === 'layout') { if (lay && layDirtyCount()) drawLayout(); else loadLayout(); }
+  layTick();
 });
 // ---------- Home: modules ----------
 const MODULES = [
@@ -567,7 +606,7 @@ async function loadModules() {
 }
 function applyModules(list) {
   const on = new Set(list || []);
-  document.querySelectorAll('[data-mod]').forEach(e => e.classList.toggle('modoff', !on.has(e.dataset.mod)));
+  document.querySelectorAll('[data-mod]').forEach(e => e.classList.toggle('modoff', !e.dataset.mod.split('|').some(m => on.has(m))));
 }
 function showHome(pre) {
   modPick = new Set(pre || mods || []);
@@ -682,6 +721,319 @@ document.querySelectorAll('.istep').forEach(b => b.onclick = e => {
   i.value = v; instKeepRatio(id);
   clearTimeout(instApplyT); instApplyT = setTimeout(() => $('iapply').click(), 250);
 });
+// ---------- Layout ----------
+// Every window of this PC on the monitors: instruments and BMS Glass (settings
+// of Glass Forge, saved by Apply) and RTT displays (RTTClient.ini, through the
+// Screens preview / apply: nothing is written before the diff is confirmed).
+const LC = {inst: '#9fb3c6', glass: '#3ddc97', rtt: '#f2b04a'};
+let lay = null, laySel = null, layView = null, layDrag = null, layGhost = null, layTimerId = null;
+const lkey = w => w.kind + ':' + w.id;
+const lget = k => lay && lay.wins.find(w => lkey(w) === k);
+const layGeom = w => w.x !== w.o.x || w.y !== w.o.y || w.w !== w.o.w || w.h !== w.o.h;
+const layDirty = w => w.on !== w.o.on || (w.on && layGeom(w));
+const layDirtyCount = () => lay ? lay.wins.filter(layDirty).length : 0;
+const layMin = w => w.kind === 'rtt' ? 16 : 64, layMax = w => w.kind === 'rtt' ? 16384 : 3000;
+async function loadLayout() {
+  const j = await (await fetch('/api/layoutwins')).json();
+  lay = j; lay.monitors = j.monitors || [];
+  lay.wins = (j.windows || []).map(w => ({...w, o: {on: w.on, x: w.x, y: w.y, w: w.w, h: w.h}}));
+  if (laySel && !lget(laySel)) laySel = null;
+  $('ldiff').innerHTML = '';
+  drawLayout();
+}
+function layBox() {
+  const rs = lay.monitors.map(m => [m.x, m.y, m.w, m.h]).concat(lay.wins.filter(w => w.on).map(w => [w.x, w.y, w.w, w.h]));
+  if (!rs.length) return [0, 0, 1920, 1080];
+  const x0 = Math.min(...rs.map(r => r[0])), y0 = Math.min(...rs.map(r => r[1]));
+  const x1 = Math.max(...rs.map(r => r[0] + r[2])), y1 = Math.max(...rs.map(r => r[1] + r[3]));
+  const m = Math.max(x1 - x0, y1 - y0) * 0.02;
+  return [x0 - m, y0 - m, x1 - x0 + 2 * m, y1 - y0 + 2 * m];
+}
+const layPos = r => 'left:' + ((r.x - layView.box[0]) * layView.s) + 'px;top:' + ((r.y - layView.box[1]) * layView.s) + 'px;width:' + (r.w * layView.s) + 'px;height:' + (r.h * layView.s) + 'px';
+function layImg(w) {
+  const dpr = window.devicePixelRatio || 1, ratio = w.h / w.w;
+  let iw = Math.min(800, Math.max(32, Math.round(w.w * layView.s * dpr))), ih = Math.round(iw * ratio);
+  if (ih > 800) { ih = 800; iw = Math.min(800, Math.max(32, Math.round(800 / ratio))); }
+  ih = Math.max(32, ih);
+  return '/api/inst.png?id=' + encodeURIComponent(w.id) + '&w=' + iw + '&h=' + ih;
+}
+function layLabel(el) {
+  const w = lget(el.dataset.k);
+  el.querySelector('.xy').textContent = w.x + ',' + w.y + '  ' + w.w + '×' + w.h;
+  el.title = w.name + ': ' + w.x + ',' + w.y + ' ' + w.w + '×' + w.h;
+}
+function layMonOf(w) { // the monitor under the window's centre, else the nearest one
+  const cx = w.x + w.w / 2, cy = w.y + w.h / 2;
+  let best = -1, bd = Infinity;
+  lay.monitors.forEach((m, i) => {
+    const dx = Math.max(m.x - cx, 0, cx - (m.x + m.w)), dy = Math.max(m.y - cy, 0, cy - (m.y + m.h)), d = dx * dx + dy * dy;
+    if (d < bd) { bd = d; best = i; }
+  });
+  return best;
+}
+function layCover(a, b) { return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h; }
+function layWarnings() {
+  const on = lay.wins.filter(w => w.on), bad = new Set(), msgs = [];
+  for (let i = 0; i < on.length; i++) for (let j = i + 1; j < on.length; j++) {
+    if (layCover(on[i], on[j])) { bad.add(lkey(on[i])); bad.add(lkey(on[j])); msgs.push(on[i].name + ' overlaps ' + on[j].name); }
+  }
+  const out = lay.monitors.length ? on.filter(w => { const m = lay.monitors.find(m => w.x + w.w / 2 >= m.x && w.x + w.w / 2 < m.x + m.w && w.y + w.h / 2 >= m.y && w.y + w.h / 2 < m.y + m.h); return !m; }) : [];
+  document.querySelectorAll('#ldesk .lw').forEach(e => e.classList.toggle('ov', bad.has(e.dataset.k)));
+  let h = '';
+  if (msgs.length) h += '<div class="msg" style="border-color:#ff6b6b">Overlap: ' + esc(msgs.slice(0, 6).join(' · ')) + (msgs.length > 6 ? ' · …' : '') + '</div>';
+  if (out.length) h += '<div class="msg">Outside every monitor: ' + esc(out.map(w => w.name).join(', ')) + '</div>';
+  $('lwarn').innerHTML = h;
+  const n = layDirtyCount();
+  $('lcount').textContent = n ? n + ' change' + (n > 1 ? 's' : '') + ' not applied' : 'Nothing to apply';
+  $('lapply').disabled = !n; $('lrevert').disabled = !n;
+}
+function drawLayout() {
+  if (!lay || $('tab-layout').hidden) return;
+  const st = $('ldesk'), box = layBox();
+  const focused = document.activeElement && document.activeElement.classList.contains('lw');
+  const avail = $('lstage').clientWidth, maxH = Math.max(300, window.innerHeight - 250);
+  const s = Math.min(avail / box[2], maxH / box[3]);
+  layView = {box, s};
+  st.style.width = Math.round(box[2] * s) + 'px'; st.style.height = Math.round(box[3] * s) + 'px';
+  let h = lay.monitors.map((m, i) => '<div class="lmon' + (m.primary ? ' prim' : '') + '" style="' + layPos(m) + '">' + (i + 1) + ' · ' + esc(m.name) + ' · ' + m.w + '×' + m.h + (m.primary ? ' · primary' : '') + '<i>' + m.x + ',' + m.y + ' → ' + (m.x + m.w) + ',' + (m.y + m.h) + '</i></div>').join('');
+  const on = lay.wins.filter(w => w.on).sort((a, b) => b.w * b.h - a.w * a.h); // small windows on top of big ones
+  h += on.map((w, i) => '<div class="lw ' + w.kind + '" tabindex="0" data-k="' + lkey(w) + '" style="' + layPos(w) + ';--c:' + LC[w.kind] + ';z-index:' + (lkey(w) === laySel ? 800 : i + 2) + '" data-z="' + (i + 2) + '">' +
+    (w.kind === 'inst' ? '<img alt="" src="' + layImg(w) + '&t=' + Date.now() + '">' : '') + '<span class="nm">' + esc(w.name) + '</span><span class="xy"></span>' +
+    ['nw', 'ne', 'sw', 'se'].map(k => '<i class="hd ' + k + '" data-h="' + k + '" style="--c:' + LC[w.kind] + '"></i>').join('') + '</div>').join('');
+  st.innerHTML = h;
+  st.querySelectorAll('.lw').forEach(el => {
+    layLabel(el);
+    el.onpointerdown = layDown; el.onkeydown = layKey;
+    el.onfocus = () => laySelect(el.dataset.k);
+    if (el.dataset.k === laySel) el.classList.add('sel');
+    if (focused && el.dataset.k === laySel) el.focus({preventScroll: true});
+  });
+  st.onpointerdown = ev => { if (ev.target === st || ev.target.classList.contains('lmon')) laySelect(null); };
+  const parts = [];
+  if (lay.monitorSource === 'env') parts.push('Monitors from GLASSFORGE_MONITORS (test).');
+  else if (lay.monitorSource === 'helios') parts.push('Monitors from the Helios profile: Windows monitors cannot be read here.');
+  $('lmsg').innerHTML = (parts.map(p => '<div class="msg">' + esc(p) + '</div>').join('')) + (!lay.monitors.length ? '<div class="msg">No monitor found (' + esc(lay.monitorError || 'not on Windows') + ').</div>' : '') +
+    (lay.rttError && (lay.modules || {}).screens ? '<div class="msg">RTT displays: ' + esc(lay.rttError) + '</div>' : '');
+  $('linfo').innerHTML = lay.monitors.length + ' monitor' + (lay.monitors.length === 1 ? '' : 's') + ' · ' + lay.wins.filter(w => w.on).length + ' window(s) on' + (lay.rttPath ? ' · RTT: <span class="path">' + esc(lay.rttPath) + '</span>' : '');
+  drawLayoutSide();
+  layWarnings();
+}
+function drawLayoutSide() {
+  const off = lay.wins.filter(w => !w.on);
+  const groups = [['inst', 'Instruments'], ['glass', 'BMS Glass'], ['rtt', 'RTT displays']];
+  $('loff').innerHTML = groups.map(([k, label]) => {
+    const l = off.filter(w => w.kind === k);
+    return l.length ? '<div class="kv">' + label + '</div><div class="loff">' + l.map(w => '<div class="loffi" data-k="' + lkey(w) + '" title="Drag onto a monitor, or click to place it on the main monitor"><span class="sw" style="background:' + LC[k] + '"></span>' + esc(w.name) + '</div>').join('') + '</div>' : '';
+  }).join('') || '<div class="kv">Every window is on.</div>';
+  $('loff').querySelectorAll('.loffi').forEach(e => e.onpointerdown = layOffDown);
+  drawLaySel();
+}
+function drawLaySel() {
+  const w = laySel && lget(laySel);
+  if (!w) { $('lsel').innerHTML = '<div class="kv">Click a window to see its numbers.</div>'; return; }
+  $('lsel').innerHTML = '<div class="sd sel"><div class="row"><span class="sw" style="background:' + LC[w.kind] + '"></span><b>' + esc(w.name) + '</b><span class="grow"></span><label class="tog"><input type="checkbox" id="lon"' + (w.on ? ' checked' : '') + '> Show</label></div>' +
+    '<div class="xywh">' + ['x', 'y', 'w', 'h'].map(k => '<label>' + k.toUpperCase() + '<input type="number" step="1" data-k="' + k + '" value="' + w[k] + '"' + (w.on ? '' : ' disabled') + '></label>').join('') + '</div>' +
+    '<div class="fit"><button class="small" id="lfill"' + (w.on && lay.monitors.length ? '' : ' disabled') + '>Fill monitor</button><button class="small" id="lcentre"' + (w.on && lay.monitors.length ? '' : ' disabled') + '>Centre</button><span class="grow"></span><span class="where" id="lwhere"></span></div></div>';
+  $('lon').onchange = e => {
+    if (e.target.checked) layPlace(w, null);
+    else { w.on = false; if (!w.o.on) Object.assign(w, {x: w.o.x, y: w.o.y, w: w.o.w, h: w.o.h}); $('ldiff').innerHTML = ''; drawLayout(); }
+  };
+  $('lsel').querySelectorAll('input[type=number]').forEach(i => {
+    i.oninput = () => {
+      const v = parseInt(i.value, 10); if (isNaN(v)) return;
+      w[i.dataset.k] = (i.dataset.k === 'w' || i.dataset.k === 'h') ? Math.min(layMax(w), Math.max(layMin(w), v)) : v;
+      layUpdate(w, true);
+    };
+    i.onchange = () => drawLayout();
+  });
+  $('lfill').onclick = () => { const m = lay.monitors[layMonOf(w)]; if (!m) return; Object.assign(w, {x: m.x, y: m.y, w: Math.min(m.w, layMax(w)), h: Math.min(m.h, layMax(w))}); $('ldiff').innerHTML = ''; drawLayout(); };
+  $('lcentre').onclick = () => { const m = lay.monitors[layMonOf(w)]; if (!m) return; w.x = Math.round(m.x + (m.w - w.w) / 2); w.y = Math.round(m.y + (m.h - w.h) / 2); $('ldiff').innerHTML = ''; drawLayout(); };
+  layWhere(w);
+}
+function layWhere(w) {
+  const e = $('lwhere'); if (!e || !w.on) return;
+  const cx = w.x + w.w / 2, cy = w.y + w.h / 2, i = lay.monitors.findIndex(m => cx >= m.x && cx < m.x + m.w && cy >= m.y && cy < m.y + m.h);
+  e.textContent = i >= 0 ? 'on monitor ' + (i + 1) : 'outside the monitors';
+}
+function laySelect(k) {
+  laySel = k;
+  document.querySelectorAll('#ldesk .lw').forEach(e => { const on = e.dataset.k === k; e.classList.toggle('sel', on); e.style.zIndex = on ? 800 : e.dataset.z; });
+  drawLaySel();
+}
+// layUpdate shows the numbers of w without redrawing (a drag keeps its pointer)
+function layUpdate(w, fromInput) {
+  const el = document.querySelector('#ldesk .lw[data-k="' + lkey(w) + '"]');
+  if (el) { el.style.cssText = layPos(w) + ';--c:' + LC[w.kind] + ';z-index:' + el.style.zIndex; layLabel(el); }
+  const box = $('lsel');
+  if (!fromInput) box.querySelectorAll('input[type=number]').forEach(i => { if (i !== document.activeElement) i.value = w[i.dataset.k]; });
+  layWhere(w);
+  $('ldiff').innerHTML = '';
+  layWarnings();
+}
+function layCands(skip) {
+  const xs = [], ys = [];
+  lay.monitors.forEach(m => { xs.push(m.x, m.x + m.w); ys.push(m.y, m.y + m.h); });
+  lay.wins.forEach(w => { if (w.on && lkey(w) !== skip) { xs.push(w.x, w.x + w.w); ys.push(w.y, w.y + w.h); } });
+  return {xs, ys};
+}
+// snapTo: the candidate line nearest to one of the edges, within thr (desktop px); null if none
+function snapTo(edges, lines, thr) {
+  let best = null;
+  edges.forEach(e => lines.forEach(l => { const d = l - e; if (Math.abs(d) <= thr && (best === null || Math.abs(d) < Math.abs(best.d))) best = {d, line: l}; }));
+  return best;
+}
+function layGuides(gx, gy) {
+  const st = $('ldesk');
+  [['x', gx], ['y', gy]].forEach(([a, v]) => {
+    let g = st.querySelector('.lguide.' + a);
+    if (v === null || v === undefined) { if (g) g.remove(); return; }
+    if (!g) { g = document.createElement('div'); g.className = 'lguide ' + a; st.appendChild(g); }
+    if (a === 'x') g.style.cssText = 'left:' + ((v - layView.box[0]) * layView.s) + 'px;top:0;width:1px;height:100%';
+    else g.style.cssText = 'top:' + ((v - layView.box[1]) * layView.s) + 'px;left:0;height:1px;width:100%';
+  });
+}
+function layDown(ev) {
+  const el = ev.currentTarget, w = lget(el.dataset.k);
+  laySelect(lkey(w)); el.focus({preventScroll: true});
+  layDrag = {el, w, h: ev.target.dataset.h || '', sx: ev.clientX, sy: ev.clientY, o: {x: w.x, y: w.y, w: w.w, h: w.h}, c: layCands(lkey(w))};
+  el.setPointerCapture(ev.pointerId);
+  el.onpointermove = layMove; el.onpointerup = el.onpointercancel = layUp;
+  ev.preventDefault();
+}
+function layMove(ev) {
+  if (!layDrag) return;
+  const {w, o, h, c} = layDrag, s = layView.s, thr = ev.altKey ? -1 : 8 / s;
+  const dx = Math.round((ev.clientX - layDrag.sx) / s), dy = Math.round((ev.clientY - layDrag.sy) / s);
+  let gx = null, gy = null;
+  if (!h) {
+    let x = o.x + dx, y = o.y + dy;
+    const sx = snapTo([x, x + w.w], c.xs, thr), sy = snapTo([y, y + w.h], c.ys, thr);
+    if (sx) { x += sx.d; gx = sx.line; }
+    if (sy) { y += sy.d; gy = sy.line; }
+    w.x = x; w.y = y;
+  } else {
+    let L = o.x, T = o.y, R = o.x + o.w, B = o.y + o.h;
+    if (h.includes('w')) L += dx; else R += dx;
+    if (h.includes('n')) T += dy; else B += dy;
+    const sx = snapTo([h.includes('w') ? L : R], c.xs, thr), sy = snapTo([h.includes('n') ? T : B], c.ys, thr);
+    if (sx) { if (h.includes('w')) L += sx.d; else R += sx.d; gx = sx.line; }
+    if (sy) { if (h.includes('n')) T += sy.d; else B += sy.d; gy = sy.line; }
+    let nw = Math.min(layMax(w), Math.max(layMin(w), R - L)), nh = Math.min(layMax(w), Math.max(layMin(w), B - T));
+    if (ev.shiftKey && o.w > 0 && o.h > 0) { // keep the shape: the width leads
+      nh = Math.min(layMax(w), Math.max(layMin(w), Math.round(nw * o.h / o.w)));
+      nw = Math.round(nh * o.w / o.h);
+      gy = null;
+    }
+    w.w = nw; w.h = nh;
+    w.x = h.includes('w') ? o.x + o.w - nw : o.x;
+    w.y = h.includes('n') ? o.y + o.h - nh : o.y;
+  }
+  layGuides(gx, gy);
+  layUpdate(w);
+}
+function layUp() {
+  if (!layDrag) return;
+  layDrag.el.onpointermove = null; layDrag = null;
+  layGuides(null, null);
+  drawLayout(); // the drawing grows if the window left the monitors
+}
+function layKey(ev) {
+  const w = lget(ev.currentTarget.dataset.k);
+  if ((ev.key === 'Delete' || ev.key === 'Backspace') && w) { ev.preventDefault(); w.on = false; if (!w.o.on) Object.assign(w, {x: w.o.x, y: w.o.y, w: w.o.w, h: w.o.h}); laySel = lkey(w); $('ldiff').innerHTML = ''; drawLayout(); return; }
+  const k = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[ev.key];
+  if (!k || !w) return;
+  ev.preventDefault();
+  const n = ev.shiftKey ? 10 : 1;
+  w.x += k[0] * n; w.y += k[1] * n;
+  layUpdate(w);
+}
+// place w (off) on the monitor under (px,py) desktop pixels, centred on it; null = main monitor
+function layPlace(w, pt) {
+  if (w.w < layMin(w) || w.h < layMin(w)) { w.w = w.h = w.kind === 'rtt' ? 512 : 400; }
+  let m = null;
+  if (pt) m = lay.monitors.find(m => pt.x >= m.x && pt.x < m.x + m.w && pt.y >= m.y && pt.y < m.y + m.h);
+  if (!m) m = lay.monitors.find(m => m.primary) || lay.monitors[0];
+  if (m && (w.w > m.w || w.h > m.h)) { const f = Math.min(m.w / w.w, m.h / w.h); w.w = Math.max(layMin(w), Math.floor(w.w * f)); w.h = Math.max(layMin(w), Math.floor(w.h * f)); }
+  let x = pt ? Math.round(pt.x - w.w / 2) : m ? Math.round(m.x + (m.w - w.w) / 2) : 0, y = pt ? Math.round(pt.y - w.h / 2) : m ? Math.round(m.y + (m.h - w.h) / 2) : 0;
+  const c = layCands(lkey(w)), thr = 8 / (layView ? layView.s : 0.1);
+  const sx = snapTo([x, x + w.w], c.xs, thr), sy = snapTo([y, y + w.h], c.ys, thr);
+  if (sx) x += sx.d;
+  if (sy) y += sy.d;
+  if (m) { x = Math.min(Math.max(x, m.x), m.x + m.w - w.w); y = Math.min(Math.max(y, m.y), m.y + m.h - w.h); }
+  Object.assign(w, {on: true, x, y});
+  laySel = lkey(w);
+  $('ldiff').innerHTML = '';
+  drawLayout();
+  const el = document.querySelector('#ldesk .lw[data-k="' + lkey(w) + '"]'); if (el) el.focus({preventScroll: true});
+}
+function layOffDown(ev) {
+  const chip = ev.currentTarget, w = lget(chip.dataset.k);
+  if (!w || ev.button) return;
+  const sx = ev.clientX, sy = ev.clientY; let moved = false;
+  chip.setPointerCapture(ev.pointerId);
+  chip.onpointermove = e => {
+    if (!moved && Math.hypot(e.clientX - sx, e.clientY - sy) < 5) return;
+    if (!moved) { moved = true; layGhost = document.createElement('div'); layGhost.className = 'lghost'; layGhost.style.setProperty('--c', LC[w.kind]); layGhost.textContent = w.name; document.body.appendChild(layGhost); }
+    layGhost.style.left = (e.clientX + 8) + 'px'; layGhost.style.top = (e.clientY + 8) + 'px';
+  };
+  chip.onpointerup = chip.onpointercancel = e => {
+    chip.onpointermove = chip.onpointerup = chip.onpointercancel = null;
+    if (layGhost) { layGhost.remove(); layGhost = null; }
+    if (!moved) { layPlace(w, null); return; }
+    const r = $('ldesk').getBoundingClientRect();
+    if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)
+      layPlace(w, {x: Math.round(layView.box[0] + (e.clientX - r.left) / layView.s), y: Math.round(layView.box[1] + (e.clientY - r.top) / layView.s)});
+  };
+  ev.preventDefault();
+}
+$('lrevert').onclick = () => loadLayout();
+$('lapply').onclick = async () => {
+  if (!lay) return;
+  const ch = lay.wins.filter(layDirty), done = [], bad = [];
+  $('ldiff').innerHTML = '';
+  for (const w of ch.filter(w => w.kind !== 'rtt')) {
+    const r = w.kind === 'glass' ?
+      await post('/api/glass', {on: w.on, url: w.url, zoom: w.zoom, x: w.x, y: w.y, w: w.w, h: w.h, bright: w.bright || 1}) :
+      await post('/api/instruments', {id: w.id, win: {on: w.on, x: w.x, y: w.y, w: w.w, h: w.h, bright: w.bright || 1}});
+    if (r.ok) { w.o = {on: w.on, x: w.x, y: w.y, w: w.w, h: w.h}; done.push(w.name); }
+    else bad.push(w.name + ': ' + await apiErr(r));
+  }
+  let h = '';
+  if (done.length) h += '<div class="msg">Saved in the settings of this PC: ' + esc(done.join(', ')) + '.</div>';
+  if (bad.length) h += '<div class="msg" style="border-color:#ff6b6b">Not saved: ' + esc(bad.join(' · ')) + '</div>';
+  $('ldiff').innerHTML = h;
+  drawLayout();
+  if (ch.some(w => w.kind === 'rtt')) await layRttPreview(h);
+};
+const layRttBody = () => ({displays: lay.wins.filter(w => w.kind === 'rtt').map(w => ({name: w.id, use: w.on, x: w.x, y: w.y, w: w.w, h: w.h, onTop: !!w.onTop}))});
+async function layRttPreview(before) {
+  const r = await post('/api/screens/preview', layRttBody());
+  if (!r.ok) { $('ldiff').innerHTML = before + '<div class="msg">' + esc(await apiErr(r)) + '</div>'; return; }
+  const p = await r.json();
+  const files = [p.rtt].concat(p.cfg ? [p.cfg] : []).filter(f => f.changed);
+  let h = before + '<div class="label">RTT displays: change to make</div>' + fileDiff(p.rtt, 'RTTClient.ini') + (p.cfg ? fileDiff(p.cfg, 'Falcon BMS User.cfg') : '');
+  h += files.length ? '<button class="primary" id="lrapply">Apply: write ' + files.map(f => esc(f.path.split(/[\\/]/).pop())).join(' and ') + '</button><div class="kv">Each file is copied first: Settings › Files changed by Glass Forge puts it back. Start RTTClient again to see the new layout.</div>' : '<div class="kv">Nothing to write: the files already say this.</div>';
+  $('ldiff').innerHTML = h;
+  if ($('lrapply')) $('lrapply').onclick = async () => {
+    const r = await post('/api/screens/apply', layRttBody());
+    if (!r.ok) { $('ldiff').innerHTML = before + '<div class="msg">' + esc(await apiErr(r)) + '</div>'; return; }
+    const j = await r.json();
+    scStale();
+    await loadLayout();
+    $('ldiff').innerHTML = before + '<div class="msg">Written: ' + j.written.map(esc).join(', ') + '. Start RTTClient (or BMS) again to see the new layout. To go back: Settings › Files changed by Glass Forge.</div>';
+  };
+}
+function layTick() { // live thumbnails of the instruments while the tab is shown
+  clearInterval(layTimerId); layTimerId = null;
+  if ($('tab-layout').hidden) return;
+  layTimerId = setInterval(() => {
+    if ($('tab-layout').hidden) { clearInterval(layTimerId); layTimerId = null; return; }
+    if (layDrag || !lay) return;
+    document.querySelectorAll('#ldesk .lw.inst img').forEach(im => { const w = lget(im.parentNode.dataset.k); if (w) im.src = layImg(w) + '&t=' + Date.now(); });
+  }, 500);
+}
+let layResizeT = null;
+window.addEventListener('resize', () => { clearTimeout(layResizeT); layResizeT = setTimeout(drawLayout, 150); });
 // ---------- Cockpit ----------
 let ck = null, ckView = 'full', ckPanel = null, ckSel = null, lstate = null, ckLayout = null;
 const statusRank = {partial: 0, toggle: 0, none: 1, unknown: 2, mapped: 3, learned: 4};
