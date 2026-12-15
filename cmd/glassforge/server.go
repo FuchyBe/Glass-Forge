@@ -90,6 +90,7 @@ type server struct {
 	lan        lanState
 	notified   string // version already announced near the clock
 	glass      glassState
+	outs       outputs // LED outputs (module "outputs")
 }
 
 func newServer(data, manifest string) *server {
@@ -196,6 +197,12 @@ func (s *server) routes() http.Handler {
 	h("/api/modules", s.apiModules)
 	h("/api/show", s.apiShow)
 	h("/api/instruments", s.apiInstruments)
+	h("/api/outputs", s.apiOutputs)
+	h("/api/outputs/scan", s.apiOutputsScan)
+	h("/api/outputs/apply", s.apiOutputsApply)
+	h("/api/outputs/test", s.apiOutputsTest)
+	h("/api/outputs/flash", s.apiOutputsFlash)
+	h("/api/outputs/newid", s.apiOutputsNewID)
 	h("/api/layoutwins", s.apiLayoutWins)
 	h("/api/rwr.png", s.apiInstPNG)
 	h("/api/inst.png", s.apiInstPNG)
