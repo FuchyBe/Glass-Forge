@@ -112,11 +112,19 @@ func simFlight(sec float64) Flight {
 	step := int(math.Mod(sec, 60) * float64(len(lightTable)) / 60)
 	for i, l := range lightTable {
 		switch l.name {
-		case "FuelLow", "NoseGearDown", "LeftGearDown", "RightGearDown", "GearHandle", "EPUOn", "OnGround":
+		case "FuelLow", "NoseGearDown", "LeftGearDown", "RightGearDown", "GearHandle", "EPUOn", "OnGround",
+			"AOAAbove", "AOAOn", "AOABelow", "RefuelRDY", "RefuelAR", "RefuelDSC":
 			continue
 		}
 		f.Lights[l.name] = ((step-i)%len(lightTable)+len(lightTable))%len(lightTable) < 3
 	}
+	// AOA indexer: 3 s high, on speed, low, off; AR/NWS indexer: a refuelling
+	// sequence (ready, in contact, disconnect) every 12 s
+	m4 := int(math.Mod(sec, 12)) / 3
+	f.Lights["AOAAbove"], f.Lights["AOAOn"], f.Lights["AOABelow"] = m4 == 0, m4 == 1, m4 == 2
+	f.Lights["RefuelRDY"] = m4 == 0
+	f.Lights["RefuelAR"] = m4 == 1
+	f.Lights["RefuelDSC"] = m4 == 2
 	f.Lights["FuelLow"] = left < 2500
 	f.Lights["EPUOn"] = f.EPUFuel < 90
 	// gear: down at the start and at the end of the minute, in transit

@@ -28,6 +28,7 @@ const (
 // FlightData2 ("FalconSharedMemoryArea2") offsets, bytes.
 const (
 	fd2PowerBits   = 36
+	fd2BlinkBits   = 40 // uint32, BlinkBits enum
 	fd2VersionNum2 = 76 // int32
 	fd2ReadSize    = 4096
 )

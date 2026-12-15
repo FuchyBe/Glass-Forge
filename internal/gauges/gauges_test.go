@@ -38,7 +38,8 @@ func lit(img *image.RGBA) int {
 
 func TestKinds(t *testing.T) {
 	want := []string{"adi", "hsi", "asi", "alt", "vvi", "aoa", "rpm", "ftit", "noz", "oil", "fuelqty", "fuelflow",
-		"sai", "epu", "hyd", "clock", "compass", "caution", "warn", "gear"}
+		"sai", "epu", "hyd", "clock", "compass", "caution", "warn", "gear",
+		"aoaidx", "arnws"}
 	ks := Kinds()
 	if len(ks) != len(want) {
 		t.Fatalf("%d kinds", len(ks))
@@ -76,7 +77,9 @@ func TestDrawNoPanic(t *testing.T) {
 				img := image.NewRGBA(r)
 				Draw(img, id, f, time.Unix(5, 0), Options{})
 				Draw(img, id, f, time.Unix(5, 0), Options{Brightness: 0.4})
-				if id != "nope" && r.Dx() >= 64 && r.Dy() >= 64 && lit(img) == 0 {
+				// the indexers are dark outlines without a lamp: too dim at 40 %
+				// brightness for lit(); TestIndexersDrawn covers them
+				if id != "nope" && id != "aoaidx" && id != "arnws" && r.Dx() >= 64 && r.Dy() >= 64 && lit(img) == 0 {
 					t.Errorf("%s/%s %v: nothing drawn", id, name, r)
 				}
 			}
@@ -455,7 +458,7 @@ func TestF16KindsDrawAtAllSizes(t *testing.T) {
 	rects := []image.Rectangle{image.Rect(0, 0, 64, 64), image.Rect(0, 0, 200, 200), image.Rect(0, 0, 400, 400), image.Rect(0, 0, 300, 200)}
 	off := sampleFlight()
 	off.Power = false
-	for _, id := range []string{"sai", "epu", "hyd", "clock", "compass", "caution", "warn", "gear"} {
+	for _, id := range []string{"sai", "epu", "hyd", "clock", "compass", "caution", "warn", "gear", "aoaidx", "arnws"} {
 		for _, f := range []bmsdata.Flight{sampleFlight(), off, {}} {
 			for _, r := range rects {
 				img := image.NewRGBA(r)
@@ -517,7 +520,7 @@ func TestCautionAmberWhereLit(t *testing.T) {
 // bmsdataHasLight reports whether decodeFlight names the light key.
 func bmsdataHasLight(key string) bool {
 	for _, n := range bmsdata.LightNames() {
-		if n == key {
+		if n.Name == key {
 			return true
 		}
 	}
@@ -674,5 +677,139 @@ func TestEPUNeedle(t *testing.T) {
 	}
 	if n := countIn(full("epu", bmsdata.Flight{Power: true}), image.Rect(300, 750, 700, 870), colGreen); n != 0 {
 		t.Error("EPU RUN lamp lit")
+	}
+}
+
+// ------------------------------------------------------------ indexers
+
+func lampsFlight(keys ...string) bmsdata.Flight {
+	f := bmsdata.Flight{Power: true, Lights: map[string]bool{}}
+	for _, k := range keys {
+		f.Lights[k] = true
+	}
+	return f
+}
+
+func TestAOAIndexer(t *testing.T) {
+	all := image.Rect(0, 0, 1000, 1000)
+	top := image.Rect(300, 100, 700, 400)
+	mid := image.Rect(300, 360, 700, 640)
+	bot := image.Rect(300, 600, 700, 900)
+	// off: only dark outlines, no coloured pixel
+	img := full("aoaidx", lampsFlight())
+	for _, c := range []rgb{colGreen, colAmber, colRed} {
+		if n := countIn(img, all, c); n != 0 {
+			t.Errorf("unlit: %d pixels of %v", n, c)
+		}
+	}
+	if countIn(img, all, colDimBox) < 1000 {
+		t.Error("unlit outline invisible")
+	}
+	// each lamp alone: its colour, in its place, and nothing else
+	for _, c := range []struct {
+		key       string
+		r         image.Rectangle
+		col       rgb
+		other     []rgb
+		minPixels int
+	}{
+		{"AOAAbove", top, colGreen, []rgb{colAmber, colRed}, 8000},
+		{"AOAOn", mid, colAmber, []rgb{colGreen, colRed}, 8000},
+		{"AOABelow", bot, colRed, []rgb{colGreen, colAmber}, 8000},
+	} {
+		img := full("aoaidx", lampsFlight(c.key))
+		if n := countIn(img, c.r, c.col); n < c.minPixels {
+			t.Errorf("%s: %d pixels of its colour in its place", c.key, n)
+		}
+		if n := countIn(img, all, c.col) - countIn(img, c.r, c.col); n != 0 {
+			t.Errorf("%s: %d pixels of its colour elsewhere", c.key, n)
+		}
+		for _, o := range c.other {
+			if n := countIn(img, all, o); n != 0 {
+				t.Errorf("%s: %d pixels of %v", c.key, n, o)
+			}
+		}
+	}
+	// the chevrons point the right way: the green one is wider at the top
+	// (a V), the red one wider at the bottom (a caret)
+	// span: the horizontal extent of the colour on row y (0 = none)
+	span := func(img *image.RGBA, col rgb, y int) int {
+		lo, hi := -1, -1
+		for x := 0; x < 1000; x++ {
+			if near(img.RGBAAt(x, y), col) {
+				if lo < 0 {
+					lo = x
+				}
+				hi = x
+			}
+		}
+		return hi - lo + 1
+	}
+	g := full("aoaidx", lampsFlight("AOAAbove"))
+	if a, b := span(g, colGreen, 120), span(g, colGreen, 320); a < 200 || b > 60 {
+		t.Errorf("above is not a V: span %d at the top, %d near the tip", a, b)
+	}
+	r := full("aoaidx", lampsFlight("AOABelow"))
+	if a, b := span(r, colRed, 880), span(r, colRed, 680); a < 200 || b > 60 {
+		t.Errorf("below is not a caret: span %d at the bottom, %d near the tip", a, b)
+	}
+	// the donut has a hole
+	d := full("aoaidx", lampsFlight("AOAOn"))
+	if near(d.RGBAAt(500, 500), colAmber) || !near(d.RGBAAt(500, 500-95), colAmber) {
+		t.Error("on speed is not a donut")
+	}
+	// no power: dark
+	f := lampsFlight("AOAAbove", "AOAOn", "AOABelow")
+	f.Power = false
+	if n := countIn(full("aoaidx", f), all, colAmber); n != 0 {
+		t.Errorf("%d amber pixels without power", n)
+	}
+}
+
+func TestARNWSIndexer(t *testing.T) {
+	all := image.Rect(0, 0, 1000, 1000)
+	img := full("arnws", lampsFlight())
+	for _, c := range []rgb{colGreen, colAmber, colRed} {
+		if n := countIn(img, all, c); n != 0 {
+			t.Errorf("unlit: %d pixels of %v", n, c)
+		}
+	}
+	for i, l := range arnwsLamps {
+		img := full("arnws", lampsFlight(l.key))
+		x0, y0, x1, y1 := arnwsRect(i)
+		r := cellRect(x0, y0, x1, y1)
+		if n := countIn(img, r, l.col); n < r.Dx()*r.Dy()/2 {
+			t.Errorf("%s lit: %d pixels of its colour", l.key, n)
+		}
+		if n := countIn(img, all, l.col); n > (r.Dx()+16)*(r.Dy()+16) {
+			t.Errorf("%s: colour outside its cell (%d)", l.key, n)
+		}
+		if !bmsdataHasLight(l.key) {
+			t.Errorf("%s is not a bmsdata light", l.key)
+		}
+	}
+	// vertical: RDY above AR/NWS above DISC
+	_, a, _, _ := arnwsRect(0)
+	_, b, _, _ := arnwsRect(1)
+	_, c, _, _ := arnwsRect(2)
+	if !(a < b && b < c) {
+		t.Error("lamps not stacked")
+	}
+	if countIn(full("arnws", lampsFlight("RefuelDSC")), all, colAmber) == 0 {
+		t.Error("DISC not amber")
+	}
+}
+
+func TestIndexersDrawn(t *testing.T) {
+	for _, id := range []string{"aoaidx", "arnws"} {
+		for _, r := range []image.Rectangle{image.Rect(0, 0, 64, 64), image.Rect(0, 0, 200, 200), image.Rect(0, 0, 300, 200), image.Rect(10, 20, 110, 90)} {
+			for _, f := range []bmsdata.Flight{{}, lampsFlight(), lampsFlight("AOAAbove", "AOAOn", "AOABelow", "RefuelRDY", "RefuelAR", "RefuelDSC")} {
+				img := image.NewRGBA(r)
+				Draw(img, id, f, time.Time{}, Options{})
+				if lit(img) == 0 {
+					t.Errorf("%s power=%v %v: nothing drawn", id, f.Power, r)
+				}
+			}
+		}
 	}
 }
