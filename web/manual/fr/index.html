@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="../img/icon.svg" type="image/svg+xml">
-<title>Glass Forge 0.1.0-alpha.15 - Manuel utilisateur</title>
+<title>Glass Forge 0.1.0-alpha.16 - Manuel utilisateur</title>
 <style>
 :root{--navy:#12202e;--ink:#1d2730;--dim:#5b6770;--line:#d5dce2;--soft:#f3f6f8;--blue:#2e7dd1;--amber:#c97f0a;--red:#cc3b3b;--green:#1c8a58}
 @page{size:A4;margin:16mm 15mm 18mm}
@@ -86,7 +86,7 @@ table.tests td:last-child{width:60px}
 <div class="cover">
   <h1 style="display:flex;align-items:center;gap:14px"><img src="../img/icon.svg" alt="" width="54" height="54" style="border-radius:12px">GLASS FORGE</h1>
   <p style="font-style:italic;color:#8a96a0;margin:4px 0 10px">One Forge to map them all, one Forge to find them, one Forge to light them all and in the cockpit bind them.</p>
-  <p>Manuel utilisateur - version 0.1.0-alpha.15</p>
+  <p>Manuel utilisateur - version 0.1.0-alpha.16</p>
   <p>Voyez votre cockpit de F-16 ou de F-15C, apprenez vos interrupteurs sur les vraies cartes, placez vos écrans RTT, dépannez votre key file Falcon BMS.</p>
   <span class="tag">Famille BMS Glass - Fuchs-Be - gratuit, Windows</span>
   <p class="support">Aide, bugs, idées : <a href="https://discord.gg/DM8kzF3gJE">Rejoindre le Discord (aide, bugs, idées)</a> &middot; Glass Forge est gratuit à vie : <a href="https://ko-fi.com/fabianfuchs">Soutenir le projet (Ko-fi)</a></p>
@@ -512,7 +512,7 @@ table.tests td:last-child{width:60px}
 
 <h3>La page Instruments (alpha.10, alpha.12)</h3>
 <p>Activez <b>Instruments</b> sur l'écran d'accueil (<span class="btn">Modules</span> en haut), puis ouvrez l'onglet <b>Instruments</b>. Glass Forge lit la mémoire partagée de Falcon BMS (en lecture seule, comme BMS Glass ou Helios) et dessine lui-même les instruments du F-16, <b>chacun dans sa propre fenêtre</b> : vous mettez la fenêtre de l'ADI sur le petit écran derrière la découpe ADI de votre panneau, les jauges moteur derrière les leurs, etc. Aucun profil Helios n'est nécessaire.</p>
-<p>Instruments de l'alpha.12 : <b>ADI</b>, <b>HSI</b>, <b>badin</b> (avec le Mach), <b>altimètre</b> (avec le calage), bandes <b>VVI</b> et <b>AOA</b>, <b>RPM</b>, <b>FTIT</b>, <b>NOZ POS</b>, <b>OIL</b>, <b>FUEL QTY</b> (aiguilles AL et FR, totalisateur), <b>FUEL FLOW</b>, et le <b>RWR</b> (alpha.10). Style vectoriel : cadrans noirs, graduations blanches, drapeaux en rouge.</p>
+<p>Instruments de l'alpha.12 : <b>ADI</b>, <b>HSI</b>, <b>badin</b> (avec le Mach), <b>altimètre</b> (avec le calage), bandes <b>VVI</b> et <b>AOA</b>, <b>RPM</b>, <b>FTIT</b>, <b>NOZ POS</b>, <b>OIL</b>, <b>FUEL QTY</b> (aiguilles AL et FR, totalisateur), <b>FUEL FLOW</b>, et le <b>RWR</b> (alpha.10). Depuis l'alpha.16 aussi : <b>SAI</b> (horizon de secours), <b>EPU FUEL</b>, <b>HYD PRESS</b> A et B, <b>horloge</b> (heure de la simulation), <b>compas</b> de secours, le panneau <b>CAUTION</b>, les voyants d'<b>alerte</b> sous l'auvent (MASTER CAUTION, ENG FIRE…) et les voyants du <b>train</b>. Style vectoriel : cadrans noirs, graduations blanches, drapeaux en rouge. Les cautions NUCLEAR et EEC ne s'allument jamais : BMS ne les exporte pas.</p>
 <ul>
   <li>La ligne d'état indique si BMS est trouvé : &ldquo;Waiting for Falcon BMS&rdquo; (jauges au repos), &ldquo;BMS is running: aircraft power off&rdquo;, ou &ldquo;BMS is flying: the instruments are live&rdquo;.</li>
   <li>La <b>grille</b> à gauche montre tous les instruments en direct, avec <b>shown</b> sous ceux dont la fenêtre est ouverte. <b>Cliquez un instrument</b> pour le sélectionner : le panneau de droite le montre en plus grand avec les réglages de sa fenêtre.</li>
@@ -523,6 +523,17 @@ table.tests td:last-child{width:60px}
   <li>À placer de préférence sur des écrans du cockpit autres que celui où BMS tourne en plein écran exclusif ; avec BMS en fenêtre sans bordure, elles peuvent aussi se poser par-dessus BMS.</li>
 </ul>
 <p>Symboles du RWR comme dans le F-16 : étiquettes des menaces selon leur relèvement, plus près du centre quand elles sont plus létales, un losange autour de la menace prioritaire, un chapeau au-dessus des menaces aériennes, un chevron sous les nouvelles, un cercle autour d'une menace qui guide un missile, clignotant au tir. Rien n'est écrit dans votre dossier BMS.</p>
+
+<h3>La page Layout : toutes les fenêtres sur vos écrans (alpha.16)</h3>
+<p>Activez <b>Screens</b> et/ou <b>Instruments</b> (<span class="btn">Modules</span>), puis ouvrez l'onglet <b>Layout</b>. Vos écrans sont dessinés à l'échelle avec leur numéro, leur nom et leur résolution ; dessus, toutes les fenêtres de ce PC : les instruments (en direct), la fenêtre <b>BMS Glass</b> (en vert) et les <b>écrans RTT</b> de RTTClient.ini (en orange). Les fenêtres éteintes sont listées à droite.</p>
+<ul>
+  <li><b>Glissez</b> une fenêtre pour la déplacer, glissez un <b>coin</b> pour la redimensionner (Shift garde sa forme). Elle s'aimante aux bords des écrans et des autres fenêtres (Alt pour la placer librement).</li>
+  <li><b>Cliquez</b> une fenêtre, puis les <b>flèches</b> la déplacent de 1 px (Shift : 10 px). Le panneau de droite montre ses valeurs, avec <span class="btn">Fill monitor</span> et <span class="btn">Centre</span> ; <b>Suppr</b> l'éteint.</li>
+  <li><b>Glissez</b> une fenêtre éteinte de la liste sur un écran pour la placer et l'allumer (ou cliquez-la : elle va sur l'écran principal).</li>
+  <li>Les fenêtres qui se chevauchent et celles hors de tout écran sont entourées de rouge et listées.</li>
+  <li><span class="btn p">Apply</span> enregistre les fenêtres d'instruments et BMS Glass (réglages de ce PC). Si des écrans RTT ont bougé, il montre ensuite le changement de RTTClient.ini : rien n'y est écrit avant votre clic sur <b>Apply: write RTTClient.ini</b> (le fichier est copié avant). <span class="btn">Revert</span> annule les déplacements non appliqués.</li>
+</ul>
+<p>Sur un PC d'affichage (Plusieurs PC), la page Layout de ce PC montre et place ses propres fenêtres.</p>
 
 <h3>Plusieurs PC : des écrans sur un autre PC (alpha.13)</h3>
 <p>Les gros cockpits utilisent souvent un deuxième (ou troisième) PC pour les écrans, pour que le PC de BMS garde toute sa puissance pour les écrans 4K ou les projecteurs. BMS sait déjà le faire avec <b>RTT</b> : <b>RTTServer</b> tourne sur le PC principal (BMS), <b>RTTClient</b> tourne sur le PC d'affichage depuis une copie du dossier <code>Tools\RTTRemote</code> (pas besoin d'installer BMS là-bas). RTTClient peut aussi <b>recopier les données de BMS</b> (mémoire partagée) sur le PC d'affichage : Glass Forge (instruments, RWR) et BMS Glass y fonctionnent alors comme sur le PC principal. Glass Forge règle tout cela pour vous, page <b>Screens</b>, section <b>Several PCs (home network)</b> en bas à droite.</p>
@@ -1020,7 +1031,7 @@ table.tests td:last-child{width:60px}
 <p>Ayez <code>Glass-Forge.exe</code> dans un dossier de votre choix. BMS peut rester fermé.</p>
 <table class="tests">
 <tr><th>#</th><th>Test</th><th>Résultat attendu</th><th>OK / KO</th></tr>
-<tr><td>A1</td><td>Placez <code>Glass-Forge.exe</code> dans un dossier quelconque (il n'y a pas d'installateur). Double-cliquez dessus. Si Windows SmartScreen vous avertit, cliquez sur <b>More info</b>, puis sur <b>Run anyway</b>.</td><td>En moins de 3 s, la fenêtre Glass Forge s'ouvre (ou votre navigateur sur <code>http://127.0.0.1:8722</code> si vous avez choisi le navigateur, ou sans WebView2). Elle affiche le titre Glass Forge et les onglets <b>Cockpit</b>, <b>Troubleshoot</b>, <b>Inputs</b> (et <b>Screens</b> si ce module est actif) dans la barre du haut, et la version à droite de la barre du haut (par exemple <b>v0.1.0-alpha.15</b>). Au tout premier démarrage, l'écran d'accueil <b>What do you want to do?</b> s'affiche d'abord : cliquez sur <b>Continue</b>.</td><td></td></tr>
+<tr><td>A1</td><td>Placez <code>Glass-Forge.exe</code> dans un dossier quelconque (il n'y a pas d'installateur). Double-cliquez dessus. Si Windows SmartScreen vous avertit, cliquez sur <b>More info</b>, puis sur <b>Run anyway</b>.</td><td>En moins de 3 s, la fenêtre Glass Forge s'ouvre (ou votre navigateur sur <code>http://127.0.0.1:8722</code> si vous avez choisi le navigateur, ou sans WebView2). Elle affiche le titre Glass Forge et les onglets <b>Cockpit</b>, <b>Troubleshoot</b>, <b>Inputs</b> (et <b>Screens</b> si ce module est actif) dans la barre du haut, et la version à droite de la barre du haut (par exemple <b>v0.1.0-alpha.16</b>). Au tout premier démarrage, l'écran d'accueil <b>What do you want to do?</b> s'affiche d'abord : cliquez sur <b>Continue</b>.</td><td></td></tr>
 <tr><td>A2</td><td>1. Glass Forge étant toujours lancé, double-cliquez une seconde fois sur <code>Glass-Forge.exe</code>.<br>2. Appuyez sur <b>Ctrl+Maj+Échap</b> pour ouvrir le Gestionnaire des tâches ; dans l'onglet <b>Processus</b> (ou <b>Détails</b>) cherchez <b>Glass-Forge.exe</b>.</td><td>La fenêtre de la copie déjà lancée revient au premier plan (en mode navigateur : un nouvel onglet sur la même adresse). Le Gestionnaire des tâches ne liste qu'un seul <b>Glass-Forge.exe</b>.</td><td></td></tr>
 <tr><td>A3</td><td>1. Cliquez sur l'onglet <b>Troubleshoot</b> (barre du haut) et lisez le champ <b>BMS folder</b> sous la barre du haut.<br>2. Dans la barre du haut, ouvrez la liste <b>Key file</b>.<br>3. Dans l'Explorateur de fichiers, ouvrez <code>Falcon BMS 4.38\User\Config</code> (votre dossier BMS) et regardez les fichiers <code>.key</code>.</td><td>Le champ <b>BMS folder</b> contient votre dossier BMS sans que vous ayez rien tapé. La liste <b>Key file</b> montre tous les fichiers <code>.key</code> de <code>User\Config</code>, avec les mêmes noms que dans l'Explorateur. (Si le dossier n'est pas trouvé, tapez-le dans le champ, cliquez sur <b>Use this folder</b>, et notez KO.)</td><td></td></tr>
 <tr><td>A4</td><td>Restez sur <b>Troubleshoot</b>, avec votre key file habituel choisi dans la liste <b>Key file</b> (barre du haut). Regardez les pastilles (<b>error(s)</b>, <b>to review</b>, <b>check(s) passed</b>) et lisez chaque carte ambre : titre, explication et, en bas à gauche, le nom du key file et les numéros de ligne. Ouvrez ce key file dans un éditeur de texte, allez à ces lignes et vérifiez-les sur votre cockpit.</td><td>Chaque carte décrit quelque chose de réel aux lignes qu'elle cite. Notez toute fausse alerte, et tout problème connu de votre key file qu'aucune carte ne montre. (Aucune carte ambre et rien d'anormal dans votre key file est aussi une réussite.)</td><td></td></tr>
@@ -1228,6 +1239,15 @@ table.tests td:last-child{width:60px}
 <tr><td>D2</td><td>Panneau TEWS du F-15C : apprenez l'interrupteur EWWS ; mettez TONE puis DEFEAT et écoutez.</td><td>TONE donne les tonalités d'alerte, DEFEAT les coupe (le key file de BMS les nomme à l'envers).</td><td></td></tr>
 <tr><td>D3</td><td>Paroi gauche du F-16 : apprenez l'interrupteur et la poignée de verrière (spider) ; ouvrir / stop / fermer, verrouiller / déverrouiller au sol.</td><td>La verrière bouge et se verrouille comme demandé ; dites-nous si les cadres de l'image ne sont pas sur les bonnes pièces.</td><td></td></tr>
 <tr><td>D4</td><td>Planche F-16 BE, MLU ou Block 30 : apprenez ROLL du pilote automatique (HDG SEL / ATT HOLD).</td><td>L'interrupteur apparaît complet (pas de demande de STRG SEL) ; les deux positions marchent en vol.</td><td></td></tr>
+</table>
+<h4>Alpha.16 — Instruments F-16 de plus, page Layout</h4>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Attendu</th><th>OK / KO</th></tr>
+<tr><td>L1</td><td>Instruments : regardez SAI, EPU FUEL, HYD PRESS, Clock, Compass, CAUTION, Warnings, Gear pendant un démarrage au parking et un vol.</td><td>Ils suivent le cockpit BMS : assiette du SAI, carburant EPU, les deux pressions hydrauliques, heure de la simulation, cap, voyants de caution et d'alerte comme dans BMS, voyants du train verts train sorti, WHEELS rouge en transit.</td><td></td></tr>
+<tr><td>L2</td><td>Barre du haut : <b>Layout</b>.</td><td>Vos écrans à l'échelle avec leurs noms ; les fenêtres placées dessus ; les autres listées à droite.</td><td></td></tr>
+<tr><td>L3</td><td>Glissez un instrument de la liste sur un écran, déplacez-le, redimensionnez-le par un coin, ajustez-le aux flèches ; <b>Apply</b>.</td><td>La vraie fenêtre s'ouvre et suit la place montrée ; elle s'aimante aux bords.</td><td></td></tr>
+<tr><td>L4</td><td>Déplacez un écran RTT (orange), <b>Apply</b>.</td><td>Le changement de RTTClient.ini est montré d'abord ; écrit seulement après <b>Apply: write RTTClient.ini</b> ; Settings › Files changed by Glass Forge le liste.</td><td></td></tr>
+<tr><td>L5</td><td>Déplacez deux fenêtres, puis <b>Revert</b>.</td><td>Elles reviennent à leur place enregistrée ; rien n'est écrit.</td><td></td></tr>
 </table>
 <p>Limites connues : un interrupteur déjà sur ON au démarrage de Glass Forge n'apparaît que lorsqu'il bouge, sauf sur les cartes WinWing, qui signalent au démarrage la position de leurs interrupteurs à position fixe. Quand vous apprenez un interrupteur, manœuvrez-le toujours dans toutes ses positions : Glass Forge apprend à partir des mouvements qu'il voit.</p>
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-<title>Glass Forge 0.1.0-alpha.15 - User manual</title>
+<title>Glass Forge 0.1.0-alpha.16 - User manual</title>
 <style>
 :root{--navy:#12202e;--ink:#1d2730;--dim:#5b6770;--line:#d5dce2;--soft:#f3f6f8;--blue:#2e7dd1;--amber:#c97f0a;--red:#cc3b3b;--green:#1c8a58}
 @page{size:A4;margin:16mm 15mm 18mm}
@@ -85,7 +85,7 @@ table.tests td:last-child{width:60px}
 <div class="cover">
   <h1 style="display:flex;align-items:center;gap:14px"><img src="img/icon.svg" alt="" width="54" height="54" style="border-radius:12px">GLASS FORGE</h1>
   <p style="font-style:italic;color:#8a96a0;margin:4px 0 10px">One Forge to map them all, one Forge to find them, one Forge to light them all and in the cockpit bind them.</p>
-  <p>User manual - version 0.1.0-alpha.15</p>
+  <p>User manual - version 0.1.0-alpha.16</p>
   <p>See your F-16 or F-15C cockpit, learn your switches on the real boards, place your RTT displays, troubleshoot your Falcon BMS key file.</p>
   <span class="tag">BMS Glass family - Fuchs-Be - free, Windows</span>
   <p class="support">Help, bugs, ideas: <a href="https://discord.gg/DM8kzF3gJE">Join the Discord (support, bugs, ideas)</a> &middot; Glass Forge is free for life: <a href="https://ko-fi.com/fabianfuchs">Support the project (Ko-fi)</a></p>
@@ -511,7 +511,7 @@ table.tests td:last-child{width:60px}
 
 <h3>The Instruments page (alpha.10, alpha.12)</h3>
 <p>Turn on <b>Instruments</b> on the home screen (<span class="btn">Modules</span> at the top), then open the <b>Instruments</b> tab. Glass Forge reads Falcon BMS's shared memory (read only, like BMS Glass or Helios) and draws the F-16 instruments itself, <b>each in its own window</b>: you put the ADI window on the small screen behind the ADI cut-out of your panel, the engine gauges behind theirs, and so on. No Helios profile is needed.</p>
-<p>Instruments of alpha.12: <b>ADI</b>, <b>HSI</b>, <b>airspeed</b> (with Mach), <b>altimeter</b> (with the baro setting), <b>VVI</b> and <b>AOA</b> tapes, <b>RPM</b>, <b>FTIT</b>, <b>NOZ POS</b>, <b>OIL</b>, <b>FUEL QTY</b> (AL and FR needles, totalizer), <b>FUEL FLOW</b>, and the <b>RWR</b> (alpha.10). Vector style: black faces, white markings, flags in red.</p>
+<p>Instruments of alpha.12: <b>ADI</b>, <b>HSI</b>, <b>airspeed</b> (with Mach), <b>altimeter</b> (with the baro setting), <b>VVI</b> and <b>AOA</b> tapes, <b>RPM</b>, <b>FTIT</b>, <b>NOZ POS</b>, <b>OIL</b>, <b>FUEL QTY</b> (AL and FR needles, totalizer), <b>FUEL FLOW</b>, and the <b>RWR</b> (alpha.10). Since alpha.16 also: <b>SAI</b> (standby attitude), <b>EPU FUEL</b>, <b>HYD PRESS</b> A and B, <b>clock</b> (sim time), standby <b>compass</b>, the <b>CAUTION</b> light panel, the <b>warning</b> lights of the glareshield (MASTER CAUTION, ENG FIRE…) and the <b>landing gear</b> lights. Vector style: black faces, white markings, flags in red. The NUCLEAR and EEC cautions never light: BMS does not export them.</p>
 <ul>
   <li>The status line says whether BMS is found: &ldquo;Waiting for Falcon BMS&rdquo; (gauges at rest), &ldquo;BMS is running: aircraft power off&rdquo;, or &ldquo;BMS is flying: the instruments are live&rdquo;.</li>
   <li>The <b>grid</b> on the left shows every instrument live, with <b>shown</b> under the ones whose window is open. <b>Click an instrument</b> to select it: the panel on the right shows it larger with its window settings.</li>
@@ -522,6 +522,17 @@ table.tests td:last-child{width:60px}
   <li>Best placed on cockpit monitors that are not the one BMS runs on in exclusive full screen; with BMS in borderless window mode they may also sit over BMS.</li>
 </ul>
 <p>RWR symbols as in the F-16: threat labels by bearing, closer to the centre when more lethal, a diamond around the priority threat, a hat over airborne threats, a chevron under new ones, a circle around a threat guiding a missile, flashing at launch. Nothing is written in your BMS folder.</p>
+
+<h3>The Layout page: every window on your monitors (alpha.16)</h3>
+<p>Turn on <b>Screens</b> and/or <b>Instruments</b> (<span class="btn">Modules</span>), then open the <b>Layout</b> tab. Your monitors are drawn to scale with their number, name and resolution; on them, every window of this PC: the instruments (live), the <b>BMS Glass</b> window (green) and the <b>RTT displays</b> of RTTClient.ini (amber). The windows that are off are listed on the right.</p>
+<ul>
+  <li><b>Drag</b> a window to move it, drag a <b>corner</b> to resize it (hold Shift to keep its shape). It snaps to the edges of the monitors and of the other windows (hold Alt to place it freely).</li>
+  <li><b>Click</b> a window, then the <b>arrow keys</b> move it 1 px (Shift: 10 px). The panel on the right shows its numbers, with <span class="btn">Fill monitor</span> and <span class="btn">Centre</span>; <b>Delete</b> turns it off.</li>
+  <li><b>Drag</b> a window that is off from the list onto a monitor to place it and turn it on (or click it: it goes on the main monitor).</li>
+  <li>Overlapping windows and windows outside every monitor are outlined in red and listed.</li>
+  <li><span class="btn p">Apply</span> saves the instrument and BMS Glass windows (settings of this PC). If RTT displays moved, it then shows the change of RTTClient.ini: nothing is written there until you click <b>Apply: write RTTClient.ini</b> (the file is copied first). <span class="btn">Revert</span> drops the moves not applied.</li>
+</ul>
+<p>On a display PC (Several PCs), the Layout page of that PC shows and places its own windows.</p>
 
 <h3>Several PCs: displays on another PC (alpha.13)</h3>
 <p>Big cockpits often use a second (or third) PC for the displays, so that the PC running BMS keeps all its power for the 4K screens or projectors. BMS already knows how to do it with <b>RTT</b>: <b>RTTServer</b> runs on the main PC (BMS), <b>RTTClient</b> runs on the display PC from a copy of the <code>Tools\RTTRemote</code> folder (no BMS install needed there). RTTClient can also <b>copy the BMS data</b> (shared memory) to the display PC: Glass Forge (instruments, RWR) and BMS Glass then work there as on the main PC. Glass Forge sets all this for you, on the <b>Screens</b> page, section <b>Several PCs (home network)</b> at the bottom on the right.</p>
@@ -1019,7 +1030,7 @@ table.tests td:last-child{width:60px}
 <p>Have <code>Glass-Forge.exe</code> in a folder of your choice. BMS can stay closed.</p>
 <table class="tests">
 <tr><th>#</th><th>Test</th><th>Expected</th><th>OK / KO</th></tr>
-<tr><td>A1</td><td>Have <code>Glass-Forge.exe</code> in any folder (there is no installer). Double-click it. If Windows SmartScreen warns, click <b>More info</b>, then <b>Run anyway</b>.</td><td>Within 3 s the Glass Forge window opens (or your browser on <code>http://127.0.0.1:8722</code> if you chose the browser, or without WebView2). It shows the Glass Forge title and the tabs <b>Cockpit</b>, <b>Troubleshoot</b>, <b>Inputs</b> (and <b>Screens</b> if that module is on) in the top bar, and the version at the right of the top bar (for example <b>v0.1.0-alpha.15</b>). On a very first start the home screen <b>What do you want to do?</b> shows first: click <b>Continue</b>.</td><td></td></tr>
+<tr><td>A1</td><td>Have <code>Glass-Forge.exe</code> in any folder (there is no installer). Double-click it. If Windows SmartScreen warns, click <b>More info</b>, then <b>Run anyway</b>.</td><td>Within 3 s the Glass Forge window opens (or your browser on <code>http://127.0.0.1:8722</code> if you chose the browser, or without WebView2). It shows the Glass Forge title and the tabs <b>Cockpit</b>, <b>Troubleshoot</b>, <b>Inputs</b> (and <b>Screens</b> if that module is on) in the top bar, and the version at the right of the top bar (for example <b>v0.1.0-alpha.16</b>). On a very first start the home screen <b>What do you want to do?</b> shows first: click <b>Continue</b>.</td><td></td></tr>
 <tr><td>A2</td><td>1. With Glass Forge still running, double-click <code>Glass-Forge.exe</code> a second time.<br>2. Press <b>Ctrl+Shift+Esc</b> to open Task Manager; on the <b>Processes</b> tab (or <b>Details</b>) look for <b>Glass-Forge.exe</b>.</td><td>The window of the copy that already runs comes to the front (in browser mode: a new tab on the same address). Task Manager lists only one <b>Glass-Forge.exe</b>.</td><td></td></tr>
 <tr><td>A3</td><td>1. Click the <b>Troubleshoot</b> tab (top bar) and read the <b>BMS folder</b> field under the top bar.<br>2. In the top bar, open the <b>Key file</b> list.<br>3. In File Explorer, open <code>Falcon BMS 4.38\User\Config</code> (your BMS folder) and look at the <code>.key</code> files.</td><td>The <b>BMS folder</b> field holds your BMS folder without you typing anything. The <b>Key file</b> list shows every <code>.key</code> file of <code>User\Config</code>, the same names as in Explorer. (If the folder is not found, type it in the field, click <b>Use this folder</b>, and note it as KO.)</td><td></td></tr>
 <tr><td>A4</td><td>Stay on <b>Troubleshoot</b>, with your usual key file chosen in the <b>Key file</b> list (top bar). Look at the chips (<b>error(s)</b>, <b>to review</b>, <b>check(s) passed</b>) and read each amber card: title, explanation and, at the bottom left, the key file name and line numbers. Open that key file in a text editor, go to those lines and check them on your cockpit.</td><td>Each card describes something real at the lines it names. Note any false alarm, and any known problem of your key file that no card shows. (No amber card at all and nothing wrong in your key file is also a pass.)</td><td></td></tr>
@@ -1227,6 +1238,15 @@ table.tests td:last-child{width:60px}
 <tr><td>D2</td><td>F-15C TEWS panel: learn the EWWS switch; set TONE then DEFEAT and listen.</td><td>TONE gives the warning tones, DEFEAT silences them (the BMS key file names them the other way round).</td><td></td></tr>
 <tr><td>D3</td><td>F-16 left wall: learn the canopy switch and the canopy handle (spider); open / stop / close, lock / unlock on the ground.</td><td>The canopy moves and locks as asked; tell us if the boxes on the picture are not on the right parts.</td><td></td></tr>
 <tr><td>D4</td><td>F-16 BE, MLU or Block 30 board: learn autopilot ROLL (HDG SEL / ATT HOLD).</td><td>The switch shows as complete (no request for STRG SEL); both positions work in flight.</td><td></td></tr>
+</table>
+<h4>Alpha.16 — More F-16 instruments, Layout page</h4>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Expected</th><th>OK / KO</th></tr>
+<tr><td>L1</td><td>Instruments: look at SAI, EPU FUEL, HYD PRESS, Clock, Compass, CAUTION, Warnings, Gear during a ramp start and a flight.</td><td>They follow the BMS cockpit: SAI attitude, EPU fuel, both hydraulic pressures, sim time, heading, the caution and warning lights as in BMS, gear lights green when down, red WHEELS in transit.</td><td></td></tr>
+<tr><td>L2</td><td>Top bar: <b>Layout</b>.</td><td>Your monitors to scale with their names; the windows you have placed on them; the others listed on the right.</td><td></td></tr>
+<tr><td>L3</td><td>Drag an instrument from the list onto a monitor, drag it, resize it by a corner, nudge it with the arrow keys; <b>Apply</b>.</td><td>The real window opens and follows the place shown; it snaps to the edges.</td><td></td></tr>
+<tr><td>L4</td><td>Move an RTT display (amber), <b>Apply</b>.</td><td>The RTTClient.ini change is shown first; written only after <b>Apply: write RTTClient.ini</b>; Settings › Files changed by Glass Forge lists it.</td><td></td></tr>
+<tr><td>L5</td><td>Move two windows, then <b>Revert</b>.</td><td>They go back to their saved places; nothing written.</td><td></td></tr>
 </table>
 <p>Known limits: a switch already ON when Glass Forge starts appears only when it moves, except on WinWing boards, which report the position of their latched switches at start. When you learn a switch, always move it through all its positions: Glass Forge learns from the movements it sees.</p>
 
