@@ -19,16 +19,17 @@ func sampleFlight() bmsdata.Flight {
 		ILSHor: 0.3, ILSVer: -0.2,
 		DesiredCourse: 95, DesiredHeading: 120, CourseDev: 3, DevLimit: 10,
 		BearingToBeacon: 105, DistToBeacon: 42, ToFrom: 1,
-		Flags:  map[string]bool{"CRS": true, "ADIAUX": true},
-		Lights: map[string]bool{"FuelLow": true},
-		Power:  true,
+		Flags:   map[string]bool{"CRS": true, "ADIAUX": true},
+		Lights:  map[string]bool{"FuelLow": true, "SeatArm": true, "EngFire": true, "NoseGearDown": true},
+		EPUFuel: 70, HydA: 3000, HydB: 2800, SimTime: 15*3600 + 20*60 + 10,
+		Power: true,
 	}
 }
 
 func lit(img *image.RGBA) int {
 	n := 0
 	for i := 0; i < len(img.Pix); i += 4 {
-		if int(img.Pix[i])+int(img.Pix[i+1])+int(img.Pix[i+2]) > 120 {
+		if int(img.Pix[i])+int(img.Pix[i+1])+int(img.Pix[i+2]) > 60 {
 			n++
 		}
 	}
@@ -36,7 +37,8 @@ func lit(img *image.RGBA) int {
 }
 
 func TestKinds(t *testing.T) {
-	want := []string{"adi", "hsi", "asi", "alt", "vvi", "aoa", "rpm", "ftit", "noz", "oil", "fuelqty", "fuelflow"}
+	want := []string{"adi", "hsi", "asi", "alt", "vvi", "aoa", "rpm", "ftit", "noz", "oil", "fuelqty", "fuelflow",
+		"sai", "epu", "hyd", "clock", "compass", "caution", "warn", "gear"}
 	ks := Kinds()
 	if len(ks) != len(want) {
 		t.Fatalf("%d kinds", len(ks))
@@ -411,5 +413,266 @@ func BenchmarkDraw400(b *testing.B) {
 func BenchmarkDraw400All(b *testing.B) {
 	for _, k := range Kinds() {
 		b.Run(k.ID, func(b *testing.B) { benchDraw(b, k.ID) })
+	}
+}
+
+// ---------------------------------------------------------------- F-16 set
+
+func full(id string, f bmsdata.Flight) *image.RGBA {
+	img := image.NewRGBA(image.Rect(0, 0, 1000, 1000))
+	Draw(img, id, f, time.Time{}, Options{})
+	return img
+}
+
+// countIn counts the pixels of img near want inside r (virtual = pixels, the
+// image is 1000 x 1000).
+func countIn(img *image.RGBA, r image.Rectangle, want rgb) int {
+	n := 0
+	for y := r.Min.Y; y < r.Max.Y; y++ {
+		for x := r.Min.X; x < r.Max.X; x++ {
+			if near(img.RGBAAt(x, y), want) {
+				n++
+			}
+		}
+	}
+	return n
+}
+
+func cellRect(x0, y0, x1, y1 float64) image.Rectangle {
+	return image.Rect(int(x0)+8, int(y0)+8, int(x1)-8, int(y1)-8)
+}
+
+func same(a, b *image.RGBA) bool {
+	for i := range a.Pix {
+		if a.Pix[i] != b.Pix[i] {
+			return false
+		}
+	}
+	return true
+}
+
+func TestF16KindsDrawAtAllSizes(t *testing.T) {
+	rects := []image.Rectangle{image.Rect(0, 0, 64, 64), image.Rect(0, 0, 200, 200), image.Rect(0, 0, 400, 400), image.Rect(0, 0, 300, 200)}
+	off := sampleFlight()
+	off.Power = false
+	for _, id := range []string{"sai", "epu", "hyd", "clock", "compass", "caution", "warn", "gear"} {
+		for _, f := range []bmsdata.Flight{sampleFlight(), off, {}} {
+			for _, r := range rects {
+				img := image.NewRGBA(r)
+				Draw(img, id, f, time.Time{}, Options{})
+				if lit(img) == 0 {
+					t.Errorf("%s power=%v %v: nothing drawn", id, f.Power, r)
+				}
+			}
+		}
+	}
+}
+
+func TestCautionAmberWhereLit(t *testing.T) {
+	for i, l := range cautionLamps {
+		if l.key == "Nuclear" || l.key == "EEC" {
+			continue
+		}
+		f := bmsdata.Flight{Power: true, Lights: map[string]bool{l.key: true}}
+		img := full("caution", f)
+		x0, y0, x1, y1 := cautionRect(i)
+		r := cellRect(x0, y0, x1, y1)
+		if n := countIn(img, r, colAmber); n < r.Dx()*r.Dy()/2 {
+			t.Errorf("%s lit: %d amber pixels in its cell (%d px)", l.key, n, r.Dx()*r.Dy())
+		}
+		// the neighbour cells stay dark
+		j := (i + 1) % len(cautionLamps)
+		x0, y0, x1, y1 = cautionRect(j)
+		if n := countIn(img, cellRect(x0, y0, x1, y1), colAmber); n != 0 {
+			t.Errorf("%s lit: %d amber pixels in cell %d", l.key, n, j)
+		}
+	}
+	// nothing lit: no amber at all; the legends are dark grey, still visible
+	img := full("caution", bmsdata.Flight{Power: true})
+	if n := countIn(img, image.Rect(0, 0, 1000, 1000), colAmber); n != 0 {
+		t.Errorf("%d amber pixels with nothing lit", n)
+	}
+	if lit(img) == 0 {
+		t.Error("unlit legends invisible")
+	}
+	// no power: the panel is dark whatever BMS says
+	img = full("caution", bmsdata.Flight{Lights: map[string]bool{"SeatArm": true}})
+	if n := countIn(img, image.Rect(0, 0, 1000, 1000), colAmber); n != 0 {
+		t.Errorf("%d amber pixels without power", n)
+	}
+	// every lamp key is a known light and the 27 lamps fit the 28 cells
+	if len(cautionLamps) != 27 {
+		t.Errorf("%d caution lamps", len(cautionLamps))
+	}
+	for _, l := range cautionLamps {
+		if l.key == "Nuclear" || l.key == "EEC" {
+			continue
+		}
+		if !bmsdataHasLight(l.key) {
+			t.Errorf("caution lamp %s is not a bmsdata light", l.key)
+		}
+	}
+}
+
+// bmsdataHasLight reports whether decodeFlight names the light key.
+func bmsdataHasLight(key string) bool {
+	for _, n := range bmsdata.LightNames() {
+		if n == key {
+			return true
+		}
+	}
+	return false
+}
+
+func TestWarnAndGearColours(t *testing.T) {
+	for i, l := range warnLamps {
+		f := bmsdata.Flight{Power: true, Lights: map[string]bool{l.key: true}}
+		img := full("warn", f)
+		x0, y0, x1, y1 := warnRect(i)
+		r := cellRect(x0, y0, x1, y1)
+		if n := countIn(img, r, l.col); n < r.Dx()*r.Dy()/2 {
+			t.Errorf("%s lit: %d pixels of its colour", l.key, n)
+		}
+		if !bmsdataHasLight(l.key) {
+			t.Errorf("warning %s is not a bmsdata light", l.key)
+		}
+	}
+	f := bmsdata.Flight{Power: true, Lights: map[string]bool{"NoseGearDown": true, "LeftGearDown": true, "RightGearDown": true}}
+	img := full("gear", f)
+	for i := 0; i < 3; i++ {
+		b := gearBoxes[i]
+		if n := countIn(img, cellRect(b[0], b[1], b[2], b[3]), colGreen); n < 10000 {
+			t.Errorf("gear light %d: %d green pixels", i, n)
+		}
+	}
+	b := gearBoxes[3]
+	if countIn(img, cellRect(b[0], b[1], b[2], b[3]), colRed) != 0 {
+		t.Error("handle light lit with the gear down")
+	}
+	f.Lights = map[string]bool{"GearHandle": true}
+	img = full("gear", f)
+	if countIn(img, cellRect(b[0], b[1], b[2], b[3]), colRed) < 10000 {
+		t.Error("handle light not red")
+	}
+	if countIn(img, image.Rect(0, 0, 1000, 1000), colGreen) != 0 {
+		t.Error("wheel lights lit with the gear up")
+	}
+}
+
+func TestClockAngles(t *testing.T) {
+	for _, c := range []struct{ sec, h, m, s float64 }{
+		{0, 0, 0, 0}, {3 * 3600, 90, 0, 0}, {6*3600 + 30*60, 195, 180, 0}, {12*3600 + 15, 0, 1.5, 90},
+		{14*3600 + 32*60 + 41, 76.3417, 32*6 + 41.0/10, 41 * 6},
+		{86400 + 3600, 30, 0, 0}, {-3600, 330, 0, 0},
+	} {
+		h, m, s := clockAngles(c.sec)
+		if math.Abs(h-c.h) > 0.5 || math.Abs(m-c.m) > 0.1 || math.Abs(s-c.s) > 0.01 {
+			t.Errorf("clockAngles(%v) = %v %v %v, want %v %v %v", c.sec, h, m, s, c.h, c.m, c.s)
+		}
+	}
+	// the hands move on the picture, power or not (the clock keeps running)
+	a := full("clock", bmsdata.Flight{Power: true, SimTime: 3600})
+	b := full("clock", bmsdata.Flight{Power: true, SimTime: 3601})
+	if same(a, b) {
+		t.Error("the second hand does not move")
+	}
+	off := full("clock", bmsdata.Flight{SimTime: 3600})
+	if !same(a, off) {
+		t.Error("the clock must not depend on the power")
+	}
+}
+
+func TestCompassFollowsHeading(t *testing.T) {
+	a := full("compass", bmsdata.Flight{Power: true, Heading: 90})
+	b := full("compass", bmsdata.Flight{Power: true, Heading: 100})
+	if same(a, b) {
+		t.Error("the card does not move")
+	}
+	if !same(a, full("compass", bmsdata.Flight{Heading: 90})) {
+		t.Error("the wet compass must not depend on the power")
+	}
+	if !same(full("compass", bmsdata.Flight{Power: true, Heading: 10}), full("compass", bmsdata.Flight{Power: true, Heading: 370})) {
+		t.Error("heading must wrap")
+	}
+	// the card slides left when the heading grows: card angle 100 is right
+	// of the lubber line at heading 90 and on it at heading 100
+	if x := compassX(100, 90); x <= vC {
+		t.Errorf("compassX(100, 90) = %v", x)
+	}
+	if x := compassX(100, 100); x != vC {
+		t.Errorf("compassX(100, 100) = %v", x)
+	}
+}
+
+func TestSAIAttitudeAndFlag(t *testing.T) {
+	sai := func(p, r float64, power bool, flags map[string]bool) *image.RGBA {
+		return full("sai", bmsdata.Flight{Power: power, Pitch: p, Roll: r, Flags: flags})
+	}
+	up := sai(20, 0, true, nil)
+	if c := up.RGBAAt(360, 560); !near(c, colSky) {
+		t.Errorf("nose up: sky expected above the centre, got %v", c)
+	}
+	if c := up.RGBAAt(360, 760); !near(c, colGround) {
+		t.Errorf("nose up: ground expected below, got %v", c)
+	}
+	rl := sai(0, 45, true, nil)
+	if c := rl.RGBAAt(350, 460); !near(c, colSky) {
+		t.Errorf("roll +45: sky left of the centre, got %v", c)
+	}
+	if c := rl.RGBAAt(650, 540); !near(c, colGround) {
+		t.Errorf("roll +45: ground right of the centre, got %v", c)
+	}
+	redIn := func(img *image.RGBA) int { return countIn(img, image.Rect(0, 0, 400, 250), colRed) }
+	if n := redIn(sai(5, 5, true, nil)); n != 0 {
+		t.Errorf("OFF flag with power: %d", n)
+	}
+	if n := redIn(sai(5, 5, true, map[string]bool{"BUPADIOff": true})); n < 5000 {
+		t.Errorf("no OFF flag with BUPADIOff: %d", n)
+	}
+	// without power the attitude is gone and the flag shows (dimmed red)
+	dark := sai(30, 30, false, nil)
+	dimRed := rgb{0xD0 * 0.85, 0x20 * 0.85, 0x20 * 0.85}
+	if n := countIn(dark, image.Rect(0, 0, 400, 250), dimRed); n < 5000 {
+		t.Errorf("no OFF flag without power: %d", n)
+	}
+	if !same(dark, sai(0, 0, false, nil)) {
+		t.Error("an unpowered SAI must be at rest")
+	}
+}
+
+func TestHydNeedlesIndependent(t *testing.T) {
+	base := full("hyd", bmsdata.Flight{Power: true, HydA: 3000, HydB: 3000})
+	onlyA := full("hyd", bmsdata.Flight{Power: true, HydA: 1000, HydB: 3000})
+	onlyB := full("hyd", bmsdata.Flight{Power: true, HydA: 3000, HydB: 1000})
+	diff := func(a, b *image.RGBA, x0, x1 int) int {
+		n := 0
+		for y := 0; y < 1000; y++ {
+			for x := x0; x < x1; x++ {
+				if a.RGBAAt(x, y) != b.RGBAAt(x, y) {
+					n++
+				}
+			}
+		}
+		return n
+	}
+	if diff(base, onlyA, 0, 500) < 200 || diff(base, onlyA, 500, 1000) != 0 {
+		t.Errorf("HYD A must move only the left dial: %d / %d", diff(base, onlyA, 0, 500), diff(base, onlyA, 500, 1000))
+	}
+	if diff(base, onlyB, 500, 1000) < 200 || diff(base, onlyB, 0, 500) != 0 {
+		t.Errorf("HYD B must move only the right dial: %d / %d", diff(base, onlyB, 500, 1000), diff(base, onlyB, 0, 500))
+	}
+}
+
+func TestEPUNeedle(t *testing.T) {
+	a := full("epu", bmsdata.Flight{Power: true, EPUFuel: 20})
+	b := full("epu", bmsdata.Flight{Power: true, EPUFuel: 80})
+	if same(a, b) {
+		t.Error("the EPU needle does not move")
+	}
+	if n := countIn(full("epu", bmsdata.Flight{Power: true, Lights: map[string]bool{"EPUOn": true}}), image.Rect(300, 750, 700, 870), colGreen); n < 5000 {
+		t.Errorf("EPU RUN lamp: %d green pixels", n)
+	}
+	if n := countIn(full("epu", bmsdata.Flight{Power: true}), image.Rect(300, 750, 700, 870), colGreen); n != 0 {
+		t.Error("EPU RUN lamp lit")
 	}
 }

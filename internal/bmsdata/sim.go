@@ -72,9 +72,10 @@ func simFlight(sec float64) Flight {
 		Nozzle:   math.Max(0, 100*(thr-0.85)/0.15),
 		OilPress: 30 + 15*thr,
 		FuelFlow: 2500 + 9000*thr*thr,
-		EPUFuel:  100,
-		HydA:     3000,
-		HydB:     3000,
+		EPUFuel:  100 - 45*(0.5+0.5*math.Sin(ph/2-math.Pi/2)), // 100 -> 55 -> 100 %
+		HydA:     3000 + 120*math.Sin(ph*3),
+		HydB:     3000 - 1700*math.Max(0, math.Sin(ph*1.2)), // dips every 50 s
+		SimTime:  math.Mod(10*3600+8*60+sec, 86400),
 		Pitch:    8 * math.Sin(ph),
 		Roll:     30 * math.Sin(ph*1.5),
 		KIAS:     300 + 80*math.Sin(ph/3),
@@ -104,6 +105,26 @@ func simFlight(sec float64) Flight {
 		f.ILSVer = 0.4 * math.Cos(ph*2)
 	}
 	f.Flags = map[string]bool{"GS": !ils, "LOC": !ils, "ILS": !ils}
-	f.Lights = map[string]bool{"NoseGearDown": false, "FuelLow": left < 2500}
+	f.Lights = make(map[string]bool, len(lightTable))
+	f.Flags["BUPADIOff"] = math.Mod(sec, 60) >= 56 // the SAI shows its OFF flag for 4 s
+	// a moving group of three lamps through the caution panel and the
+	// warnings, a step every 1.4 s: each lamp lights once a minute
+	step := int(math.Mod(sec, 60) * float64(len(lightTable)) / 60)
+	for i, l := range lightTable {
+		switch l.name {
+		case "FuelLow", "NoseGearDown", "LeftGearDown", "RightGearDown", "GearHandle", "EPUOn", "OnGround":
+			continue
+		}
+		f.Lights[l.name] = ((step-i)%len(lightTable)+len(lightTable))%len(lightTable) < 3
+	}
+	f.Lights["FuelLow"] = left < 2500
+	f.Lights["EPUOn"] = f.EPUFuel < 90
+	// gear: down at the start and at the end of the minute, in transit
+	// (handle light red, wheels dark) for 4 s each way, up in between
+	m := math.Mod(sec, 60)
+	down := m < 20 || m >= 54
+	transit := (m >= 20 && m < 24) || (m >= 50 && m < 54)
+	f.Lights["NoseGearDown"], f.Lights["LeftGearDown"], f.Lights["RightGearDown"] = down, down, down
+	f.Lights["GearHandle"] = transit
 	return f
 }

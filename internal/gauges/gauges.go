@@ -32,6 +32,14 @@ var kinds = []Kind{
 	{"oil", "OIL"},
 	{"fuelqty", "FUEL QTY"},
 	{"fuelflow", "FUEL FLOW"},
+	{"sai", "SAI"},
+	{"epu", "EPU FUEL"},
+	{"hyd", "HYD PRESS"},
+	{"clock", "Clock"},
+	{"compass", "Compass"},
+	{"caution", "CAUTION"},
+	{"warn", "Warnings"},
+	{"gear", "Gear"},
 }
 
 // Kinds lists the instruments, in display order.
@@ -56,6 +64,8 @@ var (
 	colCyan   = rgb{0x4D, 0xD2, 0xFF}
 	colSky    = rgb{0xA6, 0xAC, 0xB4}
 	colGround = rgb{0x1E, 0x1E, 0x22}
+	colDim    = rgb{0x58, 0x58, 0x58} // legend of an unlit lamp
+	colDimBox = rgb{0x2C, 0x2C, 0x2C} // outline of an unlit lamp
 )
 
 const (
@@ -78,7 +88,20 @@ var drawers = map[string]drawer{
 	"oil":      drawOIL,
 	"fuelqty":  drawFuelQty,
 	"fuelflow": drawFuelFlow,
+	"sai":      drawSAI,
+	"epu":      drawEPU,
+	"hyd":      drawHYD,
+	"clock":    drawClock,
+	"compass":  drawCompass,
+	"caution":  drawCaution,
+	"warn":     drawWarn,
+	"gear":     drawGear,
 }
+
+// independent lists the instruments that do not depend on the aircraft
+// power: the wet compass and the clock keep their reading (and their
+// brightness) when the main power is off.
+var independent = map[string]bool{"clock": true, "compass": true}
 
 var pool = sync.Pool{New: func() any { return newCanvas() }}
 
@@ -109,7 +132,7 @@ func Draw(dst *image.RGBA, id string, f bmsdata.Flight, t time.Time, o Options) 
 	if br <= 0 || br > 1 {
 		br = 1
 	}
-	if !f.Power {
+	if !f.Power && !independent[id] {
 		f = rest(f)
 		br *= 0.85
 	}

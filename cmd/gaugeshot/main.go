@@ -24,9 +24,12 @@ func sample() bmsdata.Flight {
 		ILSHor: 0.3, ILSVer: -0.2,
 		DesiredCourse: 95, DesiredHeading: 120, CourseDev: 3, DevLimit: 10,
 		BearingToBeacon: 105, DistToBeacon: 42, ToFrom: 1,
-		Flags:  map[string]bool{},
-		Lights: map[string]bool{},
-		Power:  true,
+		EPUFuel: 72, HydA: 3010, HydB: 2290, SimTime: 14*3600 + 32*60 + 41,
+		Flags: map[string]bool{},
+		Lights: map[string]bool{"SeatArm": true, "ECM": true, "ElecFault": true, "Hook": true, "FwdFuelLow": true,
+			"MasterCaution": true, "EngFire": true, "Hyd": true, "DbuWarn": true, "TF": true,
+			"EPUOn": true, "NoseGearDown": true, "LeftGearDown": true, "RightGearDown": false, "GearHandle": true},
+		Power: true,
 	}
 }
 
