@@ -59,6 +59,11 @@ type Flight struct {
 	// Lights, true = lit, keyed by the BMS name (see lightTable): the caution
 	// panel (FLCS FAULT, ENGINE FAULT…), the eyebrow warnings, the gear.
 	Lights map[string]bool
+	// Blink: the lamps BMS flags as flashing (FlightData2.blinkBits), name
+	// -> Hz. A lamp that is in Lights AND in Blink flashes at that rate;
+	// absent = steady. Use LampOn. BMS exports the flag, not the rate: the
+	// rates are assumptions (see blinkHz).
+	Blink map[string]float64
 
 	Power bool // main power on (battery or more)
 }
@@ -81,74 +86,6 @@ const (
 	hsiMiddleMarker = 0x8000
 	hsiFromTrue     = 0x10000
 )
-
-// lightBit is one lamp: the bit it is in (word 1 = LightBits, 2 =
-// LightBits2, 3 = LightBits3) and its name in Flight.Lights. Values from
-// FlightData.h (BMS 4.37/4.38), adapted from BMS Glass (FuchyBe/BMS-CPD)
-// internal/bms/layout.go.
-type lightBit struct {
-	name string
-	word int
-	bit  uint32
-}
-
-var lightTable = []lightBit{
-	// LightBits
-	{"MasterCaution", 1, 0x1},
-	{"TF", 1, 0x2}, // TF FAIL
-	{"OxyBrow", 1, 0x4},
-	{"EquipHot", 1, 0x8},
-	{"OnGround", 1, 0x10},
-	{"EngFire", 1, 0x20},
-	{"StoresConfig", 1, 0x40}, // CONFIG: STORES CONFIG caution
-	{"Hyd", 1, 0x80},          // HYD / OIL PRESS
-	{"FLCS", 1, 0x200},        // FLCS warning (eyebrow)
-	{"Canopy", 1, 0x400},
-	{"TLConfig", 1, 0x800}, // TO / LDG CONFIG
-	{"FltControlSys", 1, 0x40000},
-	{"EngineFault", 1, 0x100000},
-	{"Overheat", 1, 0x200000},
-	{"FuelLow", 1, 0x400000},
-	{"Avionics", 1, 0x800000}, // AVIONICS FAULT
-	{"RadarAlt", 1, 0x1000000},
-	{"IFF", 1, 0x2000000},
-	{"ECM", 1, 0x4000000},
-	{"Hook", 1, 0x8000000},
-	{"NWSFail", 1, 0x10000000},
-	{"CabinPress", 1, 0x20000000},
-	// LightBits2
-	{"FwdFuelLow", 2, 0x40000},
-	{"AftFuelLow", 2, 0x80000},
-	{"EPUOn", 2, 0x100000},
-	{"JFSOn", 2, 0x200000},
-	{"SEC", 2, 0x400000},
-	{"OxyLow", 2, 0x800000},
-	{"ProbeHeat", 2, 0x1000000},
-	{"SeatArm", 2, 0x2000000}, // SEAT NOT ARMED
-	{"BUC", 2, 0x4000000},
-	{"FuelOilHot", 2, 0x8000000},
-	{"AntiSkid", 2, 0x10000000},
-	{"GearHandle", 2, 0x40000000}, // red WHEELS light of the handle
-	{"Engine", 2, 0x80000000},     // ENGINE warning (eyebrow)
-	// LightBits3
-	{"ElecFault", 3, 0x400}, // ELEC SYS
-	{"DbuWarn", 3, 0x8000},  // DBU ON
-	{"NoseGearDown", 3, 0x10000},
-	{"LeftGearDown", 3, 0x20000},
-	{"RightGearDown", 3, 0x40000},
-	{"CADC", 3, 0x400000},
-	{"ATFNotEngaged", 3, 0x10000000},
-	{"InletIcing", 3, 0x20000000},
-}
-
-// LightNames lists the keys of Flight.Lights that decodeFlight sets.
-func LightNames() []string {
-	out := make([]string, len(lightTable))
-	for i, l := range lightTable {
-		out[i] = l.name
-	}
-	return out
-}
 
 // Not exported by BMS (no bit): the NUCLEAR and EEC cautions. They stay
 // false in Flight.Lights.
@@ -284,6 +221,10 @@ func decodeFlight(fd, fd2 []byte) (f Flight, ok bool) {
 			w = lb3
 		}
 		f.Lights[l.name] = w&l.bit != 0
+	}
+	f.Blink = map[string]float64{}
+	if hasFD2 {
+		f.Blink = decodeBlink(u32(fd2, fd2BlinkBits))
 	}
 	f.Power = lb3&lb3PowerOff == 0 || (len(fd) >= fdMainPower+4 && i32(fd, fdMainPower) > 0)
 

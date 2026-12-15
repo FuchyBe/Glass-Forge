@@ -106,7 +106,9 @@ func main() {
 	s.in.start()
 	overlay.EnableDPI()
 	s.inst.sim = *sim
+	s.outs.sim = *sim
 	s.applyInstruments()
+	s.applyOutputs()
 	s.applyLan()
 	s.applyGlass()
 
@@ -158,6 +160,7 @@ func main() {
 			log.Printf("quit")
 			s.in.virt.shutdown()
 			s.inst.shutdown()
+			s.outs.shutdown()
 			s.closeGlass()
 			s.closeUI()
 			return
@@ -174,8 +177,8 @@ func main() {
 				}
 			}
 			if idle := s.idle(); idle > 90*time.Second {
-				if s.in.virt.running() || s.inst.running() || s.glassShown() || *background {
-					continue // the virtual controls (or a start with Windows) keep Glass Forge running without a page
+				if s.in.virt.running() || s.inst.running() || s.outs.running() || s.glassShown() || *background {
+					continue // the virtual controls, instruments, LED boards (or a start with Windows) keep Glass Forge running without a page
 				}
 				log.Printf("no page for %s, quit", idle.Round(time.Second))
 				return

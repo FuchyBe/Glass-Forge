@@ -112,13 +112,17 @@ type Profile struct {
 	// GlassCmds: the commands BMS Glass sends (CPD / Eagle PAD), read from
 	// BMS Glass; Glass Forge.key gives each of them a keyboard key.
 	GlassCmds *GlassCmds `json:"glassCmds,omitempty"`
+	// Outputs: the LED boards (Arduino running the Glass Forge LED
+	// firmware), their wiring and which BMS lamp lights which output
+	// (0.1.0-alpha.17).
+	Outputs []LedBoard `json:"outputs,omitempty"`
 
 	// Extra holds the top-level fields this version does not know (written
 	// by a newer version): kept and written back unchanged.
 	Extra map[string]json.RawMessage `json:"-"`
 }
 
-var known = map[string]bool{"schema": true, "savedBy": true, "savedOn": true, "savedAt": true, "ignored": true, "boards": true, "learned": true, "baseKey": true, "virtual": true, "freejoy": true, "modules": true, "keySources": true, "keyLearned": true, "glassCmds": true}
+var known = map[string]bool{"schema": true, "savedBy": true, "savedOn": true, "savedAt": true, "ignored": true, "boards": true, "learned": true, "baseKey": true, "virtual": true, "freejoy": true, "modules": true, "keySources": true, "keyLearned": true, "glassCmds": true, "outputs": true}
 
 // Virtual holds the virtual controls: rules turning a physical input into a
 // vJoy button or a key (what Joystick Gremlin did), and whether they run.
@@ -173,6 +177,65 @@ type GlassCmds struct {
 	F15  []string  `json:"f15"`
 	From string    `json:"from"` // BMS Glass address it was read from
 	At   time.Time `json:"at"`
+}
+
+// LedBoard is an Arduino running the Glass Forge LED firmware, recognised
+// by the random serial id kept in its EEPROM (not by its COM port, which
+// changes with the USB socket).
+type LedBoard struct {
+	Serial string `json:"serial"`         // 16 hex digits
+	Name   string `json:"name,omitempty"` // the user's name ("Caution panel")
+	Kind   string `json:"kind"`           // "uno", "mega2560", "promicro"
+	// Wiring: direct pins are outputs 0…len-1, then the MAX7219 chain
+	// (output len + 64×device + 8×digit + segment, segments DP,A…G).
+	Direct    []LedPin `json:"direct,omitempty"`
+	MaxCount  int      `json:"maxCount,omitempty"` // 0..4
+	MaxDIN    int      `json:"maxDin,omitempty"`
+	MaxCLK    int      `json:"maxClk,omitempty"`
+	MaxCS     int      `json:"maxCs,omitempty"`
+	Intensity int      `json:"intensity,omitempty"` // MAX7219 brightness 0..15
+	// Map: BMS lamp name (bmsdata.LightNames) -> output index.
+	Map map[string]int `json:"map,omitempty"`
+	// Invert: lamps whose output is lit when the lamp is OFF.
+	Invert map[string]bool `json:"invert,omitempty"`
+}
+
+// LedPin is a direct output pin of a LED board.
+type LedPin struct {
+	Pin int  `json:"pin"`
+	Low bool `json:"low,omitempty"` // active low
+}
+
+// LedBoard returns the LED board with that serial id.
+func (p Profile) LedBoard(serial string) (LedBoard, bool) {
+	for _, b := range p.Outputs {
+		if b.Serial == serial {
+			return b, true
+		}
+	}
+	return LedBoard{}, false
+}
+
+// SetLedBoard adds or replaces the LED board with the same serial id.
+func (p *Profile) SetLedBoard(b LedBoard) {
+	for i := range p.Outputs {
+		if p.Outputs[i].Serial == b.Serial {
+			p.Outputs[i] = b
+			return
+		}
+	}
+	p.Outputs = append(p.Outputs, b)
+}
+
+// ForgetLedBoard removes a LED board.
+func (p *Profile) ForgetLedBoard(serial string) bool {
+	for i := range p.Outputs {
+		if p.Outputs[i].Serial == serial {
+			p.Outputs = append(p.Outputs[:i], p.Outputs[i+1:]...)
+			return true
+		}
+	}
+	return false
 }
 
 // MarshalJSON writes the known fields and Extra.

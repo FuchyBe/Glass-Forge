@@ -1,5 +1,10 @@
 [
   {
+    "version": "0.1.0-alpha.17",
+    "date": "2026-12-15",
+    "notes": "LED outputs: cockpit lamps on real LEDs (Arduino with the Glass Forge firmware, direct pins or MAX7219, lamp mapping, test); AOA and AR/NWS indexers"
+  },
+  {
     "version": "0.1.0-alpha.16",
     "date": "2026-12-15",
     "notes": "8 more F-16 instruments (SAI, EPU, HYD, clock, compass, CAUTION, warning and gear lights) and the Layout page: every window on your monitors, drag and drop"

@@ -40,6 +40,8 @@ var kinds = []Kind{
 	{"caution", "CAUTION"},
 	{"warn", "Warnings"},
 	{"gear", "Gear"},
+	{"aoaidx", "AOA indexer"},
+	{"arnws", "AR/NWS indexer"},
 }
 
 // Kinds lists the instruments, in display order.
@@ -96,6 +98,8 @@ var drawers = map[string]drawer{
 	"caution":  drawCaution,
 	"warn":     drawWarn,
 	"gear":     drawGear,
+	"aoaidx":   drawAOAIdx,
+	"arnws":    drawARNWS,
 }
 
 // independent lists the instruments that do not depend on the aircraft

@@ -137,11 +137,15 @@ ouvert.
 
 - alpha.16 : instruments F-16 de plus (SAI, EPU, HYD, horloge, compas,
   CAUTION, voyants d'alerte, train) et éditeur multi-écrans (onglet Layout).
-- alpha.17 : FreeJoy, recopier une config sur une carte de remplacement et la
+- alpha.17 (Fabian, 15/12/2026) : indexers AOA et AR/NWS à l'écran ; sorties
+  LED (début de la phase 3) : firmware Arduino fourni et flashé, sorties
+  directes et MAX7219, attribution à la souris des voyants de BMS aux
+  sorties, test du câblage.
+- alpha.18 : FreeJoy, recopier une config sur une carte de remplacement et la
   modifier depuis Glass Forge (Preview, Apply, retour arrière).
-- alpha.18 : imports F4ToPokeys, FAST, MFD Extractor (lecture seule ; fichiers
+- alpha.19 : imports F4ToPokeys, FAST, MFD Extractor (lecture seule ; fichiers
   d'exemple demandés aux testeurs).
-- alpha.19 : option « sans launcher » (axes, .key, User.cfg, lancement de
+- alpha.20 : option « sans launcher » (axes, .key, User.cfg, lancement de
   BMS, par Apply et safewrite).
 - Ensuite : skin BMS, panneaux tactiles builders, instruments F-15C, puis la
   phase 3 (sorties).

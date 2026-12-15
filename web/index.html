@@ -211,12 +211,39 @@ table.ht td.d{color:var(--warn)}table.ht td.same{color:var(--ok)}
 .icell{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:inherit;cursor:pointer}
 .icell img{width:120px;height:120px;background:#000;border-radius:6px}
 .icell.sel{border-color:var(--info);box-shadow:0 0 0 1px var(--info)}
+/* Outputs (LED boards) */
+.omain{flex:999 1 700px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.oside{flex:1 1 340px;max-width:440px;min-width:300px;display:flex;flex-direction:column;gap:10px}
+.oport{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#141b20;cursor:default}
+.oport.board{cursor:pointer}.oport.sel{border-color:var(--info);box-shadow:0 0 0 1px var(--info)}
+.oport .st{font-size:12px;color:var(--dim)}.oport .st.ok{color:var(--ok)}.oport .st.w{color:var(--warn)}.oport .st.e{color:var(--err)}
+.owire{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:13px}
+.owire input[type=text]{width:100%;font:12px var(--mono);padding:5px 8px}.owire input[type=number]{width:64px;padding:4px 6px}
+.ocols{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.olamps{flex:1 1 300px;min-width:260px;max-height:640px;overflow:auto;display:flex;flex-direction:column;gap:2px;padding-right:4px}
+.olamps .pan{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin:8px 0 2px}
+.olamp{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;padding:3px 8px;border-radius:6px;cursor:pointer;font-size:13px;border:1px solid transparent}
+.olamp:hover{background:#1a2129}.olamp.sel{border-color:var(--info);background:#16202b}
+.olamp .to{font:11px var(--mono);color:var(--dim)}.olamp .to.m{color:#cfe3ff}
+.ldot{width:10px;height:10px;border-radius:50%;background:#2a3640;border:1px solid #39444e}
+.ldot.on.amber{background:#ffb020;box-shadow:0 0 6px #ffb020}.ldot.on.red{background:#ff4b3e;box-shadow:0 0 6px #ff4b3e}.ldot.on.green{background:#3ddc68;box-shadow:0 0 6px #3ddc68}.ldot.on.white{background:#f2f2f2;box-shadow:0 0 6px #fff}
+.oouts{flex:2 1 420px;min-width:360px;display:flex;flex-direction:column;gap:12px}
+.ogrid{display:grid;gap:4px}
+.ocell{position:relative;min-height:44px;padding:3px 4px;border:1px solid var(--line);border-radius:6px;background:#0f1418;cursor:pointer;font-size:10.5px;line-height:1.25;color:#cfd8df;overflow:hidden;text-align:left;font-weight:500}
+.ocell .on{font:10px var(--mono);color:var(--dim);display:block}
+.ocell.map{background:#15202a;border-color:#2b4157}
+.ocell.lit.amber{background:#4a3405;border-color:#ffb020}.ocell.lit.red{background:#4a1310;border-color:#ff4b3e}.ocell.lit.green{background:#0f3a1c;border-color:#3ddc68}.ocell.lit.white{background:#3a3a3a;border-color:#eee}
+.ocell.sel{box-shadow:0 0 0 2px var(--info)}.ocell.learn{outline:2px dashed #ffb020;animation:oblink .9s steps(1) infinite}
+@keyframes oblink{50%{background:#5a4a10}}
+.omax{display:grid;grid-template-columns:52px repeat(8,1fr);gap:3px}.omax .h{font:10px var(--mono);color:var(--dim);text-align:center;align-self:end}.omax .rh{font:10px var(--mono);color:var(--dim);align-self:center}
+.omax .ocell{min-height:38px}
+.obar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:10px;background:#16202b;border:1px solid #2b4157;font-size:13px}
 </style>
 </head>
 <body>
 <header>
   <h1 title="One Forge to map them all, one Forge to find them, one Forge to light them all and in the cockpit bind them." style="display:flex;align-items:center;gap:10px"><img src="/icon.svg" alt="" width="28" height="28" style="border-radius:7px">GLASS FORGE</h1>
-  <nav class="tabs"><button class="tab on" data-tab="cockpit">Cockpit</button><button class="tab" data-tab="screens" data-mod="screens">Screens</button><button class="tab" data-tab="inst" data-mod="instruments">Instruments</button><button class="tab" data-tab="layout" data-mod="screens|instruments">Layout</button><button class="tab" data-tab="check">Troubleshoot</button><button class="tab" data-tab="inputs">Inputs</button></nav>
+  <nav class="tabs"><button class="tab on" data-tab="cockpit">Cockpit</button><button class="tab" data-tab="screens" data-mod="screens">Screens</button><button class="tab" data-tab="inst" data-mod="instruments">Instruments</button><button class="tab" data-tab="out" data-mod="outputs">Outputs</button><button class="tab" data-tab="layout" data-mod="screens|instruments">Layout</button><button class="tab" data-tab="check">Troubleshoot</button><button class="tab" data-tab="inputs">Inputs</button></nav>
   <label class="label" for="key">Key file</label>
   <select id="key"></select>
   <button class="primary" id="run">Run checks again</button>
@@ -294,6 +321,18 @@ table.ht td.d{color:var(--warn)}table.ht td.same{color:var(--ok)}
       <div class="kv" id="ierr"></div>
     </div>
   </section>
+</main>
+<main id="tab-out" hidden>
+  <div class="oside">
+    <section class="hcard">
+      <div class="row"><b>LED boards</b><span class="grow"></span><button class="small" id="oscan" title="Ask every free serial port for a Glass Forge LED board. Opening a port restarts most Arduinos: a free Arduino of another tool (MobiFlight, BMSAIT…) restarts once. Ports another program uses are left alone.">Find boards</button></div>
+      <p class="kv" style="margin:0">An Arduino (Uno, Nano, Mega 2560, Pro Micro) with the Glass Forge LED firmware lights your lamps from BMS. A new board shows as <i>no answer</i>: flash it once from here.</p>
+      <div id="oports" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="kv" id="oflash"></div>
+    </section>
+    <div class="kv" id="obms"></div>
+  </div>
+  <div class="omain" id="oedit"></div>
 </main>
 <main id="tab-layout" hidden>
   <div class="smain">
@@ -580,11 +619,13 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   $('tab-cockpit').hidden = t.dataset.tab !== 'cockpit';
   $('tab-screens').hidden = t.dataset.tab !== 'screens';
   $('tab-inst').hidden = t.dataset.tab !== 'inst';
+  $('tab-out').hidden = t.dataset.tab !== 'out';
   $('tab-layout').hidden = t.dataset.tab !== 'layout';
   if (t.dataset.tab === 'cockpit') loadCockpit();
   if (t.dataset.tab === 'screens') { if (sc) drawDesk(); else loadScreens(); }
   if (t.dataset.tab === 'inputs') loadInputs();
   if (t.dataset.tab === 'inst') loadInst();
+  if (t.dataset.tab === 'out') loadOut();
   if (t.dataset.tab === 'layout') { if (lay && layDirtyCount()) drawLayout(); else loadLayout(); }
   layTick();
 });
@@ -596,7 +637,8 @@ const MODULES = [
   {id: 'virtual', name: 'Virtual controls (vJoy)', run: 'flight', text: 'What Joystick Gremlin does: pots read as rotary steps, long presses, buttons sending keys. Glass Forge must run while you fly.'},
   {id: 'screens', name: 'Screens and RTT', run: 'setup', text: 'Place the MFDs, HUD, DED, RWR… exported by BMS on your monitors (RTTClient.ini), import from Helios.'},
   {id: 'instruments', name: 'Instruments', run: 'flight', text: 'The F-16 instruments (ADI, HSI, engine, fuel, RWR…) drawn from BMS, each in its own window on a cockpit monitor, never taking the focus.'},
-  {id: 'outputs', name: 'Outputs', later: true, run: 'flight', text: 'Real gauges, lights, DED and CMDS on your own boards. Coming in a later version.'},
+  {id: 'outputs', name: 'LED outputs (cockpit lights)', run: 'flight', text: 'Caution panel, eyebrow warnings, AOA and AR/NWS indexers, gear and button lamps on a cheap Arduino (Uno, Nano, Mega, Pro Micro). Glass Forge flashes the board and lights the LEDs from BMS.'},
+  {id: 'gauges', name: 'Gauges, DED and CMDS', later: true, run: 'flight', text: 'Real needles (X27.168 steppers), DED and CMDS displays on your own boards. Coming in a later version.'},
 ];
 let mods = null, modPick = null;
 async function loadModules() {
@@ -721,6 +763,342 @@ document.querySelectorAll('.istep').forEach(b => b.onclick = e => {
   i.value = v; instKeepRatio(id);
   clearTimeout(instApplyT); instApplyT = setTimeout(() => $('iapply').click(), 250);
 });
+// ---------- Outputs (LED boards) ----------
+// The page keeps a draft of each board (wiring, lamp -> output); Test,
+// All on / off and Learn use the draft without saving; Apply saves it in the
+// profile, and only then does the 20 Hz loop of Glass Forge drive the board.
+let outs = null, outSel = null, outLamp = null, outCell = null, outTimer = null, outLearn = null, outMsg = '', outErr = '';
+const outDrafts = {};
+const OUT_ANALOG = {uno: 14, 'nano-old': 14, mega2560: 54, promicro: 18};
+const OUT_DEFAULT = {uno: '2-13', mega2560: '22-53', promicro: '2-10, 14-16, 18-21'};
+const OUT_SEG = ['DP', 'A', 'B', 'C', 'D', 'E', 'F', 'G'];
+const outClone = o => JSON.parse(JSON.stringify(o));
+function outNorm(b) {
+  return {serial: b.serial, name: b.name || '', kind: b.kind || 'uno', direct: (b.direct || []).map(p => ({pin: p.pin, low: !!p.low})),
+    maxCount: b.maxCount || 0, maxDin: b.maxDin || 0, maxClk: b.maxClk || 0, maxCs: b.maxCs || 0, intensity: b.intensity || 0,
+    map: Object.assign({}, b.map || {}), invert: Object.fromEntries(Object.entries(b.invert || {}).filter(([k, v]) => v && (b.map || {})[k] !== undefined))};
+}
+function outSaved(serial) { return ((outs && outs.boards) || []).find(b => b.serial === serial); }
+function outPortOf(serial) { return ((outs && outs.ports) || []).find(p => p.status === 'board' && p.hello && p.hello.serial === serial && !p.sameIdAs); }
+function outDraft(serial) {
+  if (!outDrafts[serial]) {
+    const s = outSaved(serial);
+    if (s) outDrafts[serial] = outNorm(outClone(s));
+    else {
+      const p = outPortOf(serial), kind = p ? p.hello.board : 'uno';
+      outDrafts[serial] = outNorm({serial, kind, direct: outParsePins(OUT_DEFAULT[kind] || '2-13', kind).map(pin => ({pin})), maxDin: 12, maxClk: 11, maxCs: 10, intensity: 8});
+    }
+  }
+  return outDrafts[serial];
+}
+const outDirty = serial => { const s = outSaved(serial); return !s || JSON.stringify(outNorm(s)) !== JSON.stringify(outNorm(outDraft(serial))); };
+const outCount = d => d.direct.length + 64 * d.maxCount;
+function outName(d, i) {
+  if (i === undefined || i === null || i < 0 || i >= outCount(d)) return '';
+  if (i < d.direct.length) return outPinName(d.direct[i].pin, d.kind);
+  i -= d.direct.length;
+  return 'MAX' + (Math.floor(i / 64) + 1) + ' DIG' + (Math.floor(i / 8) % 8) + ' SEG ' + OUT_SEG[i % 8];
+}
+function outPinName(p, kind) { const a = OUT_ANALOG[kind] || 14; return p >= a && p < a + 16 ? 'A' + (p - a) + ' (D' + p + ')' : 'D' + p; }
+function outParsePins(text, kind) {
+  const a = OUT_ANALOG[kind] || 14, out = [];
+  const one = t => { t = t.trim().toUpperCase(); if (/^A\d+$/.test(t)) return a + +t.slice(1); if (/^D?\d+$/.test(t)) return +t.replace('D', ''); throw 'not a pin: ' + t; };
+  for (const tok of text.split(/[,;\s]+/).filter(Boolean)) {
+    const m = tok.split('-');
+    if (m.length === 2) { const x = one(m[0]), y = one(m[1]); if (y < x || y - x > 80) throw 'bad range: ' + tok; for (let p = x; p <= y; p++) out.push(p); }
+    else out.push(one(tok));
+  }
+  return out;
+}
+function outFormatPins(list, kind) {
+  const a = OUT_ANALOG[kind] || 14, nm = p => p >= a && p < a + 16 ? 'A' + (p - a) : '' + p, out = [];
+  for (let i = 0; i < list.length;) {
+    let j = i; while (j + 1 < list.length && list[j + 1] === list[j] + 1 && (list[j + 1] >= a) === (list[i] >= a)) j++;
+    out.push(j > i + 1 ? nm(list[i]) + '-' + nm(list[j]) : j === i + 1 ? nm(list[i]) + ', ' + nm(list[j]) : nm(list[i]));
+    i = j + 1;
+  }
+  return out.join(', ');
+}
+// the address of an output survives a wiring change: pin number, or MAX chip/digit/segment
+function outAddr(d, i) { return i < d.direct.length ? 'p' + d.direct[i].pin : 'm' + (i - d.direct.length); }
+function outFromAddr(d, a) {
+  if (a[0] === 'p') { const k = d.direct.findIndex(p => p.pin === +a.slice(1)); return k < 0 ? -1 : k; }
+  const m = +a.slice(1); return m < 64 * d.maxCount ? d.direct.length + m : -1;
+}
+function outRewire(d, change) {
+  const addrs = Object.fromEntries(Object.entries(d.map).map(([l, i]) => [l, outAddr(d, i)]));
+  change(d);
+  d.map = {};
+  for (const [l, a] of Object.entries(addrs)) { const i = outFromAddr(d, a); if (i >= 0) d.map[l] = i; }
+  for (const l of Object.keys(d.invert)) if (d.map[l] === undefined) delete d.invert[l];
+}
+function outCheck(d) {
+  const used = {}, pins = d.direct.map(p => [p.pin, 'output']);
+  if (d.maxCount) pins.push([d.maxDin, 'MAX7219 DIN'], [d.maxClk, 'MAX7219 CLK'], [d.maxCs, 'MAX7219 CS']);
+  for (const [p, w] of pins) {
+    if (d.kind !== 'promicro' && (p === 0 || p === 1)) return 'Pin ' + p + ' (' + w + ') is the USB serial link of this board.';
+    if (used[p]) return 'Pin ' + p + ' is used twice (' + used[p] + ' and ' + w + ').';
+    used[p] = w;
+  }
+  return '';
+}
+function outLampOf(d, i) { return Object.keys(d.map).find(l => d.map[l] === i); }
+function outLampInfo(name) { return ((outs && outs.lamps) || []).find(l => l.name === name) || {name, label: name, color: 'amber'}; }
+function outLit(d, i) {
+  const l = outLampOf(d, i); if (!l) return null;
+  const info = outLampInfo(l); let on = !!info.on;
+  if (d.invert[l] && outs.bms && outs.power) on = !on;
+  return on ? info.color : null;
+}
+
+async function loadOut() {
+  await outRefresh();
+  clearInterval(outTimer);
+  outTimer = setInterval(() => { if ($('tab-out').hidden) { clearInterval(outTimer); return; } outRefresh(); }, 500);
+}
+async function outRefresh() {
+  try { outs = await (await fetch('/api/outputs')).json(); } catch (e) { return; }
+  const known = outBoards().map(b => b.serial);
+  if (outSel && !known.includes(outSel)) outSel = null;
+  if (!outSel && known.length) outSel = known[0];
+  drawOutPorts();
+  if (!$('oedit').dataset.serial || $('oedit').dataset.serial !== (outSel || '')) drawOutEdit(); else outLive();
+}
+function outBoards() { // connected boards first, then the saved ones not connected
+  const l = [];
+  for (const p of (outs && outs.ports) || []) if (p.status === 'board' && p.hello && !p.sameIdAs && !l.find(x => x.serial === p.hello.serial)) l.push({serial: p.hello.serial, port: p});
+  for (const b of (outs && outs.boards) || []) if (!l.find(x => x.serial === b.serial)) l.push({serial: b.serial, port: null});
+  return l;
+}
+function outKindSelect(id) { return '<select id="' + id + '" class="small" style="padding:3px 6px;font-size:12px">' + (outs.kinds || []).map(k => '<option value="' + k.id + '">' + esc(k.name) + '</option>').join('') + '</select>'; }
+function drawOutPorts() {
+  const st = {board: 'ok', probing: '', 'in use': 'w', 'no answer': 'w', 'not asked': '', bluetooth: '', error: 'e', flashing: 'w', lost: 'e'};
+  let h = '';
+  if (!outs.module) h = '<div class="kv">Turn on <b>LED outputs</b> with <b>Modules</b> at the top: Glass Forge opens no serial port before.</div>';
+  const fl = outs.flash || {};
+  for (const p of outs.ports || []) {
+    const b = p.hello, saved = b && outSaved(b.serial), sel = b && b.serial === outSel && !p.sameIdAs;
+    let line = '', act = '';
+    switch (p.status) {
+      case 'board':
+        line = 'Glass Forge LED ' + esc(b.firmware) + ' · id ' + esc(b.serial) + (saved && saved.name ? ' · <b>' + esc(saved.name) + '</b>' : saved ? '' : ' · <span style="color:var(--warn)">not set up yet</span>');
+        if (b.firmware !== outs.firmware) act = '<span class="kv">Firmware ' + esc(outs.firmware) + ' available</span> <button class="small" data-flash="' + esc(p.name) + '" data-kind="' + esc(b.board) + '">Update firmware</button>';
+        if (p.sameIdAs) { line += '<br><span style="color:var(--warn)">Same id as the board on ' + esc(p.sameIdAs) + ' (a copied EEPROM).</span>'; act = '<button class="small" data-newid="' + esc(p.name) + '">Give it a new id</button>'; }
+        if (p.configError) line += '<br><span style="color:var(--err)">' + esc(p.configError) + '</span>';
+        break;
+      case 'no answer':
+        line = 'No Glass Forge firmware on it (another sketch, or not an Arduino). Nothing else was sent.';
+        act = outKindSelect('ok-' + p.name) + ' <button class="small" data-flash="' + esc(p.name) + '">Flash Glass Forge firmware…</button>'; break;
+      case 'in use': line = 'In use by another program (MobiFlight, SimHub, Arduino IDE…): left alone.'; break;
+      case 'not asked': line = 'Not asked yet: Glass Forge opens only the ports where it found its board before (opening a port restarts most Arduinos). Click Find boards to ask it.'; break;
+      case 'bluetooth': line = 'Bluetooth link: skipped.'; break;
+      case 'probing': line = 'Asking…'; break;
+      case 'flashing': line = 'Flashing…'; break;
+      case 'lost': line = 'Lost (unplugged?)' + (p.error ? ': ' + esc(p.error) : ''); break;
+      default: line = esc(p.error || p.status);
+    }
+    h += '<div class="oport' + (p.status === 'board' && !p.sameIdAs ? ' board' : '') + (sel ? ' sel' : '') + '"' + (b && !p.sameIdAs ? ' data-serial="' + esc(b.serial) + '"' : '') + '>' +
+      '<div class="row"><b>' + esc(p.name) + '</b><span class="kv">' + (b ? esc(b.board === 'uno' ? 'Arduino Uno / Nano' : b.board === 'mega2560' ? 'Arduino Mega 2560' : b.board === 'promicro' ? 'Pro Micro / Leonardo' : b.board) : '') + '</span><span class="grow"></span><span class="st ' + (st[p.status] || '') + '">' + esc(p.status === 'board' ? 'connected' : p.status) + '</span></div>' +
+      '<div class="kv">' + line + '</div>' + (act ? '<div class="row">' + act + '</div>' : '') + '</div>';
+  }
+  for (const b of outs.boards || []) {
+    if ((outs.ports || []).some(p => p.status === 'board' && p.hello && p.hello.serial === b.serial)) continue;
+    h += '<div class="oport board' + (b.serial === outSel ? ' sel' : '') + '" data-serial="' + esc(b.serial) + '"><div class="row"><b>' + esc(b.name || 'LED board') + '</b><span class="grow"></span><span class="st">not connected</span></div><div class="kv">id ' + esc(b.serial) + ' · saved in your profile</div></div>';
+  }
+  if (outs.module && !(outs.ports || []).length && !(outs.boards || []).length) h += '<div class="kv">' + (outs.scanning ? 'Looking for boards…' : 'No serial port on this PC. Plug the Arduino in with its USB cable, then Find boards.') + '</div>';
+  $('oports').innerHTML = h;
+  $('oports').querySelectorAll('.oport.board').forEach(e => e.onclick = ev => { if (ev.target.closest('button,select')) return; outSel = e.dataset.serial; outLamp = null; outCell = null; outErr = ''; outMsg = ''; outStopLearn(); drawOutPorts(); drawOutEdit(); });
+  $('oports').querySelectorAll('[data-flash]').forEach(bt => bt.onclick = () => outFlash(bt.dataset.flash, bt.dataset.kind || $('ok-' + bt.dataset.flash).value));
+  $('oports').querySelectorAll('[data-newid]').forEach(bt => bt.onclick = async () => { const r = await post('/api/outputs/newid', {port: bt.dataset.newid}); if (!r.ok) alert(await apiErr(r)); outRefresh(); });
+  $('oscan').disabled = !outs.module || outs.scanning || fl.active;
+  $('oscan').textContent = outs.scanning ? 'Looking…' : 'Find boards';
+  const ph = {reset: 'Resetting the board', write: 'Writing', verify: 'Reading back', done: 'Done: the board restarts with the Glass Forge firmware', error: 'Failed'};
+  $('oflash').innerHTML = fl.port ? 'Flash ' + esc(fl.port) + ': ' + esc(ph[fl.phase] || fl.phase) + (fl.total && fl.active ? ' ' + Math.round(100 * fl.done / fl.total) + ' %' : '') + (fl.error ? ' — <span style="color:var(--err)">' + esc(fl.error) + '</span>' : '') : '';
+  $('obms').textContent = !outs.module ? '' : outs.bms ? (outs.power ? 'BMS is flying: the lamps are live' : 'BMS is running: aircraft power off') + (outs.sim ? ' (demo data)' : '') + '.' : 'Waiting for Falcon BMS: the LEDs stay dark until you are in the cockpit.';
+}
+async function outFlash(port, kind) {
+  const k = (outs.kinds || []).find(x => x.id === kind) || {name: kind};
+  if (!confirm('Write the Glass Forge LED firmware ' + outs.firmware + ' into the board on ' + port + ' (' + k.name + ')?\n\nThe sketch now on this board is replaced (MobiFlight, DCS-BIOS, your own…). Do not unplug the board while it is written (about 10 seconds). Every page is read back to check it.\n\nWrong board type? Nothing is written: the bootloader is asked for the chip first.')) return;
+  const r = await post('/api/outputs/flash', {port, kind});
+  if (!r.ok) alert(await apiErr(r));
+  outRefresh();
+}
+function drawOutEdit() {
+  const el = $('oedit');
+  el.dataset.serial = outSel || '';
+  if (!outSel) { el.innerHTML = '<section class="hcard"><b>No LED board yet</b><p class="kv">Wire your LEDs to an Arduino (each LED with its resistor, or a MAX7219 module for up to 64 LEDs), plug it in and flash the Glass Forge firmware from the list on the left. Then click each BMS lamp and the output it is wired to.</p></section>'; return; }
+  const d = outDraft(outSel), p = outPortOf(outSel);
+  const low = d.direct.filter(x => x.low).map(x => x.pin);
+  el.innerHTML = '<section class="hcard">' +
+    '<div class="row"><input id="oname" placeholder="Name of this board, e.g. Caution panel" style="width:280px" value="' + esc(d.name) + '"><span class="kv">' + esc(d.kind === 'mega2560' ? 'Arduino Mega 2560' : d.kind === 'promicro' ? 'Pro Micro / Leonardo' : 'Arduino Uno / Nano') + ' · id ' + esc(d.serial) + ' · ' + (p ? '<span style="color:var(--ok)">connected on ' + esc(p.name) + '</span>' : 'not connected') + '</span></div>' +
+    '<div class="owire"><span>Direct outputs</span><input type="text" id="opins" value="' + esc(outFormatPins(d.direct.map(x => x.pin), d.kind)) + '" placeholder="e.g. 2-13, A0-A3" title="Pins wired to an LED (through its resistor) or to a transistor / ULN2803 driving a lamp">' +
+    '<span>Active low</span><input type="text" id="olow" value="' + esc(outFormatPins(low, d.kind)) + '" placeholder="pins lit when LOW (LED to +5 V)">' +
+    '<span>MAX7219</span><div class="row"><select id="omaxn" style="padding:4px 8px">' + [0, 1, 2, 3, 4].map(n => '<option value="' + n + '"' + (n === d.maxCount ? ' selected' : '') + '>' + (n ? n + ' chip' + (n > 1 ? 's' : '') + ' (' + 64 * n + ' LEDs)' : 'none') + '</option>').join('') + '</select>' +
+    '<span class="kv">DIN</span><input type="number" id="odin" value="' + d.maxDin + '"><span class="kv">CLK</span><input type="number" id="oclk" value="' + d.maxClk + '"><span class="kv">CS</span><input type="number" id="ocs" value="' + d.maxCs + '"><span class="kv">Brightness</span><input type="range" id="oint" min="0" max="15" value="' + d.intensity + '" style="width:110px"></div></div>' +
+    '<div class="kv" id="owerr"></div>' +
+    '<div class="row"><button class="small" id="oallon">All on (2 s)</button><button class="small" id="oalloff">All off</button><button class="small" id="olearn" title="Glass Forge blinks the outputs one by one: click the lamp that lights">Learn by blinking</button><span class="grow"></span><span class="kv" id="ostate"></span><button class="small" id="orevert">Revert</button><button class="small" id="oforget">Forget board</button><button class="primary" id="oapply">Apply</button></div>' +
+    '<div class="obar" id="obar"></div></section>' +
+    '<div class="ocols"><section class="hcard olamps" id="olamps"></section><section class="hcard oouts" id="oouts"></section></div>';
+  const rewire = () => {
+    let pins, lows;
+    try { pins = outParsePins($('opins').value, d.kind); lows = outParsePins($('olow').value, d.kind); } catch (e) { outErr = String(e); outLive(); return; }
+    outErr = '';
+    outRewire(d, d => {
+      d.direct = pins.map(pin => ({pin, low: lows.includes(pin)}));
+      d.maxCount = +$('omaxn').value; d.maxDin = +$('odin').value; d.maxClk = +$('oclk').value; d.maxCs = +$('ocs').value; d.intensity = +$('oint').value;
+    });
+    drawOutLamps(); drawOutGrid(); outLive();
+  };
+  ['opins', 'olow'].forEach(id => $(id).onchange = rewire);
+  ['omaxn', 'odin', 'oclk', 'ocs', 'oint'].forEach(id => $(id).onchange = rewire);
+  $('oname').oninput = () => { d.name = $('oname').value; outLive(); };
+  $('oallon').onclick = () => outTest(-1, 2000);
+  $('oalloff').onclick = () => outTest(-2, 300);
+  $('olearn').onclick = () => outLearn ? outStopLearn() : outStartLearn();
+  $('orevert').onclick = () => { delete outDrafts[outSel]; outErr = ''; outStopLearn(); drawOutEdit(); };
+  $('oforget').onclick = async () => {
+    if (!outSaved(outSel)) { delete outDrafts[outSel]; drawOutEdit(); return; }
+    if (!confirm('Forget this board and its lamps? (The board itself keeps its firmware.)')) return;
+    const r = await post('/api/outputs/apply', {forget: outSel});
+    if (!r.ok) { alert(await apiErr(r)); return; }
+    delete outDrafts[outSel]; outSel = null; await outRefresh(); drawOutEdit();
+  };
+  $('oapply').onclick = async () => {
+    const r = await post('/api/outputs/apply', {board: outNorm(d)});
+    if (!r.ok) { outMsg = ''; outErr = await apiErr(r); outLive(); return; }
+    outErr = '';
+    const j = await r.json(); outs.boards = j.boards; outDrafts[outSel] = outNorm(outClone(outSaved(outSel)));
+    outMsg = 'Saved: Glass Forge now lights this board from BMS.'; drawOutPorts(); drawOutEdit();
+  };
+  drawOutLamps(); drawOutGrid(); outLive();
+}
+function drawOutLamps() {
+  const d = outDraft(outSel);
+  let h = '', pan = '';
+  for (const l of outs.lamps || []) {
+    if (l.panel !== pan) { pan = l.panel; h += '<div class="pan">' + esc(pan) + '</div>'; }
+    const i = d.map[l.name];
+    h += '<div class="olamp' + (l.name === outLamp ? ' sel' : '') + '" data-l="' + esc(l.name) + '" title="' + esc(l.name) + '"><span class="ldot ' + esc(l.color) + '" data-dot="' + esc(l.name) + '"></span><span>' + esc(l.label) + '</span><span class="to' + (i !== undefined ? ' m' : '') + '">' + esc(i !== undefined ? outName(d, i) + (d.invert[l.name] ? ' (inv)' : '') : '—') + '</span></div>';
+  }
+  const top = $('olamps').scrollTop;
+  $('olamps').innerHTML = '<div class="row"><b>BMS lamps</b><span class="grow"></span><span class="kv">' + Object.keys(d.map).length + ' wired</span></div>' + h;
+  $('olamps').scrollTop = top;
+  $('olamps').querySelectorAll('.olamp').forEach(e => e.onclick = () => {
+    const name = e.dataset.l;
+    if (outLearn) { outAssign(name, outLearn.idx); outLearnNext(); return; }
+    outLamp = name; outCell = null;
+    drawOutLamps(); drawOutGrid(); outLive();
+  });
+}
+function outCellHTML(d, i, short) {
+  const l = outLampOf(d, i), info = l ? outLampInfo(l) : null;
+  return '<button class="ocell' + (l ? ' map' : '') + (i === outCell || (l && l === outLamp) ? ' sel' : '') + (outLearn && outLearn.idx === i ? ' learn' : '') + '" data-o="' + i + '" title="' + esc(outName(d, i) + (l ? ' → ' + info.label : ' (free)')) + '">' +
+    '<span class="on">' + esc(short) + '</span>' + (l ? esc(info.label) : '') + '</button>';
+}
+function drawOutGrid() {
+  const d = outDraft(outSel);
+  let h = '<div class="row"><b>Outputs</b><span class="kv">' + outCount(d) + ' on this board</span><span class="grow"></span><button class="small" id="onext" title="Wire the selected lamp to the first free output">Next free</button></div>';
+  if (d.direct.length) h += '<div class="label">Direct pins</div><div class="ogrid" style="grid-template-columns:repeat(auto-fill,minmax(82px,1fr))">' + d.direct.map((p, i) => outCellHTML(d, i, outPinName(p.pin, d.kind) + (p.low ? ' ↓' : ''))).join('') + '</div>';
+  for (let c = 0; c < d.maxCount; c++) {
+    h += '<div class="label">MAX7219 #' + (c + 1) + (c === 0 ? ' (wired to the Arduino)' : '') + '</div><div class="omax"><span></span>' + OUT_SEG.map(s => '<span class="h">SEG ' + s + '</span>').join('');
+    for (let r = 0; r < 8; r++) {
+      h += '<span class="rh">DIG' + r + '</span>';
+      for (let s = 0; s < 8; s++) { const i = d.direct.length + 64 * c + 8 * r + s; h += outCellHTML(d, i, r + '·' + OUT_SEG[s]); }
+    }
+    h += '</div>';
+  }
+  if (!outCount(d)) h += '<p class="kv">No output: enter the pins wired to LEDs above, or the number of MAX7219 chips.</p>';
+  $('oouts').innerHTML = h;
+  $('oouts').querySelectorAll('.ocell').forEach(e => e.onclick = () => {
+    const i = +e.dataset.o;
+    if (outLearn) { outLearn.idx = i; drawOutGrid(); outLive(); return; }
+    if (outLamp) { outAssign(outLamp, i); outLamp = outNextLamp(outLamp); outCell = null; }
+    else outCell = outCell === i ? null : i;
+    drawOutLamps(); drawOutGrid(); outLive();
+  });
+  $('onext').disabled = !outLamp;
+  $('onext').onclick = () => {
+    if (!outLamp) return;
+    const used = new Set(Object.values(d.map));
+    let i = 0; while (i < outCount(d) && used.has(i)) i++;
+    if (i >= outCount(d)) { alert('Every output of this board is used.'); return; }
+    outAssign(outLamp, i); outLamp = outNextLamp(outLamp);
+    drawOutLamps(); drawOutGrid(); outLive();
+  };
+}
+function outAssign(lamp, i) {
+  const d = outDraft(outSel);
+  for (const l of Object.keys(d.map)) if (d.map[l] === i) { delete d.map[l]; delete d.invert[l]; }
+  d.map[lamp] = i;
+}
+function outNextLamp(lamp) { // the next lamp of the list with no output yet
+  const d = outDraft(outSel), l = outs.lamps || [], k = l.findIndex(x => x.name === lamp);
+  for (let j = 1; j <= l.length; j++) { const x = l[(k + j) % l.length]; if (d.map[x.name] === undefined) return x.name; }
+  return null;
+}
+async function outTest(i, ms) {
+  const r = await post('/api/outputs/test', {board: outNorm(outDraft(outSel)), index: i, ms});
+  if (!r.ok && !outLearn) { outErr = await apiErr(r); outLive(); } else if (r.ok && !outLearn) { outErr = ''; }
+  return r.ok;
+}
+function outStartLearn() {
+  const d = outDraft(outSel);
+  if (!outPortOf(outSel)) { alert('Connect this board first.'); return; }
+  if (!outCount(d)) return;
+  const used = new Set(Object.values(d.map));
+  let i = outCell !== null ? outCell : 0; while (i < outCount(d) - 1 && used.has(i) && outCell === null) i++;
+  outLearn = {idx: i, on: false, timer: null};
+  outLamp = null; outCell = null;
+  outLearn.timer = setInterval(() => { if (!outLearn || $('tab-out').hidden) { outStopLearn(); return; } outLearn.on = !outLearn.on; outTest(outLearn.on ? outLearn.idx : -2, 1500); }, 450);
+  drawOutLamps(); drawOutGrid(); outLive();
+}
+function outLearnNext() {
+  const d = outDraft(outSel), used = new Set(Object.values(d.map));
+  let i = outLearn.idx + 1; while (i < outCount(d) && used.has(i)) i++;
+  if (i >= outCount(d)) { outStopLearn(); outMsg = 'Every output was shown. Apply to keep the lamps you clicked.'; }
+  else outLearn.idx = i;
+  drawOutLamps(); drawOutGrid(); outLive();
+}
+function outStopLearn() {
+  if (!outLearn) return;
+  clearInterval(outLearn.timer); outLearn = null;
+  if (outSel && outPortOf(outSel)) outTest(-2, 50);
+  if ($('oedit').dataset.serial) { drawOutLamps(); drawOutGrid(); outLive(); }
+}
+function outLive() {
+  if (!outSel || !$('obar')) return;
+  const d = outDraft(outSel), conn = !!outPortOf(outSel);
+  for (const l of outs.lamps || []) { const e = document.querySelector('[data-dot="' + CSS.escape(l.name) + '"]'); if (e) e.classList.toggle('on', !!l.on); }
+  document.querySelectorAll('#oouts .ocell').forEach(e => { const c = outLit(d, +e.dataset.o); e.classList.remove('lit', 'amber', 'red', 'green', 'white'); if (c) e.classList.add('lit', c); });
+  const err = outCheck(d), shown = outErr || err;
+  $('owerr').innerHTML = shown ? '<span style="color:var(--err)">' + esc(shown) + '</span>' : '';
+  const dirty = outDirty(outSel);
+  $('oapply').disabled = !dirty || !!err; $('orevert').disabled = !dirty || !outSaved(outSel);
+  $('ostate').textContent = dirty ? 'Not applied yet' : outMsg || 'Saved';
+  ['oallon', 'oalloff', 'olearn'].forEach(id => { $(id).disabled = !conn || !!err; $(id).title = conn ? '' : 'The board is not connected'; });
+  $('olearn').textContent = outLearn ? 'Stop learning' : 'Learn by blinking';
+  let b;
+  if (outLearn) b = '<span class="ldot on amber"></span><b>' + esc(outName(d, outLearn.idx)) + '</b> is blinking. Click the lamp it lights in the list, or <button class="small" id="oskip">Nothing lit: next</button><button class="small" id="ostop">Stop</button>';
+  else if (outLamp) {
+    const info = outLampInfo(outLamp), i = d.map[outLamp];
+    b = '<span class="ldot ' + esc(info.color) + (info.on ? ' on' : '') + '"></span><b>' + esc(info.label) + '</b> <span class="kv">(' + esc(info.panel || '') + ')</span> → ' +
+      (i !== undefined ? '<b>' + esc(outName(d, i)) + '</b> <button class="small" id="otest"' + (conn ? '' : ' disabled') + '>Test 1 s</button><button class="small" id="oclear">Clear</button><label class="tog"><input type="checkbox" id="oinv"' + (d.invert[outLamp] ? ' checked' : '') + '> Lit when the lamp is off</label>'
+        : '<span class="kv">not wired: click its output on the right, or Next free.</span>');
+  } else if (outCell !== null && outCell < outCount(d)) {
+    const l = outLampOf(d, outCell);
+    b = '<b>' + esc(outName(d, outCell)) + '</b> → ' + (l ? esc(outLampInfo(l).label) + ' <button class="small" id="oclear">Clear</button>' : '<span class="kv">free</span>') + ' <button class="small" id="otest"' + (conn ? '' : ' disabled') + '>Test 1 s</button>';
+  } else b = '<span class="kv">Click a lamp, then the output it is wired to (Esc: none selected). <b>Test</b> lights one output for 1 s; <b>Learn by blinking</b> shows the outputs one by one. Nothing is saved before <b>Apply</b>.</span>';
+  if ($('obar').dataset.b !== b) {
+    $('obar').innerHTML = b; $('obar').dataset.b = b;
+    if ($('oskip')) $('oskip').onclick = outLearnNext;
+    if ($('ostop')) $('ostop').onclick = outStopLearn;
+    if ($('otest')) $('otest').onclick = () => outTest(outLamp ? d.map[outLamp] : outCell, 1000);
+    if ($('oclear')) $('oclear').onclick = () => { const l = outLamp || outLampOf(d, outCell); delete d.map[l]; delete d.invert[l]; drawOutLamps(); drawOutGrid(); outLive(); };
+    if ($('oinv')) $('oinv').onchange = () => { if ($('oinv').checked) d.invert[outLamp] = true; else delete d.invert[outLamp]; drawOutLamps(); outLive(); };
+  }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('tab-out').hidden && (outLamp || outCell !== null)) { outLamp = null; outCell = null; if (outSel) { drawOutLamps(); drawOutGrid(); outLive(); } } });
+$('oscan').onclick = async () => { if (!confirm('Find boards asks every free serial port. A free Arduino of another tool (MobiFlight, BMSAIT…) restarts once when its port is opened. Continue?')) return; const r = await post('/api/outputs/scan', {}); if (!r.ok) alert(await apiErr(r)); outRefresh(); };
 // ---------- Layout ----------
 // Every window of this PC on the monitors: instruments and BMS Glass (settings
 // of Glass Forge, saved by Apply) and RTT displays (RTTClient.ini, through the

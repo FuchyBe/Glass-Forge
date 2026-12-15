@@ -324,3 +324,50 @@ func TestRenamedFamilies(t *testing.T) {
 		t.Fatalf("%+v", p.Learned)
 	}
 }
+
+// An alpha.16 profile (no LED outputs) opens unchanged; LED boards added by
+// alpha.17 are saved next to the older work and to fields of a newer
+// version, and read back.
+func TestAlpha16OpensAndKeepsOutputs(t *testing.T) {
+	d := t.TempDir()
+	b, err := os.ReadFile("testdata/profile-0.1.0-alpha.16.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	os.WriteFile(filepath.Join(d, "profile.json"), b, 0o644)
+	s, err := Open(d, "0.1.0-alpha.17")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := s.Get()
+	if p.Schema != Schema || len(p.Learned) != 2 || p.GlassCmds == nil || len(p.Outputs) != 0 || len(p.Modules) != 5 {
+		t.Fatalf("alpha.16 work lost: %+v", p)
+	}
+	err = s.Update(func(p *Profile) bool {
+		p.SetLedBoard(LedBoard{Serial: "A1B2C3D4E5F60718", Name: "Caution panel", Kind: "uno",
+			Direct: []LedPin{{Pin: 2}, {Pin: 3, Low: true}}, MaxCount: 1, MaxDIN: 10, MaxCLK: 11, MaxCS: 12, Intensity: 8,
+			Map: map[string]int{"MasterCaution": 0, "FLCS": 2, "EngineFault": 65}, Invert: map[string]bool{"FLCS": true}})
+		p.SetLedBoard(LedBoard{Serial: "0000000000000002", Kind: "mega2560"})
+		return true
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s2, _ := Open(d, "0.1.0-alpha.17")
+	p = s2.Get()
+	lb, ok := p.LedBoard("A1B2C3D4E5F60718")
+	if !ok || lb.Name != "Caution panel" || len(lb.Direct) != 2 || !lb.Direct[1].Low || lb.MaxCount != 1 || lb.MaxCS != 12 || lb.Map["EngineFault"] != 65 || !lb.Invert["FLCS"] || len(p.Outputs) != 2 {
+		t.Fatalf("outputs not read back: %+v", p.Outputs)
+	}
+	if len(p.Learned) != 2 || p.Learned[0].Aircraft != "F-16" || p.GlassCmds == nil {
+		t.Fatalf("older work lost: %+v", p)
+	}
+	out, _ := os.ReadFile(filepath.Join(d, "profile.json"))
+	if !strings.Contains(string(out), `"futureField"`) || !strings.Contains(string(out), `"outputs"`) {
+		t.Errorf("not kept:\n%s", out)
+	}
+	s2.Update(func(p *Profile) bool { return p.ForgetLedBoard("0000000000000002") })
+	if l := s2.Get().Outputs; len(l) != 1 || l[0].Serial != "A1B2C3D4E5F60718" {
+		t.Fatalf("forget: %+v", l)
+	}
+}
