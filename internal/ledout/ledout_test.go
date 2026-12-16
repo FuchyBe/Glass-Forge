@@ -307,3 +307,34 @@ func waitFor(t *testing.T, ok func() bool, msg string) {
 	}
 	t.Fatal(msg)
 }
+
+func TestHealth(t *testing.T) {
+	f, a, _ := fakePorts()
+	m := NewManager(f, fast)
+	defer m.Close()
+	m.Scan(true)
+	serial := "00000000000000A1"
+	// as if the link had been open 10 s
+	_, b := m.boardBySerial(serial)
+	b.conn.opened = time.Now().Add(-10 * time.Second)
+	a.mu.Lock()
+	a.boot = time.Now().Add(-10 * time.Second)
+	a.CRCErrors = 3
+	a.BrownOut = true
+	a.mu.Unlock()
+	h, err := m.Health(serial)
+	if err != nil || h.Restarted || h.CRCErrors != 3 || h.Uptime < 9 || h.Open < 9 {
+		t.Fatalf("health %+v %v", h, err)
+	}
+	cfg := Config{Direct: []Pin{{Pin: 2}, {Pin: 3}}}
+	if err := m.Test(serial, cfg, TestAllOn, time.Second); err != nil {
+		t.Fatal(err)
+	}
+	h, err = m.Health(serial)
+	if err != nil || !h.Restarted {
+		t.Fatalf("a restart under load must be seen: %+v %v", h, err)
+	}
+	if _, err := m.Health("00000000000000FF"); err == nil {
+		t.Error("unknown board")
+	}
+}
