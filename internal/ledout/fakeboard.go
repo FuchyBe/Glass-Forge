@@ -20,6 +20,10 @@ type FakeBoard struct {
 	Silent bool
 	// NoBootHello: no HELLO at start (a Pro Micro: no reset on open).
 	NoBootHello bool
+	// CRCErrors: the CRC errors the board reports in PONG (tests).
+	CRCErrors int
+	// BrownOut: the board restarts when every output is lit (a weak supply).
+	BrownOut bool
 
 	mu      sync.Mutex
 	cfg     Config
@@ -27,6 +31,7 @@ type FakeBoard struct {
 	last    time.Time
 	frames  int
 	opened  int
+	boot    time.Time
 	got     []byte // every byte received (tests: "nothing was sent")
 	current *serialport.End
 }
@@ -46,6 +51,7 @@ func (b *FakeBoard) Attach(f *serialport.Fake, name string) {
 		b.opened++
 		b.current = dev
 		b.cfg, b.out = Config{}, nil // reset: RAM configuration lost
+		b.boot = time.Now()
 		b.mu.Unlock()
 		go b.run(dev)
 		return host, nil
@@ -143,13 +149,20 @@ func (b *FakeBoard) handle(dev *serialport.End, m Msg) {
 			b.out[k] = i == TestAllOn || k == i
 		}
 		b.last = time.Now()
+		if b.BrownOut && i == TestAllOn && len(b.out) > 0 {
+			b.boot = time.Now().Add(time.Second) // restarted under the load
+		}
 		st := byte(StOK)
 		if i < TestAllOff && i >= len(b.out) {
 			st = StBadPin
 		}
 		b.reply(dev, TTest|TReply, []byte{st})
 	case TPing:
-		b.reply(dev, TPing|TReply, []byte{byte(b.frames), byte(b.frames >> 8), 0, 0, 1, 0})
+		up := 0
+		if d := time.Since(b.boot); d > 0 {
+			up = int(d / time.Second)
+		}
+		b.reply(dev, TPing|TReply, []byte{byte(b.frames), byte(b.frames >> 8), byte(b.CRCErrors), byte(b.CRCErrors >> 8), byte(up), byte(up >> 8)})
 	case TNewID:
 		b.Serial[7]++
 		b.reply(dev, THello|TReply, EncodeHello(b.hello(), b.Serial, [3]byte{1, 0, 0}))

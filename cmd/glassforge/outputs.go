@@ -397,6 +397,17 @@ func checkLedBoard(b *profile.LedBoard, hello *ledout.Hello) error {
 			delete(b.Invert, lamp)
 		}
 	}
+	panels := map[string]bool{}
+	for _, l := range bmsdata.LightNames() {
+		panels[l.Panel] = true
+	}
+	var ps []string
+	for _, p := range b.Panels {
+		if panels[p] && !contains(ps, p) {
+			ps = append(ps, p)
+		}
+	}
+	b.Panels = ps
 	return nil
 }
 

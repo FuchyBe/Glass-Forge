@@ -198,6 +198,9 @@ type LedBoard struct {
 	Map map[string]int `json:"map,omitempty"`
 	// Invert: lamps whose output is lit when the lamp is OFF.
 	Invert map[string]bool `json:"invert,omitempty"`
+	// Panels: the cockpit panels this board lights ("CAUTION",
+	// "GLARESHIELD"…, bmsdata.LightInfo.Panel): the lamps offered first.
+	Panels []string `json:"panels,omitempty"`
 }
 
 // LedPin is a direct output pin of a LED board.

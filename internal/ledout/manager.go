@@ -364,6 +364,40 @@ func (m *Manager) Test(serial string, cfg Config, i int, d time.Duration) error 
 	return nil
 }
 
+// Health is what a board says about its link and its power.
+type Health struct {
+	Frames    int    `json:"frames"`
+	CRCErrors int    `json:"crcErrors"` // corrupted messages seen by the board
+	Uptime    int    `json:"uptime"`    // seconds since the board started
+	Open      int    `json:"open"`      // seconds since Glass Forge opened its port
+	Errors    int    `json:"errors"`    // errors the board sent back
+	LastError string `json:"lastError,omitempty"`
+	// Restarted: the board started again after its port was opened (a
+	// supply too weak, a loose cable): its uptime is shorter than the link.
+	Restarted bool `json:"restarted"`
+}
+
+// Health asks a connected board for its counters.
+func (m *Manager) Health(serial string) (Health, error) {
+	m.mu.Lock()
+	_, b := m.boardBySerial(serial)
+	m.mu.Unlock()
+	if b == nil {
+		return Health{}, errors.New("this board is not connected")
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	fr, crc, up, err := b.conn.Ping()
+	if err != nil {
+		return Health{}, err
+	}
+	h := Health{Frames: fr, CRCErrors: crc, Uptime: up, Open: int(time.Since(b.conn.opened) / time.Second)}
+	h.Errors, h.LastError = b.conn.Errors()
+	// uptime is 16 bits of seconds (18 h): compare only before it wraps
+	h.Restarted = h.Open < 60000 && up+3 < h.Open
+	return h, nil
+}
+
 // StopTest ends a test at once.
 func (m *Manager) StopTest(serial string) {
 	m.mu.Lock()

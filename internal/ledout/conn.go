@@ -38,6 +38,7 @@ type Conn struct {
 	errs    int // T_ERROR received
 	lastErr string
 	badCRC  int
+	opened  time.Time // the port was opened (most Arduinos restart then)
 }
 
 // Probe opens a port and waits for a Glass Forge board. Only a HELLO
@@ -48,7 +49,7 @@ func Probe(prov serialport.Provider, name string, t Timing) (*Conn, error) {
 	if err != nil {
 		return nil, err
 	}
-	c := &Conn{port: p, replies: make(chan Msg, 32), done: make(chan struct{})}
+	c := &Conn{port: p, replies: make(chan Msg, 32), done: make(chan struct{}), opened: time.Now()}
 	go c.read()
 	start := time.Now()
 	next := t.Ask
@@ -272,3 +273,10 @@ func (c *Conn) Close() error {
 
 // Port is the port name.
 func (c *Conn) Port() string { return c.port.Name() }
+
+// Errors returns the T_ERROR messages received and the last one.
+func (c *Conn) Errors() (int, string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.errs, c.lastErr
+}

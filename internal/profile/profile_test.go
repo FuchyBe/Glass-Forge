@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strconv"
 	"strings"
 	"testing"
@@ -369,5 +370,37 @@ func TestAlpha16OpensAndKeepsOutputs(t *testing.T) {
 	s2.Update(func(p *Profile) bool { return p.ForgetLedBoard("0000000000000002") })
 	if l := s2.Get().Outputs; len(l) != 1 || l[0].Serial != "A1B2C3D4E5F60718" {
 		t.Fatalf("forget: %+v", l)
+	}
+}
+
+// An alpha.17 profile (LED boards without panels) opens unchanged; the
+// panels of alpha.18 are saved and read back with the rest of the board.
+func TestAlpha17OpensAndKeepsPanels(t *testing.T) {
+	d := t.TempDir()
+	b, err := os.ReadFile("testdata/profile-0.1.0-alpha.17.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	os.WriteFile(filepath.Join(d, "profile.json"), b, 0o644)
+	s, err := Open(d, "0.1.0-alpha.18")
+	if err != nil {
+		t.Fatal(err)
+	}
+	lb, ok := s.Get().LedBoard("5EED00C0FFEE0017")
+	if !ok || lb.Name != "Caution panel" || lb.MaxCount != 1 || !lb.Direct[1].Low || lb.Map["EngineFault"] != 9 || !lb.Invert["FLCS"] || len(lb.Panels) != 0 {
+		t.Fatalf("alpha.17 board lost: %+v", lb)
+	}
+	err = s.Update(func(p *Profile) bool {
+		lb.Panels = []string{"CAUTION", "GLARESHIELD"}
+		p.SetLedBoard(lb)
+		return true
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s2, _ := Open(d, "0.1.0-alpha.18")
+	lb2, _ := s2.Get().LedBoard("5EED00C0FFEE0017")
+	if !reflect.DeepEqual(lb2.Panels, []string{"CAUTION", "GLARESHIELD"}) || lb2.Map["MasterCaution"] != 0 || len(s2.Get().Modules) == 0 {
+		t.Fatalf("panels not read back: %+v", lb2)
 	}
 }

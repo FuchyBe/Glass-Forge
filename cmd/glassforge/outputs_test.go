@@ -195,3 +195,53 @@ func waitTrue(t *testing.T, ok func() bool, msg string) {
 	}
 	t.Fatal(msg)
 }
+
+func TestLedFindings(t *testing.T) {
+	has := func(f []ledFinding, level, title string) bool {
+		for _, x := range f {
+			if x.Level == level && strings.Contains(x.Title, title) {
+				return true
+			}
+		}
+		return false
+	}
+	b := profile.LedBoard{Serial: "00000000000000A1", Kind: "uno", Direct: []profile.LedPin{{Pin: 2}, {Pin: 3}}}
+	if f := ledFindings(b, nil, ledout.Health{}, nil); !has(f, "err", "not connected") {
+		t.Errorf("not connected: %+v", f)
+	}
+	hl := &ledout.Hello{Kind: ledout.KindUno, Board: "uno", Firmware: ledout.FirmwareVersion, DigitalPin: 20, MaxDirect: 18, MaxChain: 4, Caps: 3}
+	port := &ledout.PortState{Name: "COM3", Status: ledout.StatusBoard, Hello: hl}
+	if f := ledFindings(b, port, ledout.Health{Uptime: 50, Open: 50}, nil); len(f) != 1 || f[0].Level != "ok" {
+		t.Errorf("clean board: %+v", f)
+	}
+	f := ledFindings(b, port, ledout.Health{Uptime: 2, Open: 50, Restarted: true, CRCErrors: 4}, nil)
+	if !has(f, "err", "restarted") || !has(f, "warn", "damaged") {
+		t.Errorf("restart + crc: %+v", f)
+	}
+	b2 := b
+	b2.Kind = "mega2560"
+	if f := ledFindings(b2, port, ledout.Health{}, nil); !has(f, "err", "not the board type") {
+		t.Errorf("kind: %+v", f)
+	}
+	b3 := b
+	b3.MaxCount, b3.MaxDIN, b3.MaxCLK, b3.MaxCS, b3.Intensity = 2, 12, 11, 10, 15
+	if f := ledFindings(b3, port, ledout.Health{}, nil); !has(f, "warn", "MAX7219") {
+		t.Errorf("power: %+v", f)
+	}
+	old := *hl
+	old.Firmware = "0.9.0"
+	if f := ledFindings(b, &ledout.PortState{Status: ledout.StatusBoard, Hello: &old}, ledout.Health{}, nil); !has(f, "warn", "Old firmware") {
+		t.Errorf("firmware: %+v", f)
+	}
+}
+
+func TestLedBoardPanels(t *testing.T) {
+	b := profile.LedBoard{Serial: "00000000000000a1", Kind: "uno", Direct: []profile.LedPin{{Pin: 2}},
+		Panels: []string{"CAUTION", "NOPE", "GLARESHIELD", "CAUTION"}}
+	if err := checkLedBoard(&b, nil); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(b.Panels, []string{"CAUTION", "GLARESHIELD"}) {
+		t.Errorf("panels %v", b.Panels)
+	}
+}

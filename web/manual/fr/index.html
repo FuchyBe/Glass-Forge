@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="../img/icon.svg" type="image/svg+xml">
-<title>Glass Forge 0.1.0-alpha.17 - Manuel utilisateur</title>
+<title>Glass Forge 0.1.0-alpha.18 - Manuel utilisateur</title>
 <style>
 :root{--navy:#12202e;--ink:#1d2730;--dim:#5b6770;--line:#d5dce2;--soft:#f3f6f8;--blue:#2e7dd1;--amber:#c97f0a;--red:#cc3b3b;--green:#1c8a58}
 @page{size:A4;margin:16mm 15mm 18mm}
@@ -86,7 +86,7 @@ table.tests td:last-child{width:60px}
 <div class="cover">
   <h1 style="display:flex;align-items:center;gap:14px"><img src="../img/icon.svg" alt="" width="54" height="54" style="border-radius:12px">GLASS FORGE</h1>
   <p style="font-style:italic;color:#8a96a0;margin:4px 0 10px">One Forge to map them all, one Forge to find them, one Forge to light them all and in the cockpit bind them.</p>
-  <p>Manuel utilisateur - version 0.1.0-alpha.17</p>
+  <p>Manuel utilisateur - version 0.1.0-alpha.18</p>
   <p>Voyez votre cockpit de F-16 ou de F-15C, apprenez vos interrupteurs sur les vraies cartes, placez vos écrans RTT, dépannez votre key file Falcon BMS.</p>
   <span class="tag">Famille BMS Glass - Fuchs-Be - gratuit, Windows</span>
   <p class="support">Aide, bugs, idées : <a href="https://discord.gg/DM8kzF3gJE">Rejoindre le Discord (aide, bugs, idées)</a> &middot; Glass Forge est gratuit à vie : <a href="https://ko-fi.com/fabianfuchs">Soutenir le projet (Ko-fi)</a></p>
@@ -561,6 +561,17 @@ table.tests td:last-child{width:60px}
   <li><span class="btn p">Apply</span> enregistre l'attribution (votre profil). Tant que le module est actif, les LED suivent BMS 20 fois par seconde, clignotements compris. Si Glass Forge s'arrête, la carte éteint toutes les LED au bout de 2 s.</li>
 </ol>
 <p>Les vitesses de clignotement sont approchées (BMS indique quels voyants clignotent, pas à quelle vitesse). Les cautions NUCLEAR et EEC ne sont pas exportées par BMS. Le source du firmware est dans le dépôt de Glass Forge (<code>firmware/glassforge-led</code>, GPL-3.0).</p>
+
+<h3>Vérifier une carte et apprendre ses voyants (alpha.18)</h3>
+<p>Une carte peut allumer plusieurs panneaux (panneau caution, glareshield, indexers…). Quand une carte pas encore configurée est branchée, l'onglet Outputs ouvre de lui-même <b>Check this board</b> ; <span class="btn">Check board</span> le rouvre à tout moment, et <span class="btn">Skip the test</span> passe directement aux voyants.</p>
+<ol class="steps">
+  <li><b>Contrôles</b> : Glass Forge demande à la carte son firmware, son type, son identifiant, le câblage, les messages USB abîmés et si elle a redémarré d'elle-même (alimentation trop faible), et estime le courant de vos LED. Une LED grillée ou inversée ne renvoie rien : les étapes suivantes vous le demandent.</li>
+  <li><b>Tout allumé</b> : toutes les LED sont allumées. Répondez <b>All lit</b>, <b>Some stay dark</b>, <b>Nothing lights</b> ou <b>Dim or flickering</b> ; chaque réponse indique quoi vérifier. Une carte qui redémarre quand tout est allumé est signalée ici (alimentation). LED câblées vers le +5 V : <span class="btn">Make every pin active low</span>.</li>
+  <li><b>Tout éteint</b> : toutes les LED sont éteintes. Répondez <b>All dark</b>, <b>Some stay lit</b> ou <b>Everything stays lit</b>.</li>
+  <li><b>Résultat</b> : ce qu'il faut corriger, puis <span class="btn p">ACK</span>.</li>
+  <li><b>Voyants</b> : cochez les <b>Panels on this board</b> ; la liste des voyants ne montre alors que les leurs (<span class="btn">All panels</span> montre les autres). <span class="btn p">Start learning</span> : une seule sortie clignote à la fois ; cliquez le voyant qui clignote et Glass Forge passe seul à la sortie suivante. <span class="btn">Back</span> annule le dernier clic, <span class="btn">Nothing lit / unused</span> saute une sortie, <span class="btn">Skip the rest of MAX7219 #n</span> passe à la puce suivante, <span class="btn">Stop</span> arrête à tout moment. Ce que vous avez cliqué est gardé ; <b>Learn by blinking</b> reprend à la première sortie libre. Rien n'est enregistré avant <span class="btn p">Apply</span>.</li>
+</ol>
+<p><span class="btn">Export…</span> enregistre le câblage, les panneaux et les voyants d'une carte dans un fichier <code>.gfled.json</code> (sans l'identifiant de la carte) ; <span class="btn">Import…</span> charge un tel fichier dans une autre carte, pour une carte de rechange ou un panneau partagé entre builders. Vérifiez, puis <b>Apply</b>. Les imports F4ToPokeys, FAST et MFD Extractor viendront plus tard.</p>
 
 <h2 id="inputs" class="pb"><span class="n">7</span>La page Inputs</h2>
 <p>Cliquez sur <b>Inputs</b> dans la barre du haut. Basculez un interrupteur ou appuyez sur un bouton de votre cockpit : Glass Forge montre aussitôt ce que BMS va voir. Vos cartes continuent de fonctionner dans BMS et Helios en même temps ; Glass Forge ne fait qu'écouter.</p>
@@ -1043,7 +1054,7 @@ table.tests td:last-child{width:60px}
 <p>Ayez <code>Glass-Forge.exe</code> dans un dossier de votre choix. BMS peut rester fermé.</p>
 <table class="tests">
 <tr><th>#</th><th>Test</th><th>Résultat attendu</th><th>OK / KO</th></tr>
-<tr><td>A1</td><td>Placez <code>Glass-Forge.exe</code> dans un dossier quelconque (il n'y a pas d'installateur). Double-cliquez dessus. Si Windows SmartScreen vous avertit, cliquez sur <b>More info</b>, puis sur <b>Run anyway</b>.</td><td>En moins de 3 s, la fenêtre Glass Forge s'ouvre (ou votre navigateur sur <code>http://127.0.0.1:8722</code> si vous avez choisi le navigateur, ou sans WebView2). Elle affiche le titre Glass Forge et les onglets <b>Cockpit</b>, <b>Troubleshoot</b>, <b>Inputs</b> (et <b>Screens</b> si ce module est actif) dans la barre du haut, et la version à droite de la barre du haut (par exemple <b>v0.1.0-alpha.17</b>). Au tout premier démarrage, l'écran d'accueil <b>What do you want to do?</b> s'affiche d'abord : cliquez sur <b>Continue</b>.</td><td></td></tr>
+<tr><td>A1</td><td>Placez <code>Glass-Forge.exe</code> dans un dossier quelconque (il n'y a pas d'installateur). Double-cliquez dessus. Si Windows SmartScreen vous avertit, cliquez sur <b>More info</b>, puis sur <b>Run anyway</b>.</td><td>En moins de 3 s, la fenêtre Glass Forge s'ouvre (ou votre navigateur sur <code>http://127.0.0.1:8722</code> si vous avez choisi le navigateur, ou sans WebView2). Elle affiche le titre Glass Forge et les onglets <b>Cockpit</b>, <b>Troubleshoot</b>, <b>Inputs</b> (et <b>Screens</b> si ce module est actif) dans la barre du haut, et la version à droite de la barre du haut (par exemple <b>v0.1.0-alpha.18</b>). Au tout premier démarrage, l'écran d'accueil <b>What do you want to do?</b> s'affiche d'abord : cliquez sur <b>Continue</b>.</td><td></td></tr>
 <tr><td>A2</td><td>1. Glass Forge étant toujours lancé, double-cliquez une seconde fois sur <code>Glass-Forge.exe</code>.<br>2. Appuyez sur <b>Ctrl+Maj+Échap</b> pour ouvrir le Gestionnaire des tâches ; dans l'onglet <b>Processus</b> (ou <b>Détails</b>) cherchez <b>Glass-Forge.exe</b>.</td><td>La fenêtre de la copie déjà lancée revient au premier plan (en mode navigateur : un nouvel onglet sur la même adresse). Le Gestionnaire des tâches ne liste qu'un seul <b>Glass-Forge.exe</b>.</td><td></td></tr>
 <tr><td>A3</td><td>1. Cliquez sur l'onglet <b>Troubleshoot</b> (barre du haut) et lisez le champ <b>BMS folder</b> sous la barre du haut.<br>2. Dans la barre du haut, ouvrez la liste <b>Key file</b>.<br>3. Dans l'Explorateur de fichiers, ouvrez <code>Falcon BMS 4.38\User\Config</code> (votre dossier BMS) et regardez les fichiers <code>.key</code>.</td><td>Le champ <b>BMS folder</b> contient votre dossier BMS sans que vous ayez rien tapé. La liste <b>Key file</b> montre tous les fichiers <code>.key</code> de <code>User\Config</code>, avec les mêmes noms que dans l'Explorateur. (Si le dossier n'est pas trouvé, tapez-le dans le champ, cliquez sur <b>Use this folder</b>, et notez KO.)</td><td></td></tr>
 <tr><td>A4</td><td>Restez sur <b>Troubleshoot</b>, avec votre key file habituel choisi dans la liste <b>Key file</b> (barre du haut). Regardez les pastilles (<b>error(s)</b>, <b>to review</b>, <b>check(s) passed</b>) et lisez chaque carte ambre : titre, explication et, en bas à gauche, le nom du key file et les numéros de ligne. Ouvrez ce key file dans un éditeur de texte, allez à ces lignes et vérifiez-les sur votre cockpit.</td><td>Chaque carte décrit quelque chose de réel aux lignes qu'elle cite. Notez toute fausse alerte, et tout problème connu de votre key file qu'aucune carte ne montre. (Aucune carte ambre et rien d'anormal dans votre key file est aussi une réussite.)</td><td></td></tr>
@@ -1272,6 +1283,15 @@ table.tests td:last-child{width:60px}
 <tr><td>O4</td><td>Si vous avez un module MAX7219 : réglez nombre et broches, <b>All on</b>, <b>All off</b>, <b>Learn by blinking</b>.</td><td>Toutes les LED allumées puis éteintes ; Learn by blinking attribue le voyant cliqué.</td><td></td></tr>
 <tr><td>O5</td><td>Volez : master caution, train sorti/rentré, un tir sur le RWR, démarrage EPU ou JFS.</td><td>Les LED suivent BMS ; les voyants clignotants clignotent (notez si la vitesse semble fausse).</td><td></td></tr>
 <tr><td>O6</td><td>Quittez Glass Forge (icône près de l'horloge › Quit), puis débranchez l'Arduino et rebranchez-le sur un autre port USB, et relancez Glass Forge.</td><td>LED éteintes en 2 s après la fermeture ; au démarrage la carte est retrouvée seule si son port est déjà connu ; sur un autre port, cliquez Find boards : même carte, même attribution.</td><td></td></tr>
+</table>
+<h4>Alpha.18 — Vérification et apprentissage des cartes LED</h4>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Attendu</th><th>OK / KO</th></tr>
+<tr><td>O7</td><td>Branchez une carte LED Glass Forge pas encore configurée (ou Forget board, puis rebranchez-la) ; ouvrez Outputs.</td><td><b>Check this board</b> s'ouvre de lui-même ; les contrôles listent ce que Glass Forge voit (ou Nothing wrong seen).</td><td></td></tr>
+<tr><td>O8</td><td><b>Next</b> à travers All on et All off ; répondez ce que vous voyez ; essayez une mauvaise réponse.</td><td>Toutes les LED allumées, puis éteintes ; chaque mauvaise réponse indique quoi vérifier ; Résultat, puis <b>ACK</b>.</td><td></td></tr>
+<tr><td>O9</td><td>Cochez deux panneaux (par ex. CAUTION et GLARESHIELD), <b>Start learning</b> ; cliquez le voyant de 3 sorties, <b>Back</b> une fois, <b>Nothing lit / unused</b> une fois, <b>Stop</b>, puis de nouveau <b>Learn by blinking</b>.</td><td>Seuls les voyants de ces panneaux sont listés ; Back annule le dernier clic ; la reprise se fait à la première sortie libre ; <b>Apply</b> garde les voyants.</td><td></td></tr>
+<tr><td>O10</td><td><b>Export…</b>, puis sur une autre carte (ou après Forget board) <b>Import…</b> du fichier, <b>Apply</b>.</td><td>Même câblage, mêmes panneaux et voyants ; l'identifiant de la carte n'est pas dans le fichier.</td><td></td></tr>
+<tr><td>O11</td><td>Si possible : beaucoup de LED sur l'alimentation USB, <b>Check board</b> › All on.</td><td>Une carte qui redémarre sous la charge est signalée (alimentation).</td><td></td></tr>
 </table>
 <p>Limites connues : un interrupteur déjà sur ON au démarrage de Glass Forge n'apparaît que lorsqu'il bouge, sauf sur les cartes WinWing, qui signalent au démarrage la position de leurs interrupteurs à position fixe. Quand vous apprenez un interrupteur, manœuvrez-le toujours dans toutes ses positions : Glass Forge apprend à partir des mouvements qu'il voit.</p>
 

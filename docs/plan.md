@@ -141,8 +141,14 @@ ouvert.
   LED (début de la phase 3) : firmware Arduino fourni et flashé, sorties
   directes et MAX7219, attribution à la souris des voyants de BMS aux
   sorties, test du câblage.
-- alpha.18 : FreeJoy, recopier une config sur une carte de remplacement et la
-  modifier depuis Glass Forge (Preview, Apply, retour arrière).
+- alpha.18 (Fabian, 16/12/2026) : vérification et apprentissage des cartes
+  LED : test à la connexion d'une carte neuve (contrôles automatiques, tout
+  allumé / tout éteint, diagnostic guidé, ACK ; on peut le passer), plusieurs
+  panneaux par carte, apprentissage sortie par sortie (clic = valider, Back,
+  sortie inutilisée, saut de puce, Stop, reprise), export / import d'une carte.
+- alpha.18b : FreeJoy, recopier une config sur une carte de remplacement et la
+  modifier depuis Glass Forge (Preview, Apply, retour arrière) — dès que les
+  deux exports des testeurs sont là.
 - alpha.19 : imports F4ToPokeys, FAST, MFD Extractor (lecture seule ; fichiers
   d'exemple demandés aux testeurs).
 - alpha.20 : option « sans launcher » (axes, .key, User.cfg, lancement de

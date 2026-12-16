@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "savedBy": "0.1.0-alpha.17",
+  "savedOn": "PILOT-PC",
+  "savedAt": "2026-12-16T04:56:48.886440622Z",
+  "ignored": [
+    {
+      "keyFile": "BMS - Auto.key",
+      "code": "switch-toggle",
+      "title": "Safety Lever \u2014 toggle command on a button",
+      "at": "2026-12-02T14:07:59Z"
+    }
+  ],
+  "boards": [
+    {
+      "identity": "044F:B351/port/7&SIM&0&0000",
+      "vid": 1103,
+      "pid": 45905,
+      "product": "F16 MFD 1",
+      "buttons": 128,
+      "firstSeen": "2026-12-16T04:56:42.872220581Z",
+      "lastSeen": "2026-12-16T04:56:42.873548914Z"
+    },
+    {
+      "identity": "0483:5765/port/7&SIM&0&0001",
+      "vid": 1155,
+      "pid": 22373,
+      "product": "STM32Card_11",
+      "buttons": 128,
+      "firstSeen": "2026-12-16T04:56:42.872220581Z",
+      "lastSeen": "2026-12-16T04:56:42.873548914Z"
+    },
+    {
+      "identity": "1234:BEAD/port/7&SIM&0&0002",
+      "vid": 4660,
+      "pid": 48813,
+      "product": "vJoy Device",
+      "buttons": 128,
+      "firstSeen": "2026-12-16T04:56:42.872220581Z",
+      "lastSeen": "2026-12-16T04:56:42.873548914Z"
+    },
+    {
+      "identity": "2341:8036/port/7&SIM&0&0003",
+      "vid": 9025,
+      "pid": 32822,
+      "product": "Arduino Leonardo",
+      "buttons": 128,
+      "firstSeen": "2026-12-16T04:56:42.872220581Z",
+      "lastSeen": "2026-12-16T04:56:42.873548914Z"
+    },
+    {
+      "identity": "044F:B351/port/7&SIM&0&0004",
+      "vid": 1103,
+      "pid": 45905,
+      "product": "F16 MFD 1",
+      "buttons": 128,
+      "firstSeen": "2026-12-16T04:56:42.872220581Z",
+      "lastSeen": "2026-12-16T04:56:42.873548914Z"
+    },
+    {
+      "identity": "0483:5770/port/7&SIM&0&0005",
+      "vid": 1155,
+      "pid": 22384,
+      "product": "STM32Card_09",
+      "buttons": 128,
+      "firstSeen": "2026-12-16T04:56:42.872220581Z",
+      "lastSeen": "2026-12-16T04:56:42.873548914Z"
+    },
+    {
+      "identity": "0483:5763/port/7&SIM&0&0006",
+      "vid": 1155,
+      "pid": 22371,
+      "product": "STM32Card_13",
+      "buttons": 128,
+      "firstSeen": "2026-12-16T04:56:42.872220581Z",
+      "lastSeen": "2026-12-16T04:56:42.873548914Z"
+    },
+    {
+      "identity": "0483:5767/port/7&SIM&0&0007",
+      "vid": 1155,
+      "pid": 22375,
+      "product": "STM32Card_12",
+      "buttons": 128,
+      "firstSeen": "2026-12-16T04:56:42.872220581Z",
+      "lastSeen": "2026-12-16T04:56:42.873548914Z"
+    },
+    {
+      "identity": "2341:8036/port/7&SIM&0&0008",
+      "vid": 9025,
+      "pid": 32822,
+      "product": "Arduino Leonardo",
+      "buttons": 128,
+      "firstSeen": "2026-12-16T04:56:42.872220581Z",
+      "lastSeen": "2026-12-16T04:56:42.873548914Z"
+    },
+    {
+      "identity": "06A3:80C0/port/7&SIM&0&0009",
+      "vid": 1699,
+      "pid": 32960,
+      "product": "Saitek Pro Gamer Command Unit",
+      "buttons": 128,
+      "firstSeen": "2026-12-16T04:56:42.872220581Z",
+      "lastSeen": "2026-12-16T04:56:42.873548914Z"
+    },
+    {
+      "identity": "0483:5760/port/7&SIM&0&0010",
+      "vid": 1155,
+      "pid": 22368,
+      "product": "STM32Card_06",
+      "buttons": 128,
+      "firstSeen": "2026-12-16T04:56:42.872220581Z",
+      "lastSeen": "2026-12-16T04:56:42.873548914Z"
+    },
+    {
+      "identity": "0483:5764/port/7&SIM&0&0011",
+      "vid": 1155,
+      "pid": 22372,
+      "product": "STM32Card_10",
+      "buttons": 128,
+      "firstSeen": "2026-12-16T04:56:42.872220581Z",
+      "lastSeen": "2026-12-16T04:56:42.873548914Z"
+    },
+    {
+      "identity": "044F:0400/port/7&SIM&0&0012",
+      "vid": 1103,
+      "pid": 1024,
+      "product": "HOTAS Cougar Joystick",
+      "buttons": 128,
+      "firstSeen": "2026-12-16T04:56:42.872220581Z",
+      "lastSeen": "2026-12-16T04:56:42.873548914Z"
+    }
+  ],
+  "modules": [
+    "core",
+    "outputs"
+  ],
+  "outputs": [
+    {
+      "serial": "5EED00C0FFEE0017",
+      "name": "Caution panel",
+      "kind": "uno",
+      "direct": [
+        {
+          "pin": 2
+        },
+        {
+          "pin": 3,
+          "low": true
+        }
+      ],
+      "maxCount": 1,
+      "maxDin": 12,
+      "maxClk": 11,
+      "maxCs": 10,
+      "intensity": 8,
+      "map": {
+        "EngineFault": 9,
+        "FLCS": 1,
+        "MasterCaution": 0
+      },
+      "invert": {
+        "FLCS": true
+      }
+    }
+  ]
+}

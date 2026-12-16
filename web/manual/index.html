@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-<title>Glass Forge 0.1.0-alpha.17 - User manual</title>
+<title>Glass Forge 0.1.0-alpha.18 - User manual</title>
 <style>
 :root{--navy:#12202e;--ink:#1d2730;--dim:#5b6770;--line:#d5dce2;--soft:#f3f6f8;--blue:#2e7dd1;--amber:#c97f0a;--red:#cc3b3b;--green:#1c8a58}
 @page{size:A4;margin:16mm 15mm 18mm}
@@ -85,7 +85,7 @@ table.tests td:last-child{width:60px}
 <div class="cover">
   <h1 style="display:flex;align-items:center;gap:14px"><img src="img/icon.svg" alt="" width="54" height="54" style="border-radius:12px">GLASS FORGE</h1>
   <p style="font-style:italic;color:#8a96a0;margin:4px 0 10px">One Forge to map them all, one Forge to find them, one Forge to light them all and in the cockpit bind them.</p>
-  <p>User manual - version 0.1.0-alpha.17</p>
+  <p>User manual - version 0.1.0-alpha.18</p>
   <p>See your F-16 or F-15C cockpit, learn your switches on the real boards, place your RTT displays, troubleshoot your Falcon BMS key file.</p>
   <span class="tag">BMS Glass family - Fuchs-Be - free, Windows</span>
   <p class="support">Help, bugs, ideas: <a href="https://discord.gg/DM8kzF3gJE">Join the Discord (support, bugs, ideas)</a> &middot; Glass Forge is free for life: <a href="https://ko-fi.com/fabianfuchs">Support the project (Ko-fi)</a></p>
@@ -560,6 +560,17 @@ table.tests td:last-child{width:60px}
   <li><span class="btn p">Apply</span> saves the mapping (your profile). While the module is on, the LEDs follow BMS 20 times a second, blinking lamps included. If Glass Forge stops, the board turns every LED off after 2 s.</li>
 </ol>
 <p>Blink rates are approximate (BMS tells which lamps flash, not how fast). The NUCLEAR and EEC cautions are not exported by BMS. The firmware source is in the Glass Forge repository (<code>firmware/glassforge-led</code>, GPL-3.0).</p>
+
+<h3>Checking a board and learning its lamps (alpha.18)</h3>
+<p>One board can light several panels (caution panel, glareshield, indexers…). When a board that is not set up yet is plugged in, the Outputs tab opens <b>Check this board</b> by itself; <span class="btn">Check board</span> opens it again at any time, and <span class="btn">Skip the test</span> goes straight to the lamps.</p>
+<ol class="steps">
+  <li><b>Checks</b>: Glass Forge asks the board for its firmware, its type, its id, the wiring, the damaged USB messages and whether it restarted by itself (a weak supply), and estimates the current of your LEDs. A dead or reversed LED sends nothing back: the next steps ask you.</li>
+  <li><b>All on</b>: every LED is lit. Answer <b>All lit</b>, <b>Some stay dark</b>, <b>Nothing lights</b> or <b>Dim or flickering</b>; each answer shows what to check. A board that restarts when everything is lit is reported here (power supply). LEDs wired to +5 V: <span class="btn">Make every pin active low</span>.</li>
+  <li><b>All off</b>: every LED is dark. Answer <b>All dark</b>, <b>Some stay lit</b> or <b>Everything stays lit</b>.</li>
+  <li><b>Result</b>: what to fix, then <span class="btn p">ACK</span>.</li>
+  <li><b>Lamps</b>: tick the <b>Panels on this board</b>; the list of lamps then shows only theirs (<span class="btn">All panels</span> shows the others). <span class="btn p">Start learning</span>: one output blinks at a time; click the lamp that blinks and Glass Forge goes on to the next output by itself. <span class="btn">Back</span> undoes the last click, <span class="btn">Nothing lit / unused</span> skips an output, <span class="btn">Skip the rest of MAX7219 #n</span> jumps to the next chip, <span class="btn">Stop</span> ends at any time. What you clicked is kept; <b>Learn by blinking</b> starts again from the first free output. Nothing is saved before <span class="btn p">Apply</span>.</li>
+</ol>
+<p><span class="btn">Export…</span> saves the wiring, the panels and the lamps of a board in a <code>.gfled.json</code> file (without the board id); <span class="btn">Import…</span> loads such a file into another board, for a spare board or a panel shared between builders. Check it, then <b>Apply</b>. Imports from F4ToPokeys, FAST and MFD Extractor come later.</p>
 
 <h2 id="inputs" class="pb"><span class="n">7</span>The Inputs page</h2>
 <p>Click <b>Inputs</b> in the top bar. Flip a switch or press a button on your cockpit: Glass Forge shows at once what BMS will see. Your boards keep working in BMS and Helios at the same time; Glass Forge only listens.</p>
@@ -1042,7 +1053,7 @@ table.tests td:last-child{width:60px}
 <p>Have <code>Glass-Forge.exe</code> in a folder of your choice. BMS can stay closed.</p>
 <table class="tests">
 <tr><th>#</th><th>Test</th><th>Expected</th><th>OK / KO</th></tr>
-<tr><td>A1</td><td>Have <code>Glass-Forge.exe</code> in any folder (there is no installer). Double-click it. If Windows SmartScreen warns, click <b>More info</b>, then <b>Run anyway</b>.</td><td>Within 3 s the Glass Forge window opens (or your browser on <code>http://127.0.0.1:8722</code> if you chose the browser, or without WebView2). It shows the Glass Forge title and the tabs <b>Cockpit</b>, <b>Troubleshoot</b>, <b>Inputs</b> (and <b>Screens</b> if that module is on) in the top bar, and the version at the right of the top bar (for example <b>v0.1.0-alpha.17</b>). On a very first start the home screen <b>What do you want to do?</b> shows first: click <b>Continue</b>.</td><td></td></tr>
+<tr><td>A1</td><td>Have <code>Glass-Forge.exe</code> in any folder (there is no installer). Double-click it. If Windows SmartScreen warns, click <b>More info</b>, then <b>Run anyway</b>.</td><td>Within 3 s the Glass Forge window opens (or your browser on <code>http://127.0.0.1:8722</code> if you chose the browser, or without WebView2). It shows the Glass Forge title and the tabs <b>Cockpit</b>, <b>Troubleshoot</b>, <b>Inputs</b> (and <b>Screens</b> if that module is on) in the top bar, and the version at the right of the top bar (for example <b>v0.1.0-alpha.18</b>). On a very first start the home screen <b>What do you want to do?</b> shows first: click <b>Continue</b>.</td><td></td></tr>
 <tr><td>A2</td><td>1. With Glass Forge still running, double-click <code>Glass-Forge.exe</code> a second time.<br>2. Press <b>Ctrl+Shift+Esc</b> to open Task Manager; on the <b>Processes</b> tab (or <b>Details</b>) look for <b>Glass-Forge.exe</b>.</td><td>The window of the copy that already runs comes to the front (in browser mode: a new tab on the same address). Task Manager lists only one <b>Glass-Forge.exe</b>.</td><td></td></tr>
 <tr><td>A3</td><td>1. Click the <b>Troubleshoot</b> tab (top bar) and read the <b>BMS folder</b> field under the top bar.<br>2. In the top bar, open the <b>Key file</b> list.<br>3. In File Explorer, open <code>Falcon BMS 4.38\User\Config</code> (your BMS folder) and look at the <code>.key</code> files.</td><td>The <b>BMS folder</b> field holds your BMS folder without you typing anything. The <b>Key file</b> list shows every <code>.key</code> file of <code>User\Config</code>, the same names as in Explorer. (If the folder is not found, type it in the field, click <b>Use this folder</b>, and note it as KO.)</td><td></td></tr>
 <tr><td>A4</td><td>Stay on <b>Troubleshoot</b>, with your usual key file chosen in the <b>Key file</b> list (top bar). Look at the chips (<b>error(s)</b>, <b>to review</b>, <b>check(s) passed</b>) and read each amber card: title, explanation and, at the bottom left, the key file name and line numbers. Open that key file in a text editor, go to those lines and check them on your cockpit.</td><td>Each card describes something real at the lines it names. Note any false alarm, and any known problem of your key file that no card shows. (No amber card at all and nothing wrong in your key file is also a pass.)</td><td></td></tr>
@@ -1271,6 +1282,15 @@ table.tests td:last-child{width:60px}
 <tr><td>O4</td><td>If you have a MAX7219 module: set count and pins, <b>All on</b>, <b>All off</b>, <b>Learn by blinking</b>.</td><td>All LEDs on then off; learn by blinking maps the lamp you click.</td><td></td></tr>
 <tr><td>O5</td><td>Fly: master caution, gear down/up, a launch on the RWR, EPU or JFS start.</td><td>The LEDs follow BMS; blinking lamps blink (note if the rate looks wrong).</td><td></td></tr>
 <tr><td>O6</td><td>Quit Glass Forge (icon near the clock › Quit), then unplug and replug the Arduino on another USB port and start Glass Forge.</td><td>LEDs off within 2 s after quitting; at start the board is found again by itself only if its port is one already used; on another port click Find boards: same board, same mapping.</td><td></td></tr>
+</table>
+<h4>Alpha.18 — Checking and learning LED boards</h4>
+<table class="tests">
+<tr><th>#</th><th>Test</th><th>Expected</th><th>OK / KO</th></tr>
+<tr><td>O7</td><td>Plug a Glass Forge LED board that is not set up yet (or Forget board, then replug it); open Outputs.</td><td><b>Check this board</b> opens by itself; the checks list what Glass Forge sees (or Nothing wrong seen).</td><td></td></tr>
+<tr><td>O8</td><td><b>Next</b> through All on and All off; answer what you see; try a wrong answer.</td><td>All LEDs lit, then dark; each wrong answer shows what to check; Result, then <b>ACK</b>.</td><td></td></tr>
+<tr><td>O9</td><td>Tick two panels (e.g. CAUTION and GLARESHIELD), <b>Start learning</b>; click the lamp of 3 outputs, <b>Back</b> once, <b>Nothing lit / unused</b> once, <b>Stop</b>, then <b>Learn by blinking</b> again.</td><td>Only the lamps of those panels are listed; Back undoes the last click; it starts again at the first free output; <b>Apply</b> keeps the lamps.</td><td></td></tr>
+<tr><td>O10</td><td><b>Export…</b>, then on another board (or after Forget board) <b>Import…</b> the file, <b>Apply</b>.</td><td>Same wiring, panels and lamps; the board id is not in the file.</td><td></td></tr>
+<tr><td>O11</td><td>If you can: many LEDs on USB power, <b>Check board</b> › All on.</td><td>A board that restarts under the load is reported (power supply).</td><td></td></tr>
 </table>
 <p>Known limits: a switch already ON when Glass Forge starts appears only when it moves, except on WinWing boards, which report the position of their latched switches at start. When you learn a switch, always move it through all its positions: Glass Forge learns from the movements it sees.</p>
 
