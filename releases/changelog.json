@@ -1,5 +1,10 @@
 [
   {
+    "version": "0.1.0-alpha.18",
+    "date": "2026-12-16",
+    "notes": "LED boards: check at connection with guided diagnosis, panels per board, learning output by output (Back, unused, skip chip, Stop, resume), export / import of a board"
+  },
+  {
     "version": "0.1.0-alpha.17",
     "date": "2026-12-15",
     "notes": "LED outputs: cockpit lamps on real LEDs (Arduino with the Glass Forge firmware, direct pins or MAX7219, lamp mapping, test); AOA and AR/NWS indexers"
